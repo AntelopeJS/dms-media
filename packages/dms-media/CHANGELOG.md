@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.9.3
+
+[compare changes](https://github.com/AntelopeJS/dms-media/compare/v0.9.2...v0.9.3)
+
+### 🩹 Fixes
+
+- **deps:** Update non-major dependencies ([#237](https://github.com/AntelopeJS/dms-media/pull/237))
+
+### 📦 Build
+
+- **deps:** Move to @antelopejs/dms 0.25.2 ([#246](https://github.com/AntelopeJS/dms-media/pull/246))
+- **deps:** Move to @antelopejs/tooling-configs 0.10.15 ([#247](https://github.com/AntelopeJS/dms-media/pull/247))
+- **deps:** Update the AntelopeJS module locks ([#250](https://github.com/AntelopeJS/dms-media/pull/250))
+
+### 🏡 Chore
+
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.10.16 ([#249](https://github.com/AntelopeJS/dms-media/pull/249))
+- **deps:** Update antelopejs packages ([#248](https://github.com/AntelopeJS/dms-media/pull/248))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.9.2
 
 [compare changes](https://github.com/AntelopeJS/dms-media/compare/v0.9.1...v0.9.2)
