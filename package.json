@@ -7,7 +7,7 @@
     "build": "pnpm --filter @antelopejs/dms-media build",
     "dev": "pnpm --filter @antelopejs/dms-media dev",
     "frontend:dev": "pnpm --filter @antelopejs/dms-media frontend:dev",
-    "typecheck": "pnpm --dir packages/interface-dms-media typecheck && pnpm --dir packages/dms-media typecheck && tsc --noEmit -p e2e",
+    "typecheck": "pnpm --dir packages/interface-dms-media typecheck && pnpm --dir packages/dms-media typecheck && tsc --noEmit -p e2e && tsc --noEmit -p ./docs/tsconfig.json && tsc --noEmit -p ./e2e/playground/tsconfig.build.json && tsc --noEmit -p ./e2e/playground/tsconfig.json && tsc --noEmit -p ./packages/dms-media/playground/frontend-vue/tsconfig.json && tsc --noEmit -p ./packages/dms-media/scripts/tsconfig.json && tsc --noEmit -p ./packages/dms-media/tests/tsconfig.json && tsc --noEmit -p ./packages/interface-dms-media/scripts/tsconfig.json && tsc --noEmit -p ./tsconfig.tools.json",
     "lint": "pnpm --dir packages/dms-media/frontend-vue lint && oxlint && node packages/dms-media/scripts/check-locales.mts && node packages/dms-media/scripts/check-renderer-range.mts && node packages/dms-media/scripts/check-docs-module-version.mts && node packages/dms-media/scripts/check-docs-http-surface.mts",
     "lint:fix": "pnpm --dir packages/dms-media/frontend-vue lint:fix && oxlint --fix",
     "format": "oxfmt .",
@@ -27,7 +27,7 @@
   },
   "devDependencies": {
     "@antelopejs/dms": ">=0.25.2 <0.26.0",
-    "@antelopejs/tooling-configs": "^0.10.15",
+    "@antelopejs/tooling-configs": "^0.10.18",
     "@playwright/test": "~1.65.0",
     "knip": "^6.34.0",
     "lefthook": "^2.2.2",

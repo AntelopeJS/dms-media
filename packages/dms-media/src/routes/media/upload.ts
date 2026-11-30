@@ -186,14 +186,14 @@ export class MediaUploadController extends MediaApiController {
     assert(
       isStagedKey(resourceKey),
       HTTP_BAD_REQUEST,
-      "resourceKey is not a staged upload",
+      "$dms_media.refusals.resource_key_not_staged",
     );
     const folderPath = `${mediaUploadPath(context.tenantId, folderId)}/`;
     assert(
       resourceKey.startsWith(folderPath) ||
         resourceKey.includes(`/${folderPath}`),
       HTTP_BAD_REQUEST,
-      "resourceKey was not presigned for this folder",
+      "$dms_media.refusals.resource_key_wrong_folder",
     );
   }
 
@@ -238,7 +238,11 @@ export class MediaUploadController extends MediaApiController {
       createdBy: context.user._id,
     });
     const asset = await context.assetModel.get(assetId);
-    assert(asset, HTTP_BAD_REQUEST, "Asset creation failed");
+    assert(
+      asset,
+      HTTP_BAD_REQUEST,
+      "$dms_media.refusals.asset_creation_failed",
+    );
     await this.record(context, {
       kind: "asset.upload",
       targetName: asset.name,

@@ -1107,13 +1107,17 @@
       "open_failed": "Couldn't open the file"
     },
     "refusals": {
+      "asset_creation_failed": "The file could not be created",
       "asset_gone_revert": "Asset disappeared during revert",
       "asset_gone_transform": "Asset disappeared during transform",
       "asset_not_found": "Asset not found",
       "asset_read_denied": "Missing read access on this asset",
+      "authentication_required": "Authentication required",
+      "copy_failed": "The copy could not be created",
       "derivatives_images_only": "Derivatives only exist for images",
       "file_name_required": "File name required",
       "folder_linked": "Linked folders cannot be restructured",
+      "folder_move_into_itself": "A folder cannot be moved inside itself",
       "folder_not_found": "Folder not found",
       "image_animated": "Animated images cannot be edited",
       "image_changed_meanwhile": "This image was changed by someone else in the meantime. Reload the page to see the latest version.",
@@ -1126,10 +1130,14 @@
       "overview_owner_only": "The overview is reserved to owners",
       "owner_only": "Reserved to the owner",
       "preset_unknown": "Unknown preset",
+      "resource_key_not_staged": "This file was not staged for upload",
+      "resource_key_wrong_folder": "This file was staged for another folder",
       "right_manage": "Missing 'manage' right on this folder",
       "right_read": "Missing 'read' right on this folder",
       "right_write": "Missing 'write' right on this folder",
-      "root_name_taken": "A root folder already has this name"
+      "root_name_taken": "A root folder already has this name",
+      "zip_too_large": "This selection is too large to zip",
+      "zip_too_many_files": "A zip holds at most {count} files"
     }
   }
 }

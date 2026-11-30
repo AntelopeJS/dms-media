@@ -90,17 +90,21 @@ async function applyToEach(
   return outcome;
 }
 
+function assertZipFileCount(count: number): void {
+  if (count <= MAX_ZIP_FILES) return;
+  throw new HTTPResult(HTTP_PAYLOAD_TOO_LARGE, {
+    message: "$dms_media.refusals.zip_too_many_files",
+    params: { count: MAX_ZIP_FILES },
+  });
+}
+
 function assertZipLimits(assets: MediaAsset[]): void {
-  assert(
-    assets.length <= MAX_ZIP_FILES,
-    HTTP_PAYLOAD_TOO_LARGE,
-    `A zip holds at most ${MAX_ZIP_FILES} files`,
-  );
+  assertZipFileCount(assets.length);
   const size = assets.reduce((total, asset) => total + asset.size, 0);
   assert(
     size <= MAX_ZIP_BYTES,
     HTTP_PAYLOAD_TOO_LARGE,
-    "Selection too large to zip",
+    "$dms_media.refusals.zip_too_large",
   );
 }
 
@@ -109,11 +113,7 @@ async function loadZipAssets(
   ids: string[],
 ): Promise<ZipEntry[]> {
   const unique = [...new Set(ids)];
-  assert(
-    unique.length <= MAX_ZIP_FILES,
-    HTTP_PAYLOAD_TOO_LARGE,
-    `A zip holds at most ${MAX_ZIP_FILES} files`,
-  );
+  assertZipFileCount(unique.length);
   const assets = await Promise.all(
     unique.map((id) => requireReadableAsset(context, id)),
   );
