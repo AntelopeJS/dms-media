@@ -118,7 +118,7 @@ async function signInResponse(
 /** A private file reached by a browser without a session. */
 class SignInRequired extends Error {
   constructor(readonly asset: MediaAsset) {
-    super("Authentication required");
+    super("$dms_media.refusals.authentication_required");
   }
 }
 
@@ -142,7 +142,11 @@ async function resolveDeliverableAsset(
     return { asset, assetModel, isPublic: true };
   }
   if (!user && isPageNavigation(ctx)) throw new SignInRequired(asset);
-  assert(user, HTTP_UNAUTHORIZED, "Authentication required");
+  assert(
+    user,
+    HTTP_UNAUTHORIZED,
+    "$dms_media.refusals.authentication_required",
+  );
   await assertUserReadsFolder(tenantId, user, asset.folderId, folderModel);
   return { asset, assetModel, isPublic: false };
 }

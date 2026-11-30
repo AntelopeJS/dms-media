@@ -198,10 +198,13 @@ export async function commitDerivative(
       return undefined;
     }
     const derivatives = parseDerivatives(fresh);
-    if (derivatives[cacheKey] === storageKey) return storageKey;
-    if (derivatives[cacheKey]) {
+    const existing = Object.hasOwn(derivatives, cacheKey)
+      ? derivatives[cacheKey]
+      : undefined;
+    if (existing === storageKey) return storageKey;
+    if (existing) {
       await DeleteFile(storageKey, asset.storage).catch(() => undefined);
-      return derivatives[cacheKey];
+      return existing;
     }
     if (
       await updateAssetMedia(

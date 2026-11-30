@@ -1,6 +1,6 @@
 /** Each covered function's fingerprint, and the last commit that changed the covered code when the model was confirmed against it. Written by `check.mjs --sync`. */
 export default {
-  "sync": "0c42a21",
+  "sync": "544f969",
   "functions": {
     "packages/dms-media/src/asset-lifecycle.ts#retiredFiles": "a517f3883f82fe3d",
     "packages/dms-media/src/asset-lifecycle.ts#updateAssetMedia": "c0b5759e2c55b9cb",
@@ -9,7 +9,7 @@ export default {
     "packages/dms-media/src/asset-lifecycle.ts#deleteMediaAsset": "87e71f7e5cd10a6d",
     "packages/dms-media/src/derivatives.ts#uploadStorageBytes": "c16c3d1d5038e1fa",
     "packages/dms-media/src/derivatives.ts#generateDerivative": "8ad282b3d4095609",
-    "packages/dms-media/src/derivatives.ts#commitDerivative": "499c779b4a43bf85",
+    "packages/dms-media/src/derivatives.ts#commitDerivative": "78e0ae9630dfccca",
     "packages/dms-media/src/derivatives.ts#partitionDerivatives": "04e76681b600c411",
     "packages/dms-media/src/derivatives.ts#ensureDerivative": "683fcb9f4a7d9662",
     "packages/dms-media/src/transform.ts#renderAssetTransform": "4fe6f06182e490a7",

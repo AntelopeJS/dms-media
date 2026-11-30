@@ -102,7 +102,7 @@ async function createEditedCopy(
     createdBy: context.user._id,
   });
   const copy = await context.assetModel.get(copyId);
-  assert(copy, HTTP_BAD_REQUEST, "Copy creation failed");
+  assert(copy, HTTP_BAD_REQUEST, "$dms_media.refusals.copy_failed");
   return copy;
 }
 

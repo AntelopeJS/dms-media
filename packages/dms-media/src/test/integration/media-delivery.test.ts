@@ -143,8 +143,9 @@ describe("[integration] media delivery — visibility and derivatives", () => {
       assetId,
       secondAsset.id,
     ]);
-    expect(previews.data.previews[assetId]).to.be.a("string");
-    expect(previews.data.previews[secondAsset.id]).to.be.a("string");
+    const previewMap = new Map(Object.entries(previews.data.previews));
+    expect(previewMap.get(assetId)).to.be.a("string");
+    expect(previewMap.get(secondAsset.id)).to.be.a("string");
     const legacy = await client.post("/api/media/previews", {
       ids: [assetId, secondAsset.id],
     });
