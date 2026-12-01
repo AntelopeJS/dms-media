@@ -50,7 +50,9 @@ export const journeys = guarded([
         await tab.visible({ role: "heading", level: 1 }, { timeoutMs: 15_000 });
         pages.push({
           path,
-          at: new URL(tab.page.url()).pathname,
+          forbidden: await tab.page
+            .getByRole("heading", { name: "Forbidden", level: 1 })
+            .count(),
           library: await tab.page
             .getByRole("textbox", { name: "Search the library" })
             .count(),
@@ -68,7 +70,7 @@ export const journeys = guarded([
         ...pages.map((row) =>
           check(
             `${row.path} is not shown to the member`,
-            row.at !== row.path && row.library === 0 && row.sizes === 0,
+            row.forbidden === 1 && row.library === 0 && row.sizes === 0,
             row,
           ),
         ),
