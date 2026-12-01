@@ -82,8 +82,8 @@ The interface needs a `@antelopejs/dms-media` release that implements this versi
 | Package                      | Supported          | Tested with |
 | ---------------------------- | ------------------ | ----------- |
 | `@antelopejs/interface-api`  | `>=0.3.5 <0.4.0`   | `0.3.5`     |
-| `@antelopejs/interface-core` | `>=0.5.2 <0.6.0`   | `0.5.2`     |
-| `@antelopejs/interface-dms`  | `>=0.17.0 <0.18.0` | `0.17.3`    |
+| `@antelopejs/interface-core` | `>=0.5.2 <0.6.0`   | `0.5.4`     |
+| `@antelopejs/interface-dms`  | `>=0.17.0 <0.18.0` | `0.17.5`    |
 
 <!-- antelopejs-docs-compat:end -->
 
