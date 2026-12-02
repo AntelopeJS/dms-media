@@ -235,7 +235,7 @@ function markBroken(presetId: string): void {
                   </dd>
                 </div>
               </dl>
-              <p class="text-muted flex items-center gap-1.5 text-[12px]">
+              <p class="text-muted flex items-center gap-1.5 text-xs">
                 <UIcon name="i-ph-arrows-in-simple" class="size-3.5 shrink-0" />
                 {{ t("dms_media.presets.never_upscaled") }}
               </p>
@@ -254,7 +254,7 @@ function markBroken(presetId: string): void {
                     :to="preset.exampleUrl"
                     target="_blank"
                     external
-                    class="text-default min-w-0 flex-1 truncate font-mono text-[12px] hover:underline"
+                    class="text-default min-w-0 flex-1 truncate font-mono text-xs hover:underline"
                     >{{ preset.exampleUrl }}</ULink
                   >
                   <DmsCopyButton :value="preset.exampleUrl" />
@@ -271,7 +271,7 @@ function markBroken(presetId: string): void {
               </p>
               <details class="group border-default rounded-md border">
                 <summary
-                  class="text-muted flex cursor-pointer list-none items-center gap-1.5 px-2.5 py-1.5 text-[12px] font-medium"
+                  class="text-muted flex cursor-pointer list-none items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium"
                 >
                   <UIcon
                     name="i-ph-caret-right"
@@ -308,7 +308,7 @@ function markBroken(presetId: string): void {
                     class="border-default flex items-center gap-2 rounded-md border px-2.5 py-1.5"
                   >
                     <code
-                      class="text-default min-w-0 flex-1 truncate font-mono text-[12px]"
+                      class="text-default min-w-0 flex-1 truncate font-mono text-xs"
                       >{{ preset.urlPattern }}</code
                     >
                     <DmsCopyButton :value="preset.urlPattern" />

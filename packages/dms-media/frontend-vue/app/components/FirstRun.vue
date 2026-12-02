@@ -80,7 +80,7 @@ async function createStarters(): Promise<void> {
           <p class="text-highlighted text-sm font-medium">
             {{ t(`dms_media.first_run.folders.${starter.key}.name`) }}
           </p>
-          <p class="text-muted text-[12px]">
+          <p class="text-muted text-xs">
             {{ t(`dms_media.first_run.folders.${starter.key}.description`) }} ·
             {{ t(`dms_media.visibility.${starter.visibility}`).toLowerCase() }}
           </p>

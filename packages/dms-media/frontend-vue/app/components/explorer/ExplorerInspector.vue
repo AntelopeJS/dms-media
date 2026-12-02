@@ -315,7 +315,7 @@ function saveAlt(alt: string): Promise<boolean> {
         :label="t('dms_media.actions.open')"
         @click="library.openFolder(folder.id)"
       />
-      <p class="text-dimmed text-[12px]">{{ t("dms_media.inspector.hint") }}</p>
+      <p class="text-dimmed text-xs">{{ t("dms_media.inspector.hint") }}</p>
     </div>
     <div
       v-else

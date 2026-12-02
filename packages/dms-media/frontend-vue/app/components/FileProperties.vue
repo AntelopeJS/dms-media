@@ -205,7 +205,7 @@ async function changeVisibility(visibility: AssetVisibility): Promise<void> {
         :label="t('dms_media.file.delete')"
         @click="remove"
       />
-      <span class="text-dimmed ms-auto text-[12px]">{{
+      <span class="text-dimmed ms-auto text-xs">{{
         t("dms_media.file.autosave")
       }}</span>
     </div>

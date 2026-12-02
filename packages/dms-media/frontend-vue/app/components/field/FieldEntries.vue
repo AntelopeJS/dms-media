@@ -144,7 +144,7 @@ function metaOf(asset: MediaAsset): string {
           />
           <div
             v-else
-            class="text-error border-(--ui-error)/40 flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-md border border-dashed p-2 text-center text-[12px]"
+            class="text-error border-(--ui-error)/40 flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-md border border-dashed p-2 text-center text-xs"
           >
             <UIcon name="i-ph-file-x" class="size-6" />
             {{ nameOf(entry) }}
@@ -228,7 +228,7 @@ function metaOf(asset: MediaAsset): string {
                 @saved="emit('altSaved', $event)"
               />
             </p>
-            <p v-else-if="entry.missing" class="text-muted text-[12px]">
+            <p v-else-if="entry.missing" class="text-muted text-xs">
               {{ t("dms_media.field_widget.missing.hint") }}
             </p>
           </div>

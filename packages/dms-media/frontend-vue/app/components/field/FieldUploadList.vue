@@ -55,7 +55,7 @@ function statusText(item: UploadItem): string {
           {{ item.name }}
         </p>
         <p
-          class="text-[12px]"
+          class="text-xs"
           :class="isFailed(item) ? 'text-error' : 'text-muted'"
         >
           {{ statusText(item) }}

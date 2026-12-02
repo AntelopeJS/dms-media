@@ -118,7 +118,7 @@ const canRemove = computed(
         {{ item.name }}
       </p>
       <p
-        class="text-[12px] sm:truncate"
+        class="text-xs sm:truncate"
         :class="isFailed ? 'text-error' : 'text-dimmed font-mono'"
       >
         {{ detail }}
@@ -141,7 +141,7 @@ const canRemove = computed(
       }}</span>
     </div>
     <span
-      class="w-24 text-[12px] font-medium max-sm:ms-13 max-sm:w-auto"
+      class="w-24 text-xs font-medium max-sm:ms-13 max-sm:w-auto"
       :class="STATUS_TONES[item.status]"
     >
       <UIcon

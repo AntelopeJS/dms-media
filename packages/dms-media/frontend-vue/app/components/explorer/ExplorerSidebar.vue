@@ -324,7 +324,7 @@ function onTreeFocus(event: FocusEvent): void {
           format.formatBytes(tree.root.size)
         }}</span>
       </div>
-      <p v-if="!tree.quotaBytes" class="text-dimmed mt-0.5 text-[12px]">
+      <p v-if="!tree.quotaBytes" class="text-dimmed mt-0.5 text-xs">
         {{
           t(
             "dms_media.explorer.storage_files",

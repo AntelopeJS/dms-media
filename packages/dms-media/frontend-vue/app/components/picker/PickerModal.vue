@@ -155,7 +155,7 @@ defineShortcuts({ meta_enter: confirm });
     <template #body>
       <p
         v-if="acceptedTypes"
-        class="text-muted border-default flex items-center gap-1.5 border-b px-4 py-2 text-[12px]"
+        class="text-muted border-default flex items-center gap-1.5 border-b px-4 py-2 text-xs"
       >
         <UIcon name="i-ph-funnel-simple" class="size-3.5" />
         {{ t("dms_media.picker.accepts", { types: acceptedTypes }) }}

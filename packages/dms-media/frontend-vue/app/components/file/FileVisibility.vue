@@ -66,9 +66,7 @@ const options = computed(() => [
         <span class="text-highlighted block text-sm font-medium">{{
           option.label
         }}</span>
-        <span class="text-muted block text-[12px]">{{
-          option.description
-        }}</span>
+        <span class="text-muted block text-xs">{{ option.description }}</span>
       </span>
       <span
         class="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border"
@@ -84,10 +82,7 @@ const options = computed(() => [
         />
       </span>
     </button>
-    <p
-      v-if="!canChange"
-      class="text-dimmed flex items-center gap-1 text-[12px]"
-    >
+    <p v-if="!canChange" class="text-dimmed flex items-center gap-1 text-xs">
       <UIcon name="i-ph-lock-simple" class="size-3.5" />{{
         t("dms_media.file.visibility_locked")
       }}

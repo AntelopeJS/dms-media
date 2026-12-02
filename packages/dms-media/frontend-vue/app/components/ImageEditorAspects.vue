@@ -51,7 +51,7 @@ function move(event: KeyboardEvent): void {
         :data-aspect="option.id"
         :aria-checked="aspect === option.id"
         :tabindex="aspect === option.id ? 0 : -1"
-        class="border-default flex flex-col items-center gap-1 rounded-md border px-1 py-2 text-[12px]"
+        class="border-default flex flex-col items-center gap-1 rounded-md border px-1 py-2 text-xs"
         :class="
           aspect === option.id
             ? 'border-(--ui-primary) bg-(--dms-accent-tint) text-highlighted'
