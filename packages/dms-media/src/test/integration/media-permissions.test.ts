@@ -223,8 +223,12 @@ function describeReadPaths(): void {
         `/api/media/previews?ids=${assets.libraryPng.id}&ids=${assets.secretPng.id}`,
       );
       expect(previews.status).to.equal(HTTP_OK);
-      expect(previews.data.previews[assets.libraryPng.id]).to.be.a("string");
-      expect(previews.data.previews[assets.secretPng.id]).to.equal(undefined);
+      expect(previews.data.previews)
+        .to.have.own.property(assets.libraryPng.id)
+        .that.is.a("string");
+      expect(previews.data.previews).to.not.have.own.property(
+        assets.secretPng.id,
+      );
     });
   });
 }

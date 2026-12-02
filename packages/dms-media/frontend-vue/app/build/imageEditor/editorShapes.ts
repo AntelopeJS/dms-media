@@ -59,11 +59,6 @@ export interface KeyStep {
   y: number;
 }
 
-/** The crop step of each arrow key, read by the key a keyboard event names. */
-export interface KeyStepTable {
-  readonly [key: string]: KeyStep | undefined;
-}
-
 export interface PresetPreview {
   id: string;
   label: string;
@@ -83,12 +78,13 @@ export const EDITING_MAX_SIDE = 2048;
 export const SAME_ASPECT_TOLERANCE = 0.02;
 export const NUDGE_RATIO = 0.01;
 export const VECTOR_MIMETYPE = "image/svg+xml";
-export const KEY_STEPS: KeyStepTable = {
-  ArrowLeft: { x: -1, y: 0 },
-  ArrowRight: { x: 1, y: 0 },
-  ArrowUp: { x: 0, y: -1 },
-  ArrowDown: { x: 0, y: 1 },
-};
+/** The crop step of each arrow key, read by the key a keyboard event names. */
+export const KEY_STEPS: ReadonlyMap<string, KeyStep> = new Map([
+  ["ArrowLeft", { x: -1, y: 0 }],
+  ["ArrowRight", { x: 1, y: 0 }],
+  ["ArrowUp", { x: 0, y: -1 }],
+  ["ArrowDown", { x: 0, y: 1 }],
+]);
 
 export function centeredRegion(
   coordinates: CropCoordinates,
