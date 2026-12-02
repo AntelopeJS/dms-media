@@ -71,7 +71,7 @@ function move(event: KeyboardEvent): void {
           :class="{ 'rotate-90': (option.ratio ?? 1) < 1 }"
         />
         <span class="font-mono">{{ labelOf(option) }}</span>
-        <span v-if="option.hint" class="text-dimmed text-[10px]">{{
+        <span v-if="option.hint" class="text-dimmed text-3xs">{{
           t(`dms_media.editor.aspect_hints.${option.hint}`)
         }}</span>
       </button>

@@ -94,7 +94,7 @@ async function createStarters(): Promise<void> {
       :label="t('dms_media.first_run.create', { count: STARTERS.length })"
       @click="createStarters"
     />
-    <p v-if="canCreate" class="text-dimmed font-mono text-[11px]">
+    <p v-if="canCreate" class="text-dimmed font-mono text-2xs">
       {{ t("dms_media.first_run.hint") }}
     </p>
   </section>

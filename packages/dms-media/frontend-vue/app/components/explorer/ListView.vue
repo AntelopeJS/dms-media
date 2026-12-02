@@ -133,7 +133,7 @@ function toggleAll(): void {
 <template>
   <div v-if="assets.length" ref="wrapper" class="min-w-0">
     <table
-      class="w-full text-[13px]"
+      class="w-full text-md"
       role="grid"
       :aria-multiselectable="library.remaining !== 1"
       :aria-label="t('dms_media.explorer.files')"

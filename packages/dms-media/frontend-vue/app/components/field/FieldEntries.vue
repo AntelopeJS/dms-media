@@ -151,7 +151,7 @@ function metaOf(asset: MediaAsset): string {
           </div>
           <span
             v-if="entry.asset"
-            class="pointer-events-none absolute start-1.5 top-1.5 rounded-sm bg-black/65 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-white"
+            class="pointer-events-none absolute start-1.5 top-1.5 rounded-sm bg-black/65 px-1.5 py-0.5 font-mono text-3xs font-semibold text-white"
           >
             {{
               hasCover && index === 0
@@ -180,7 +180,7 @@ function metaOf(asset: MediaAsset): string {
             class="bg-linear-to-t absolute inset-x-0 bottom-0 flex items-end gap-1 from-black/75 to-transparent px-1.5 pb-1.5 pt-4"
           >
             <span
-              class="min-w-0 flex-1 truncate text-[11px] text-white"
+              class="min-w-0 flex-1 truncate text-2xs text-white"
               :title="entry.asset.name"
             >
               {{ entry.asset.name }}
@@ -195,9 +195,7 @@ function metaOf(asset: MediaAsset): string {
           </div>
         </template>
         <template v-else>
-          <span
-            class="text-dimmed w-4 shrink-0 text-center font-mono text-[11px]"
-          >
+          <span class="text-dimmed w-4 shrink-0 text-center font-mono text-2xs">
             {{ index + 1 }}
           </span>
           <AssetThumb v-if="entry.asset" :asset="entry.asset" size="sm" />
@@ -210,7 +208,7 @@ function metaOf(asset: MediaAsset): string {
             <USkeleton v-if="entry.loading" class="h-4 w-40 max-w-full" />
             <p
               v-else
-              class="truncate text-[13px] font-medium"
+              class="truncate text-md font-medium"
               :class="entry.asset ? 'text-highlighted' : 'text-error'"
               :title="nameOf(entry)"
             >
@@ -218,7 +216,7 @@ function metaOf(asset: MediaAsset): string {
             </p>
             <p
               v-if="entry.asset"
-              class="text-dimmed flex flex-wrap items-center gap-1.5 font-mono text-[11px]"
+              class="text-dimmed flex flex-wrap items-center gap-1.5 font-mono text-2xs"
             >
               {{ metaOf(entry.asset) }}
               <FieldAltPopover

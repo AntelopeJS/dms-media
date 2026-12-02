@@ -192,7 +192,7 @@ defineShortcuts({ meta_enter: confirm });
                 class="ring-(--dms-surface-card) ring-2"
               />
             </div>
-            <p class="text-muted text-[13px]">
+            <p class="text-muted text-md">
               <template v-if="multiple && max !== undefined">
                 {{
                   t("dms_media.picker.count_after", {
@@ -214,7 +214,7 @@ defineShortcuts({ meta_enter: confirm });
             </p>
             <p
               v-if="isFull"
-              class="text-warning flex items-center gap-1 text-[13px]"
+              class="text-warning flex items-center gap-1 text-md"
             >
               <UIcon name="i-ph-warning" class="size-4" />
               {{ t("dms_media.picker.full_hint") }}

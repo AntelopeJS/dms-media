@@ -55,7 +55,7 @@ const format = useMediaFormat();
           {{ entry.asset.name }}
         </p>
         <p
-          class="text-dimmed flex flex-wrap items-center gap-x-1.5 font-mono text-[11px]"
+          class="text-dimmed flex flex-wrap items-center gap-x-1.5 font-mono text-2xs"
         >
           <span v-if="entry.asset.width">
             {{ format.formatDimensions(entry.asset.width, entry.asset.height) }}

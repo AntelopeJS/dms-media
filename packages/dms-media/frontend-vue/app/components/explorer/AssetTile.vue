@@ -110,7 +110,7 @@ const label = computed(() =>
         </div>
         <div class="min-w-0 px-0.5" aria-hidden="true">
           <p
-            class="truncate text-[13px] font-medium"
+            class="truncate text-md font-medium"
             :class="isSelected ? 'text-primary' : 'text-highlighted'"
             :title="asset.name"
           >

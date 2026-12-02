@@ -51,7 +51,7 @@ function statusText(item: UploadItem): string {
         :class="isFailed(item) ? 'text-error' : 'text-muted'"
       />
       <div class="min-w-0 flex-1">
-        <p class="text-highlighted truncate text-[13px] font-medium">
+        <p class="text-highlighted truncate text-md font-medium">
           {{ item.name }}
         </p>
         <p

@@ -167,7 +167,7 @@ async function changeVisibility(visibility: AssetVisibility): Promise<void> {
           <span class="text-highlighted truncate">{{
             details.folder.name
           }}</span>
-          <span class="text-dimmed truncate font-mono text-[11px]">{{
+          <span class="text-dimmed truncate font-mono text-2xs">{{
             pathLabel(details.path.slice(0, -1))
           }}</span>
         </div>

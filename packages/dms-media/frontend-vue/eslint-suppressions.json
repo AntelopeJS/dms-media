@@ -1,101 +1,42 @@
 {
   "app/components/AssetPicker.vue": {
-    "dms/no-off-scale-text": {
-      "count": 3
-    },
     "dms/no-raw-control": {
       "count": 3
     }
   },
-  "app/components/FileProperties.vue": {
-    "dms/no-off-scale-text": {
-      "count": 1
-    }
-  },
-  "app/components/FirstRun.vue": {
-    "dms/no-off-scale-text": {
-      "count": 1
-    }
-  },
   "app/components/ImageEditor.vue": {
-    "dms/no-off-scale-text": {
-      "count": 6
-    },
     "dms/no-raw-control": {
       "count": 1
     }
   },
   "app/components/ImageEditorAspects.vue": {
-    "dms/no-off-scale-text": {
-      "count": 1
-    },
     "dms/no-raw-control": {
       "count": 1
     }
   },
   "app/components/PresetCards.vue": {
-    "dms/no-off-scale-text": {
-      "count": 11
-    },
     "dms/no-raw-control": {
       "count": 1
     }
   },
-  "app/components/RecentFiles.vue": {
-    "dms/no-off-scale-text": {
-      "count": 2
-    }
-  },
   "app/components/UploadQueue.vue": {
-    "dms/no-off-scale-text": {
-      "count": 2
-    },
     "dms/no-raw-control": {
       "count": 1
     }
   },
   "app/components/UploadStrip.vue": {
-    "dms/no-off-scale-text": {
-      "count": 3
-    },
     "dms/no-raw-control": {
       "count": 1
-    }
-  },
-  "app/components/dialogs/DeleteFilesDialog.vue": {
-    "dms/no-off-scale-text": {
-      "count": 1
-    }
-  },
-  "app/components/dialogs/DestinationDialog.vue": {
-    "dms/no-off-scale-text": {
-      "count": 2
     }
   },
   "app/components/explorer/AssetTile.vue": {
     "dms/no-hard-colour": {
       "count": 2
-    },
-    "dms/no-off-scale-text": {
-      "count": 1
     }
   },
   "app/components/explorer/ColumnsView.vue": {
-    "dms/no-off-scale-text": {
-      "count": 3
-    },
     "dms/no-raw-control": {
       "count": 1
-    }
-  },
-  "app/components/explorer/ExplorerHeader.vue": {
-    "dms/no-off-scale-text": {
-      "count": 3
-    }
-  },
-  "app/components/explorer/ExplorerInspector.vue": {
-    "dms/no-off-scale-text": {
-      "count": 4
     }
   },
   "app/components/explorer/ExplorerShell.vue": {
@@ -104,9 +45,6 @@
     }
   },
   "app/components/explorer/ExplorerSidebar.vue": {
-    "dms/no-off-scale-text": {
-      "count": 5
-    },
     "dms/no-raw-control": {
       "count": 2
     }
@@ -121,15 +59,7 @@
       "count": 2
     }
   },
-  "app/components/explorer/FolderTreeNode.vue": {
-    "dms/no-off-scale-text": {
-      "count": 1
-    }
-  },
   "app/components/explorer/ListView.vue": {
-    "dms/no-off-scale-text": {
-      "count": 1
-    },
     "dms/no-raw-control": {
       "count": 3
     }
@@ -137,9 +67,6 @@
   "app/components/field/FieldAltPopover.vue": {
     "dms/no-hard-colour": {
       "count": 3
-    },
-    "dms/no-off-scale-text": {
-      "count": 1
     },
     "dms/no-raw-control": {
       "count": 1
@@ -149,23 +76,12 @@
     "dms/no-hard-colour": {
       "count": 4
     },
-    "dms/no-off-scale-text": {
-      "count": 5
-    },
     "dms/no-raw-control": {
       "count": 1
     }
   },
   "app/components/field/FieldSingleCard.vue": {
-    "dms/no-off-scale-text": {
-      "count": 1
-    },
     "dms/no-raw-control": {
-      "count": 1
-    }
-  },
-  "app/components/field/FieldUploadList.vue": {
-    "dms/no-off-scale-text": {
       "count": 1
     }
   },
@@ -182,27 +98,9 @@
       "count": 1
     }
   },
-  "app/components/picker/PickerModal.vue": {
-    "dms/no-off-scale-text": {
-      "count": 2
-    }
-  },
-  "app/components/shared/AssetThumb.vue": {
-    "dms/no-off-scale-text": {
-      "count": 1
-    }
-  },
   "app/components/shared/MediaLightbox.vue": {
     "dms/no-hard-colour": {
       "count": 1
-    },
-    "dms/no-off-scale-text": {
-      "count": 1
-    }
-  },
-  "app/components/uploads/UploadQueueRow.vue": {
-    "dms/no-off-scale-text": {
-      "count": 2
     }
   }
 }
