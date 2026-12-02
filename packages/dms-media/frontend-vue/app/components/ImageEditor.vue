@@ -259,7 +259,7 @@ function setCropField(
 }
 
 function nudgeCrop(event: KeyboardEvent): void {
-  const step = KEY_STEPS[event.key];
+  const step = KEY_STEPS.get(event.key);
   const coordinates = change.value?.coordinates;
   const size = rotatedSize.value;
   if (!step || !coordinates || !size) return;

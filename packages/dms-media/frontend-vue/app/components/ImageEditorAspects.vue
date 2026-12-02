@@ -19,7 +19,7 @@ function choose(id: string): void {
 }
 
 function move(event: KeyboardEvent): void {
-  const step = KEY_STEPS[event.key];
+  const step = KEY_STEPS.get(event.key);
   if (!step) return;
   event.preventDefault();
   const ids = props.options.map((option) => option.id);
