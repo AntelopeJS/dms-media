@@ -9,28 +9,28 @@ importers:
   .:
     dependencies:
       '@antelopejs/dms':
-        specifier: '>=0.25.7 <0.26.0'
+        specifier: ~0.25.7
         version: 0.25.8(@antelopejs/core@1.25.3(mocha@12.0.3))(bare-buffer@3.7.1)(typescript@6.0.3)
       '@antelopejs/interface-api':
-        specifier: '>=0.3.5 <0.4.0'
+        specifier: ~0.3.5
         version: 0.3.5(@antelopejs/interface-core@0.5.4)
       '@antelopejs/interface-api-util':
-        specifier: '>=0.3.3 <0.4.0'
+        specifier: ~0.3.3
         version: 0.3.3(@antelopejs/interface-api@0.3.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)
       '@antelopejs/interface-core':
-        specifier: '>=0.5.2 <0.6.0'
+        specifier: ~0.5.2
         version: 0.5.4
       '@antelopejs/interface-data-api':
-        specifier: '>=0.8.2 <0.9.0'
+        specifier: ~0.8.2
         version: 0.8.3(@antelopejs/interface-api-util@0.3.3(@antelopejs/interface-api@0.3.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-api@0.3.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)(@antelopejs/interface-database-decorators@0.5.4(@antelopejs/interface-api@0.3.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)(@antelopejs/interface-database@0.4.5(@antelopejs/interface-core@0.5.4)))(@antelopejs/interface-database@0.4.5(@antelopejs/interface-core@0.5.4))
       '@antelopejs/interface-database':
-        specifier: '>=0.4.4 <0.5.0'
+        specifier: ~0.4.4
         version: 0.4.5(@antelopejs/interface-core@0.5.4)
       '@antelopejs/interface-database-decorators':
-        specifier: '>=0.5.4 <0.6.0'
+        specifier: ~0.5.4
         version: 0.5.4(@antelopejs/interface-api@0.3.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)(@antelopejs/interface-database@0.4.5(@antelopejs/interface-core@0.5.4))
       '@antelopejs/interface-dms':
-        specifier: '>=0.17.3 <0.18.0'
+        specifier: ~0.17.3
         version: 0.17.5(0677a9a47f92af3fb35a88b56ea9ec23)
       '@antelopejs/interface-dms-media':
         specifier: link:../../interface-dms-media
@@ -43,7 +43,7 @@ importers:
         specifier: ~1.25.0
         version: 1.25.3(mocha@12.0.3)
       '@antelopejs/dms-frontend':
-        specifier: '>=0.11.16 <0.12.0'
+        specifier: ~0.11.16
         version: 0.11.17(@antelopejs/core@1.25.3(mocha@12.0.3))
       '@types/node':
         specifier: ^22.14.1
@@ -1695,7 +1695,7 @@ snapshots:
       decimal.js: 10.6.0
       html-encoding-sniffer: 6.0.0
       is-potential-custom-element-name: 1.0.1
-      lru-cache: 11.5.3
+      lru-cache: 11.5.4
       parse5: 8.1.1
       saxes: 6.0.0
       symbol-tree: 3.2.4
@@ -1759,8 +1759,7 @@ snapshots:
 
   lru-cache@11.5.3: {}
 
-  lru-cache@11.5.4:
-    optional: true
+  lru-cache@11.5.4: {}
 
   mdn-data@2.27.1: {}
 
