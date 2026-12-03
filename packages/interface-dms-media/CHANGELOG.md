@@ -1,5 +1,31 @@
 # Changelog
 
+## v0.5.2
+
+[compare changes](https://github.com/AntelopeJS/dms-media/compare/interface-v0.5.1...interface-v0.5.2)
+
+### 📦 Build
+
+- Update tooling-configs to 0.10.7 and pnpm to 10.34.9 with a 24-hour release age ([0c42a21](https://github.com/AntelopeJS/dms-media/commit/0c42a21dd117cc2fa16e02ee93c0fd96337d53de))
+- **deps:** Move to @antelopejs/dms 0.25.0 ([#242](https://github.com/AntelopeJS/dms-media/pull/242))
+- **deps:** Move to @antelopejs/tooling-configs 0.10.14 ([#244](https://github.com/AntelopeJS/dms-media/pull/244))
+- **deps:** Move to @antelopejs/tooling-configs 0.10.15 ([#247](https://github.com/AntelopeJS/dms-media/pull/247))
+- **deps:** Update @antelopejs/tooling-configs to 0.10.18 and fix its lint findings ([#254](https://github.com/AntelopeJS/dms-media/pull/254))
+- **deps:** Update antelopejs packages to core 1.25 ([#259](https://github.com/AntelopeJS/dms-media/pull/259))
+
+### 🏡 Chore
+
+- **deps:** Update dependency release-it to v21 ([#256](https://github.com/AntelopeJS/dms-media/pull/256))
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.10.19 ([#261](https://github.com/AntelopeJS/dms-media/pull/261))
+
+### 🤖 CI
+
+- Bump tooling-configs to 0.10.11 and fix the CI drift ([#234](https://github.com/AntelopeJS/dms-media/pull/234))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.5.1
 
 [compare changes](https://github.com/AntelopeJS/dms-media/compare/interface-v0.5.0...interface-v0.5.1)
