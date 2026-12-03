@@ -1,5 +1,36 @@
 # Changelog
 
+## v0.9.4
+
+[compare changes](https://github.com/AntelopeJS/dms-media/compare/v0.9.3...v0.9.4)
+
+### 🩹 Fixes
+
+- **lint:** Satisfy antelopejs(no-inherited-key-lookup) ([#263](https://github.com/AntelopeJS/dms-media/pull/263))
+
+### 📖 Documentation
+
+- **dms-media:** Point the private signed-URL lifetime at privateLinkSeconds ([#258](https://github.com/AntelopeJS/dms-media/pull/258))
+
+### 📦 Build
+
+- **deps:** Update the AntelopeJS module locks ([#253](https://github.com/AntelopeJS/dms-media/pull/253))
+- **deps:** Update @antelopejs/tooling-configs to 0.10.18 and fix its lint findings ([#254](https://github.com/AntelopeJS/dms-media/pull/254))
+- **deps:** Update the AntelopeJS module locks ([#257](https://github.com/AntelopeJS/dms-media/pull/257))
+- **deps:** Update antelopejs packages to core 1.25 ([#259](https://github.com/AntelopeJS/dms-media/pull/259))
+- **deps:** Update the AntelopeJS module locks ([#262](https://github.com/AntelopeJS/dms-media/pull/262))
+- **deps:** Update the AntelopeJS module locks ([#266](https://github.com/AntelopeJS/dms-media/pull/266))
+
+### 🏡 Chore
+
+- **deps:** Update dependency release-it to v21 ([#256](https://github.com/AntelopeJS/dms-media/pull/256))
+- **deps:** Update antelopejs packages ([#260](https://github.com/AntelopeJS/dms-media/pull/260))
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.10.19 ([#261](https://github.com/AntelopeJS/dms-media/pull/261))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.9.3
 
 [compare changes](https://github.com/AntelopeJS/dms-media/compare/v0.9.2...v0.9.3)
