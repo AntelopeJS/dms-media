@@ -136,7 +136,9 @@ void test("the README compatibility table names the interface ranges the module 
     if (!name.startsWith("@antelopejs/interface-")) continue;
     assert.equal(
       table.get(name),
-      spec === "workspace:^" ? `^${version}` : spec,
+      spec.startsWith("workspace:")
+        ? `${spec.slice("workspace:".length)}${version}`
+        : spec,
       name,
     );
   }
