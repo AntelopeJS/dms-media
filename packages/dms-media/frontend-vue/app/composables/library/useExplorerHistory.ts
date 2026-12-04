@@ -126,9 +126,11 @@ export function useExplorerHistory(currentKey: () => string) {
     const marked = markedPosition();
     if (marked !== undefined && entries.value[marked] === key)
       position.value = marked;
-    else if (
-      !(isFirstMount && isReload() && entries.value[position.value] === key)
-    )
+    else if (!(
+      isFirstMount &&
+      isReload() &&
+      entries.value[position.value] === key
+    ))
       restart(key);
   }
 
