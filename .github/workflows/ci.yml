@@ -259,3 +259,4 @@ jobs:
     uses: AntelopeJS/.github/.github/workflows/ci-verdict.yml@v2
     with:
       needs: ${{ toJSON(needs) }}
+      required: ${{ format('["ci"{0}]', (needs.select.outputs.e2e != 'none') && ',"e2e"' || '') }}
