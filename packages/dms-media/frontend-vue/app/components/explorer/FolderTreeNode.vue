@@ -46,7 +46,7 @@ const countLabel = computed(() =>
   >
     <UContextMenu :items="menu">
       <div
-        class="group flex cursor-pointer items-center gap-1 rounded-md pe-2 text-[13px] transition-colors"
+        class="group flex cursor-pointer items-center gap-1 rounded-md pe-2 text-md transition-colors"
         :class="[
           isActive
             ? 'bg-(--dms-accent-tint) text-highlighted font-medium'

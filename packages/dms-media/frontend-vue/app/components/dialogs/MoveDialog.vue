@@ -107,7 +107,7 @@ async function create(): Promise<void> {
         v-if="recentFolders.length"
         class="flex flex-wrap items-center gap-1.5"
       >
-        <span class="text-muted text-[12px]">{{
+        <span class="text-muted text-xs">{{
           t("dms_media.dialogs.move.recent")
         }}</span>
         <UButton

@@ -37,7 +37,7 @@ async function save(alt: string): Promise<boolean> {
   >
     <button
       type="button"
-      class="inline-flex min-w-0 max-w-full shrink items-center gap-1 rounded-sm px-1.5 py-0.5 text-[11px] font-medium"
+      class="inline-flex min-w-0 max-w-full shrink items-center gap-1 rounded-sm px-1.5 py-0.5 text-2xs font-medium"
       :class="[
         overlay ? 'bg-black/65 hover:bg-black/80' : 'hover:bg-(--dms-bg-muted)',
         hasAlt ? (overlay ? 'text-white' : 'text-muted') : 'text-warning',

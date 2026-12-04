@@ -155,7 +155,7 @@ defineShortcuts({ meta_enter: confirm });
     <template #body>
       <p
         v-if="acceptedTypes"
-        class="text-muted border-default flex items-center gap-1.5 border-b px-4 py-2 text-[12px]"
+        class="text-muted border-default flex items-center gap-1.5 border-b px-4 py-2 text-xs"
       >
         <UIcon name="i-ph-funnel-simple" class="size-3.5" />
         {{ t("dms_media.picker.accepts", { types: acceptedTypes }) }}
@@ -192,7 +192,7 @@ defineShortcuts({ meta_enter: confirm });
                 class="ring-(--dms-surface-card) ring-2"
               />
             </div>
-            <p class="text-muted text-[13px]">
+            <p class="text-muted text-md">
               <template v-if="multiple && max !== undefined">
                 {{
                   t("dms_media.picker.count_after", {
@@ -214,7 +214,7 @@ defineShortcuts({ meta_enter: confirm });
             </p>
             <p
               v-if="isFull"
-              class="text-warning flex items-center gap-1 text-[13px]"
+              class="text-warning flex items-center gap-1 text-md"
             >
               <UIcon name="i-ph-warning" class="size-4" />
               {{ t("dms_media.picker.full_hint") }}

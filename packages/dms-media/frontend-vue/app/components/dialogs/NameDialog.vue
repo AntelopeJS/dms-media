@@ -123,7 +123,7 @@ async function save(): Promise<void> {
         </UFormField>
         <p
           v-if="extensionWarning"
-          class="text-muted mt-1.5 flex items-start gap-1.5 text-[12px]"
+          class="text-muted mt-1.5 flex items-start gap-1.5 text-xs"
         >
           <UIcon name="i-ph-info" class="mt-px size-3.5 shrink-0" />
           {{ extensionWarning }}

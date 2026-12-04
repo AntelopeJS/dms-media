@@ -88,7 +88,7 @@ onBeforeUnmount(() => stopWatchingBody?.());
       <span class="flex items-center gap-3">
         <DmsIconWell v-if="icon" :icon="icon" :tone="tone" />
         <span
-          class="text-highlighted text-[17px] leading-tight font-semibold tracking-tight"
+          class="text-highlighted text-lg leading-tight font-semibold tracking-tight"
           >{{ title }}</span
         >
       </span>

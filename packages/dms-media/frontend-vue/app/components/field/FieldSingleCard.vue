@@ -55,7 +55,7 @@ const format = useMediaFormat();
           {{ entry.asset.name }}
         </p>
         <p
-          class="text-dimmed flex flex-wrap items-center gap-x-1.5 font-mono text-[11px]"
+          class="text-dimmed flex flex-wrap items-center gap-x-1.5 font-mono text-2xs"
         >
           <span v-if="entry.asset.width">
             {{ format.formatDimensions(entry.asset.width, entry.asset.height) }}
@@ -85,7 +85,7 @@ const format = useMediaFormat();
         <p class="text-error text-sm font-medium">
           {{ t("dms_media.field_widget.missing.title") }}
         </p>
-        <p class="text-muted text-[12px]">
+        <p class="text-muted text-xs">
           {{ t("dms_media.field_widget.missing.hint") }}
         </p>
       </template>

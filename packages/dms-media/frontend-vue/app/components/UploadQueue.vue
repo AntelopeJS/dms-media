@@ -316,7 +316,7 @@ onBeforeUnmount(() => {
                 t("dms_media.queue.of_files", { count: counted.length })
               }}</span>
             </p>
-            <p class="text-dimmed font-mono text-[11px]">
+            <p class="text-dimmed font-mono text-2xs">
               {{ format.formatBytes(sentBytes) }} /
               {{ format.formatBytes(totalBytes) }}
               <template v-if="secondsLeft !== null">
@@ -337,7 +337,7 @@ onBeforeUnmount(() => {
                 `${t('dms_media.queue.overall_progress')}: ${value ?? 0}%`
             "
           />
-          <div class="flex flex-wrap gap-3 font-mono text-[11px]">
+          <div class="flex flex-wrap gap-3 font-mono text-2xs">
             <span class="text-success"
               ><UIcon
                 name="i-ph-check-circle"

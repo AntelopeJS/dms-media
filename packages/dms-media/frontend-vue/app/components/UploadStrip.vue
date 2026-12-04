@@ -168,7 +168,7 @@ function onFilesChosen(event: Event): void {
             }}</span>
           </template>
         </p>
-        <p class="text-muted text-[13px]">
+        <p class="text-muted text-md">
           <template v-if="lostFolder">{{
             t("dms_media.upload_strip.folder_gone", { name: lostFolder })
           }}</template>
@@ -198,7 +198,7 @@ function onFilesChosen(event: Event): void {
         }}</span>
         <span
           v-if="parentPath"
-          class="text-dimmed truncate font-mono text-[11px]"
+          class="text-dimmed truncate font-mono text-2xs"
           >{{ parentPath }}</span
         >
       </UButton>
@@ -220,7 +220,7 @@ function onFilesChosen(event: Event): void {
     </div>
     <div
       v-if="uploads.activeCount.value"
-      class="border-default flex flex-wrap items-center gap-3 border-t pt-3 text-[13px]"
+      class="border-default flex flex-wrap items-center gap-3 border-t pt-3 text-md"
       role="status"
     >
       <UIcon
