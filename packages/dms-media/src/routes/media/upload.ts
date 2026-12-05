@@ -243,14 +243,18 @@ export class MediaUploadController extends MediaApiController {
       HTTP_BAD_REQUEST,
       "$dms_media.refusals.asset_creation_failed",
     );
-    await this.record(context, {
-      kind: "asset.upload",
-      targetName: asset.name,
-      folderId,
-      assetId,
-      size: asset.size,
-      details: batchId ? { batchId } : undefined,
-    });
+    await this.record(
+      context,
+      {
+        kind: "asset.upload",
+        targetName: asset.name,
+        folderId,
+        assetId,
+        size: asset.size,
+        details: batchId ? { batchId } : undefined,
+      },
+      { assets: [asset], foldersById: context.foldersById, source: "upload" },
+    );
     return { asset: buildAssetDto(context, asset) };
   }
 }
