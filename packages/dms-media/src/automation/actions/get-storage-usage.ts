@@ -13,7 +13,7 @@ export const getStorageUsageAction = readAction({
   name: "Get storage usage",
   description:
     "Reads how much storage a tenant's media library uses, against its storage plan, by type of file.",
-  icon: "i-lucide-hard-drive",
+  icon: "i-ph-hard-drives",
   inputSchema: objectSchema({ tenantId: TENANT_INPUT }),
   outputSchema: objectSchema({
     usedBytes: {

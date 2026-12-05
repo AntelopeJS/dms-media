@@ -59,7 +59,7 @@ export const setFolderVisibilityAction = writeAction({
   name: "Set folder visibility",
   description:
     "Makes a media folder public or private. Files of the folder that follow it change with it; subfolders keep their own setting.",
-  icon: "i-lucide-folder-lock",
+  icon: "i-ph-folder-lock",
   inputSchema: objectSchema(
     {
       tenantId: TENANT_INPUT,

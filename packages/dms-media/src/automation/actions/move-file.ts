@@ -45,7 +45,7 @@ export const moveFileAction = writeAction({
   id: "media.move-file",
   name: "Move file",
   description: "Moves a media file to another folder.",
-  icon: "i-lucide-folder-input",
+  icon: "i-ph-arrow-square-in",
   inputSchema: objectSchema(
     {
       tenantId: TENANT_INPUT,

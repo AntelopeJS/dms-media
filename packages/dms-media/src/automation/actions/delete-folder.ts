@@ -48,7 +48,7 @@ export const deleteFolderAction = writeAction({
   name: "Delete folder",
   description:
     "Deletes a media folder with its subfolders and files. Cannot be undone. Folders linked to an asset field cannot be deleted.",
-  icon: "i-lucide-folder-x",
+  icon: "i-ph-folder-minus",
   inputSchema: objectSchema(
     {
       tenantId: TENANT_INPUT,

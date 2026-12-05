@@ -39,7 +39,7 @@ export const setFileVisibilityAction = writeAction({
   name: "Set file visibility",
   description:
     "Makes a media file public, private, or follow its folder. A public file is served to anyone holding its link.",
-  icon: "i-lucide-eye",
+  icon: "i-ph-eye",
   inputSchema: objectSchema(
     {
       tenantId: TENANT_INPUT,

@@ -270,7 +270,7 @@ const baseAction = writeAction({
   name: "Create file",
   description:
     "Creates a file in a media folder from text or base64 content produced by the procedure (a CSV export, a JSON report, a small image).",
-  icon: "i-lucide-file-plus",
+  icon: "i-ph-file-plus",
   inputSchema: objectSchema(
     {
       tenantId: TENANT_INPUT,

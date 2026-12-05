@@ -76,7 +76,7 @@ export const fileUploadedTrigger = channelTrigger(fileUploadedChannel, {
   name: "File added to the library",
   description:
     "Fires when a file is added to a tenant's media library: an upload, an edited copy, or (optional) a file declared by a module. Files a procedure creates fire only with `includeAutomationWrites`.",
-  icon: "i-lucide-file-up",
+  icon: "i-ph-file-arrow-up",
   configProperties: {
     ...FOLDER_CONFIG,
     binding: {

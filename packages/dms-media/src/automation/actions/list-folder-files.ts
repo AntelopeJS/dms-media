@@ -38,7 +38,7 @@ export const listFolderFilesAction = readAction({
   name: "List files in folder",
   description:
     "Lists the files of a media folder, optionally with its subfolders, one page at a time.",
-  icon: "i-lucide-folder-open",
+  icon: "i-ph-folder-open",
   inputSchema: objectSchema({
     tenantId: TENANT_INPUT,
     folderId: FOLDER_ID_INPUT,

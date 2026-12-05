@@ -28,7 +28,7 @@ export const deleteFileAction = writeAction({
   id: "media.delete-file",
   name: "Delete file",
   description: "Deletes a media file and its stored copies. Cannot be undone.",
-  icon: "i-lucide-trash-2",
+  icon: "i-ph-trash",
   inputSchema: objectSchema(
     { tenantId: TENANT_INPUT, assetId: ASSET_ID_INPUT },
     ["assetId"],

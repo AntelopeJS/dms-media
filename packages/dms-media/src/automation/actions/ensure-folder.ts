@@ -76,7 +76,7 @@ export const ensureFolderAction = writeAction({
   name: "Ensure folder",
   description:
     "Returns the folder with this name under a parent, creating it when it does not exist yet.",
-  icon: "i-lucide-folder-plus",
+  icon: "i-ph-folder-plus",
   inputSchema: objectSchema(
     {
       tenantId: TENANT_INPUT,

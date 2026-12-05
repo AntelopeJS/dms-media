@@ -66,7 +66,7 @@ export const libraryEventTrigger = channelTrigger(libraryEventChannel, {
   name: "Library activity",
   description:
     "Fires for each entry of the media library's activity log: uploads, renames, moves, visibility changes, edits, deletions, folder changes.",
-  icon: "i-lucide-activity",
+  icon: "i-ph-pulse",
   configProperties: {
     kinds: {
       type: "array",

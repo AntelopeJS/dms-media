@@ -48,7 +48,7 @@ export const createReadUrlAction = readAction({
   name: "Create download link",
   description:
     "Creates a signed link to a file (or one of its image sizes) that anyone can open until it expires.",
-  icon: "i-lucide-link",
+  icon: "i-ph-link",
   inputSchema: objectSchema(
     {
       tenantId: TENANT_INPUT,

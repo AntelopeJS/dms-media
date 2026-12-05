@@ -36,7 +36,7 @@ export const searchFilesAction = readAction({
   name: "Search files",
   description:
     "Finds media files by words in their name, alt text or folder names, ignoring case and accents.",
-  icon: "i-lucide-search",
+  icon: "i-ph-magnifying-glass",
   inputSchema: objectSchema(
     {
       tenantId: TENANT_INPUT,

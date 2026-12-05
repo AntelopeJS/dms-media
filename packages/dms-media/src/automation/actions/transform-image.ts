@@ -127,7 +127,7 @@ export const transformImageAction = writeAction({
   name: "Crop or rotate image",
   description:
     "Crops and/or rotates a JPEG, PNG, WebP or AVIF image, as an edited copy or in place (the original stays restorable).",
-  icon: "i-lucide-crop",
+  icon: "i-ph-crop",
   inputSchema: objectSchema(
     {
       tenantId: TENANT_INPUT,

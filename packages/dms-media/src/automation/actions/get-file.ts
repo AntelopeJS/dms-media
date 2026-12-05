@@ -17,7 +17,7 @@ export const getFileAction = readAction({
   name: "Get file",
   description:
     "Reads a media library file's details: name, type, size, dimensions, folder, visibility, uploader, links.",
-  icon: "i-lucide-file-search",
+  icon: "i-ph-file-magnifying-glass",
   inputSchema: objectSchema(
     { tenantId: TENANT_INPUT, assetId: ASSET_ID_INPUT },
     ["assetId"],

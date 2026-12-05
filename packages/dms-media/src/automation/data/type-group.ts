@@ -15,7 +15,7 @@ export const typeGroupData: DataNodeType<JsonObject> = {
   name: "File type group",
   description:
     "Classifies a mimetype the way the media library does, for branching.",
-  icon: "i-lucide-shapes",
+  icon: "i-ph-shapes",
   inputSchema: {
     type: "object",
     properties: { mimetype: { type: "string", maxLength: 255 } },

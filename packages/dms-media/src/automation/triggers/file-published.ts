@@ -84,7 +84,7 @@ export const filePublishedTrigger = channelTrigger(filePublishedChannel, {
   name: "File made public",
   description:
     "Fires for each file whose effective visibility becomes public: its own setting changed, it moved into a public folder, or its folder was made public.",
-  icon: "i-lucide-globe",
+  icon: "i-ph-globe",
   configProperties: {
     ...FOLDER_CONFIG,
     mimetypes: MIMETYPES_CONFIG,

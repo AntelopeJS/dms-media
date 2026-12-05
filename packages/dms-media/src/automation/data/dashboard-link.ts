@@ -26,7 +26,7 @@ export const dashboardLinkData: DataNodeType<JsonObject> = {
   name: "Dashboard link",
   description:
     "Builds dashboard links to a file page or a folder, for messages to members (opening them needs a session).",
-  icon: "i-lucide-external-link",
+  icon: "i-ph-arrow-square-out",
   inputSchema: {
     type: "object",
     properties: {

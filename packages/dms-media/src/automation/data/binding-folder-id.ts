@@ -18,7 +18,7 @@ export const bindingFolderIdData: DataNodeType<JsonObject> = {
   name: "Folder of an asset field",
   description:
     "Gives the id of the folder linked to an asset field in a tenant.",
-  icon: "i-lucide-folder-symlink",
+  icon: "i-ph-folder-user",
   inputSchema: {
     type: "object",
     properties: {

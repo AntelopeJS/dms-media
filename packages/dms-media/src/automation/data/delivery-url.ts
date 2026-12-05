@@ -47,7 +47,7 @@ export const deliveryUrlData: DataNodeType<JsonObject> = {
   name: "Delivery link",
   description:
     "Builds the stable link of a file or of one of its image sizes. Public files only: a private file asks for a sign-in.",
-  icon: "i-lucide-link-2",
+  icon: "i-ph-link-simple",
   inputSchema: {
     type: "object",
     properties: {

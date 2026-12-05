@@ -41,7 +41,7 @@ export const updateFileDetailsAction = writeAction({
   id: "media.update-file-details",
   name: "Rename file or set alt text",
   description: "Renames a media file and/or sets its alt text.",
-  icon: "i-lucide-pencil",
+  icon: "i-ph-pencil-simple",
   inputSchema: objectSchema(
     {
       tenantId: TENANT_INPUT,

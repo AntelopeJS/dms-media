@@ -61,7 +61,7 @@ export const fileDeletedTrigger = channelTrigger(fileDeletedChannel, {
   name: "File deleted",
   description:
     "Fires for each file removed from a tenant's media library, whether deleted on its own or with its folder.",
-  icon: "i-lucide-file-x",
+  icon: "i-ph-file-x",
   configProperties: {
     ...FOLDER_CONFIG,
     mimetypes: MIMETYPES_CONFIG,
