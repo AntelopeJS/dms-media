@@ -475,20 +475,21 @@ definePageShortcuts(() => ({
             class="mb-2"
           />
           <div class="grid grid-cols-4 gap-1.5">
-            <label
+            <UFormField
               v-for="field in cropFields"
               :key="field.key"
-              class="flex flex-col gap-0.5"
+              :label="field.label"
+              size="xs"
+              :ui="{
+                label: 'text-dimmed font-mono text-3xs font-normal',
+                container: 'mt-0.5',
+              }"
             >
-              <span class="text-dimmed font-mono text-3xs">{{
-                field.label
-              }}</span>
               <UInput
                 type="number"
                 size="xs"
                 min="0"
                 :model-value="toPixels(change.coordinates[field.key])"
-                :aria-label="field.label"
                 @change="
                   setCropField(
                     field.key,
@@ -496,7 +497,7 @@ definePageShortcuts(() => ({
                   )
                 "
               />
-            </label>
+            </UFormField>
           </div>
         </section>
         <section class="border-default border-b p-4">

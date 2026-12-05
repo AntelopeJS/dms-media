@@ -103,7 +103,7 @@ const label = computed(() =>
           </span>
           <span
             v-if="asset.typeGroup === 'video'"
-            class="absolute start-2 bottom-2 flex size-7 items-center justify-center rounded-full bg-black/55 text-white"
+            class="absolute start-2 bottom-2 flex size-7 items-center justify-center rounded-full bg-media-overlay/55 text-on-media-overlay"
           >
             <UIcon name="i-ph-play-fill" class="size-3.5" />
           </span>

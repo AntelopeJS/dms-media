@@ -201,7 +201,7 @@ defineShortcuts({
           v-else-if="content?.kind === 'frame' && content.url"
           :src="content.url"
           :title="asset.name"
-          class="border-default h-[75vh] w-full max-w-5xl rounded-md border bg-white"
+          class="border-default h-[75vh] w-full max-w-5xl rounded-md border bg-default"
         />
         <pre
           v-else-if="content?.kind === 'text' && content.text !== undefined"

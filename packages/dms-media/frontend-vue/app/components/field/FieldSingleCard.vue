@@ -31,10 +31,11 @@ const format = useMediaFormat();
       entry.missing ? 'border-(--ui-error)/40 border-dashed' : 'border-default',
     ]"
   >
-    <button
+    <UButton
       v-if="entry.asset"
-      type="button"
-      class="shrink-0 rounded-md"
+      color="neutral"
+      variant="link"
+      class="shrink-0 rounded-md active:scale-100"
       :aria-label="
         t('dms_media.field_widget.menu.preview_named', {
           name: entry.asset.name,
@@ -43,7 +44,7 @@ const format = useMediaFormat();
       @click="emit('preview')"
     >
       <AssetThumb :asset="entry.asset" size="md" />
-    </button>
+    </UButton>
     <USkeleton v-else-if="entry.loading" class="size-14 shrink-0 rounded-md" />
     <DmsIconWell v-else icon="i-ph-file-x" tone="error" />
     <div class="min-w-0 flex-1 basis-40">

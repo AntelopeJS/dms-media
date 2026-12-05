@@ -155,9 +155,11 @@ function toggleAll(): void {
             class="py-2 text-start font-medium"
             :aria-sort="sortState('name')"
           >
-            <button
-              type="button"
-              class="hover:text-highlighted inline-flex items-center gap-1 uppercase"
+            <UButton
+              color="neutral"
+              variant="link"
+              size="xs"
+              class="text-dimmed hover:text-highlighted inline-flex items-center gap-1 font-medium uppercase hover:decoration-transparent active:scale-100"
               @click="sortBy('name')"
             >
               {{ t("dms_media.columns.name") }}
@@ -170,7 +172,7 @@ function toggleAll(): void {
                 "
                 class="size-3"
               />
-            </button>
+            </UButton>
           </th>
           <th
             v-for="column in columns"
@@ -181,10 +183,12 @@ function toggleAll(): void {
             "
             :aria-sort="sortState(column.sort)"
           >
-            <button
+            <UButton
               v-if="column.sort"
-              type="button"
-              class="hover:text-highlighted inline-flex items-center gap-1 uppercase"
+              color="neutral"
+              variant="link"
+              size="xs"
+              class="text-dimmed hover:text-highlighted inline-flex items-center gap-1 font-medium uppercase hover:decoration-transparent active:scale-100"
               @click="sortBy(column.sort)"
             >
               {{ t(column.labelKey) }}
@@ -197,7 +201,7 @@ function toggleAll(): void {
                 "
                 class="size-3"
               />
-            </button>
+            </UButton>
             <template v-else>{{ t(column.labelKey) }}</template>
           </th>
           <th class="w-10 py-1 pe-2 text-end">
