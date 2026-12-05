@@ -1,6 +1,6 @@
 /** Each covered function's fingerprint, and the last commit that changed the covered code when the model was confirmed against it. Written by `check.mjs --sync`. */
 export default {
-  "sync": "885ceec",
+  "sync": "e091cc9",
   "functions": {
     "packages/dms-media/src/asset-lifecycle.ts#retiredFiles": "a517f3883f82fe3d",
     "packages/dms-media/src/asset-lifecycle.ts#updateAssetMedia": "c0b5759e2c55b9cb",
@@ -9,7 +9,7 @@ export default {
     "packages/dms-media/src/asset-lifecycle.ts#deleteMediaAsset": "87e71f7e5cd10a6d",
     "packages/dms-media/src/derivatives.ts#uploadStorageBytes": "c16c3d1d5038e1fa",
     "packages/dms-media/src/derivatives.ts#generateDerivative": "8ad282b3d4095609",
-    "packages/dms-media/src/derivatives.ts#commitDerivative": "499c779b4a43bf85",
+    "packages/dms-media/src/derivatives.ts#commitDerivative": "78e0ae9630dfccca",
     "packages/dms-media/src/derivatives.ts#partitionDerivatives": "04e76681b600c411",
     "packages/dms-media/src/derivatives.ts#ensureDerivative": "683fcb9f4a7d9662",
     "packages/dms-media/src/transform.ts#renderAssetTransform": "4fe6f06182e490a7",
@@ -23,9 +23,9 @@ export default {
     "packages/dms-media/src/db/models/mediaAssets.model.ts#compareMedia": "fdb5544fbc9c998a",
     "packages/dms-media/src/db/models/mediaAssets.model.ts#deleteCleanedAsset": "4c71d93151b88bac",
     "packages/dms-media/src/routes/media/transform.ts#transform": "064e55b9ee4dd5b8",
-    "packages/dms-media/src/routes/media/transform.ts#revert": "bf8cf68da6f79236",
+    "packages/dms-media/src/routes/media/transform.ts#revert": "c67333a45d36db1d",
     "packages/dms-media/src/services/transform.ts#requireEditableAsset": "a3232645d8e24b80",
-    "packages/dms-media/src/services/transform.ts#transformInPlace": "57db5200da3cac93",
+    "packages/dms-media/src/services/transform.ts#transformInPlace": "97aad76379c970a1",
     "packages/dms-media/src/services/files.ts#requireReadableAsset": "61327d06a865e50e",
     "packages/dms-media/src/services/files.ts#removeAsset": "7fdc66b6908e46ce",
     "packages/dms-media/src/services/files.ts#applyAssetRemoval": "b116ae54cf9677c0",
