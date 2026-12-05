@@ -6,6 +6,7 @@ import {
   sameLocation,
 } from "../../composables/library/useLibraryListing";
 import type { MediaAsset, MediaFolder } from "../../types/media";
+import FilePicker from "../shared/FilePicker.vue";
 import MediaLightbox from "../shared/MediaLightbox.vue";
 import BulkBar from "./BulkBar.vue";
 import ExplorerAnnouncer from "./ExplorerAnnouncer.vue";
@@ -57,7 +58,7 @@ const overlay = useOverlay();
 const lightbox = overlay.create(MediaLightbox);
 const { prefs, update } = useMediaPrefs();
 const { t } = useI18n();
-const fileInput = useTemplateRef<HTMLInputElement>("fileInput");
+const filePicker = useTemplateRef("filePicker");
 const toolbar = useTemplateRef<InstanceType<typeof ExplorerToolbar>>("toolbar");
 const pendingDestination = ref<{ id: string; name: string } | null>(null);
 const format = useMediaFormat();
@@ -70,7 +71,7 @@ const commands = useExplorerCommands(library, {
     if (droppedFiles.length)
       return enqueue(droppedFiles, { id: folderId, name: folderName });
     pendingDestination.value = { id: folderId, name: folderName };
-    fileInput.value?.click();
+    filePicker.value?.open();
   },
   preview: async (asset) => {
     const shownId = await lightbox.open({
@@ -105,12 +106,8 @@ const uploadFolder = computed(() => {
   return linked?.rights.write ? linked : library.currentFolder.value;
 });
 
-function onFilesChosen(event: Event): void {
-  const input = event.target;
-  if (!(input instanceof HTMLInputElement)) return;
-  const files = Array.from(input.files ?? []);
+function onFilesChosen(files: File[]): void {
   if (pendingDestination.value) enqueue(files, pendingDestination.value);
-  input.value = "";
   pendingDestination.value = null;
 }
 
@@ -325,13 +322,11 @@ defineExpose({
       <ExplorerStatusBar />
     </slot>
     <ExplorerAnnouncer />
-    <input
-      ref="fileInput"
-      type="file"
+    <FilePicker
+      ref="filePicker"
       multiple
-      class="hidden"
       :accept="accept?.join(',')"
-      @change="onFilesChosen"
+      @select="onFilesChosen"
     />
     <div
       v-if="drop.isDraggingFiles.value && !drop.hoverFolderId.value"

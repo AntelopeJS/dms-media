@@ -172,10 +172,11 @@ defineExpose({ focusSearch: () => searchInput.value?.inputRef?.focus() });
       :class="isNarrow && 'order-1 basis-full'"
       :aria-label="t('dms_media.explorer.location')"
     >
-      <button
+      <UButton
         v-if="!isScoped"
-        type="button"
-        class="text-muted hover:text-highlighted flex shrink-0 items-center gap-1.5 rounded-sm px-1 py-0.5"
+        color="neutral"
+        variant="link"
+        class="text-muted hover:text-highlighted flex shrink-0 items-center gap-1.5 rounded-sm px-1 py-0.5 text-sm font-normal hover:decoration-transparent active:scale-100"
         :class="
           drop.hoverFolderId.value === ROOT_DROP_ID && 'ring-primary ring-2'
         "
@@ -188,7 +189,7 @@ defineExpose({ focusSearch: () => searchInput.value?.inputRef?.focus() });
         <span :class="isNarrow && location.kind !== 'root' && 'sr-only'">{{
           t("dms_media.library.root")
         }}</span>
-      </button>
+      </UButton>
       <template v-if="location.kind === 'folder'">
         <template v-for="(crumb, index) in crumbs" :key="crumb.id">
           <UIcon
@@ -196,13 +197,14 @@ defineExpose({ focusSearch: () => searchInput.value?.inputRef?.focus() });
             name="i-ph-caret-right"
             class="text-dimmed size-3 shrink-0"
           />
-          <button
-            type="button"
-            class="min-w-0 truncate rounded-sm px-1 py-0.5"
+          <UButton
+            color="neutral"
+            variant="link"
+            class="block min-w-0 truncate rounded-sm px-1 py-0.5 text-sm hover:decoration-transparent active:scale-100"
             :class="[
               index === crumbs.length - 1
-                ? 'text-highlighted font-semibold'
-                : 'text-muted hover:text-highlighted',
+                ? 'text-highlighted hover:text-highlighted font-semibold'
+                : 'text-muted hover:text-highlighted font-normal',
               isNarrow && index < crumbs.length - 1 && 'max-w-24',
               drop.hoverFolderId.value === crumb.id && 'ring-primary ring-2',
             ]"
@@ -213,7 +215,7 @@ defineExpose({ focusSearch: () => searchInput.value?.inputRef?.focus() });
             @drop="drop.onFolderDrop($event, crumb)"
           >
             {{ crumb.name }}
-          </button>
+          </UButton>
         </template>
       </template>
       <template v-else-if="location.kind !== 'root'">

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import DestinationDialog from "./dialogs/DestinationDialog.vue";
+import FilePicker from "./shared/FilePicker.vue";
 import type { MediaFolder } from "../types/media";
 
 const uploads = useUploadQueue();
@@ -9,7 +10,7 @@ const { prefs, update } = useMediaPrefs();
 const { tree, refresh: reload, ready } = useLibraryTree();
 const { t } = useI18n();
 const toast = useUploadToasts();
-const fileInput = useTemplateRef<HTMLInputElement>("fileInput");
+const filePicker = useTemplateRef("filePicker");
 await ready();
 const isDragging = ref(false);
 let dragDepth = 0;
@@ -130,15 +131,11 @@ async function chooseFiles(): Promise<void> {
   const target = destination.value ?? (await chooseDestination("upload"));
   if (!target) return;
   await nextTick();
-  fileInput.value?.click();
+  filePicker.value?.open();
 }
 
-function onFilesChosen(event: Event): void {
-  const input = event.target;
-  if (!(input instanceof HTMLInputElement)) return;
-  const files = Array.from(input.files ?? []);
-  if (destination.value && files.length) send(files, destination.value);
-  input.value = "";
+function onFilesChosen(files: File[]): void {
+  if (destination.value) send(files, destination.value);
 }
 </script>
 
@@ -209,13 +206,11 @@ function onFilesChosen(event: Event): void {
         :label="t('dms_media.upload_strip.choose')"
         @click="chooseFiles"
       />
-      <input
-        ref="fileInput"
-        type="file"
+      <FilePicker
+        ref="filePicker"
         multiple
-        class="hidden"
         :accept="acceptAttribute || undefined"
-        @change="onFilesChosen"
+        @select="onFilesChosen"
       />
     </div>
     <div

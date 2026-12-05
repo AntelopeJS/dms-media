@@ -267,57 +267,63 @@ function markBroken(presetId: string): void {
                   )
                 }}
               </p>
-              <details class="group border-default rounded-md border">
-                <summary
-                  class="text-muted flex cursor-pointer list-none items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium"
+              <UCollapsible class="border-default rounded-md border">
+                <UButton
+                  color="neutral"
+                  variant="link"
+                  class="group text-muted hover:text-muted flex w-full items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium hover:decoration-transparent active:scale-100"
                 >
                   <UIcon
                     name="i-ph-caret-right"
-                    class="size-3.5 transition-transform group-open:rotate-90"
+                    class="size-3.5 transition-transform group-data-[state=open]:rotate-90"
                   />
                   {{ t("dms_media.presets.technical") }}
-                </summary>
-                <div class="border-default flex flex-col gap-2 border-t p-2.5">
-                  <dl class="grid grid-cols-2 gap-1.5">
-                    <UTooltip
-                      v-for="item in technicalFacts(preset)"
-                      :key="item.key"
-                      :text="item.hint"
-                      :disabled="!item.hint"
-                    >
-                      <div
-                        class="border-default min-w-0 rounded-md border px-2 py-1.5"
-                      >
-                        <dt class="text-dimmed truncate text-3xs uppercase">
-                          {{ t(`dms_media.presets.${item.key}`) }}
-                        </dt>
-                        <dd
-                          class="text-highlighted truncate text-md font-semibold"
-                        >
-                          {{ item.value }}
-                        </dd>
-                      </div>
-                    </UTooltip>
-                  </dl>
-                  <p class="text-dimmed text-2xs">
-                    {{ t("dms_media.presets.pattern_hint") }}
-                  </p>
+                </UButton>
+                <template #content>
                   <div
-                    class="border-default flex items-center gap-2 rounded-md border px-2.5 py-1.5"
+                    class="border-default flex flex-col gap-2 border-t p-2.5"
                   >
-                    <code
-                      class="text-default min-w-0 flex-1 truncate font-mono text-xs"
-                      >{{ preset.urlPattern }}</code
+                    <dl class="grid grid-cols-2 gap-1.5">
+                      <UTooltip
+                        v-for="item in technicalFacts(preset)"
+                        :key="item.key"
+                        :text="item.hint"
+                        :disabled="!item.hint"
+                      >
+                        <div
+                          class="border-default min-w-0 rounded-md border px-2 py-1.5"
+                        >
+                          <dt class="text-dimmed truncate text-3xs uppercase">
+                            {{ t(`dms_media.presets.${item.key}`) }}
+                          </dt>
+                          <dd
+                            class="text-highlighted truncate text-md font-semibold"
+                          >
+                            {{ item.value }}
+                          </dd>
+                        </div>
+                      </UTooltip>
+                    </dl>
+                    <p class="text-dimmed text-2xs">
+                      {{ t("dms_media.presets.pattern_hint") }}
+                    </p>
+                    <div
+                      class="border-default flex items-center gap-2 rounded-md border px-2.5 py-1.5"
                     >
-                    <DmsCopyButton :value="preset.urlPattern" />
+                      <code
+                        class="text-default min-w-0 flex-1 truncate font-mono text-xs"
+                        >{{ preset.urlPattern }}</code
+                      >
+                      <DmsCopyButton :value="preset.urlPattern" />
+                    </div>
+                    <UTooltip :text="t('dms_media.presets.key_hint')">
+                      <span class="text-dimmed font-mono text-2xs">{{
+                        t("dms_media.presets.key", { key: preset.cacheKey })
+                      }}</span>
+                    </UTooltip>
                   </div>
-                  <UTooltip :text="t('dms_media.presets.key_hint')">
-                    <span class="text-dimmed font-mono text-2xs">{{
-                      t("dms_media.presets.key", { key: preset.cacheKey })
-                    }}</span>
-                  </UTooltip>
-                </div>
-              </details>
+                </template>
+              </UCollapsible>
             </div>
           </article>
         </template>

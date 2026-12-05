@@ -106,13 +106,14 @@ const tileSize = computed({
           t("dms_media.actions.preview")
         }}</span
       >
-      <button
-        type="button"
-        class="hover:text-highlighted flex items-center gap-1"
+      <UButton
+        color="neutral"
+        variant="link"
+        class="hover:text-highlighted flex items-center gap-1 text-xs font-normal hover:decoration-transparent active:scale-100"
         @click="commands.showShortcuts()"
       >
         <UKbd value="?" size="sm" />{{ t("dms_media.shortcuts.title") }}
-      </button>
+      </UButton>
       <div
         v-if="prefs.view === 'grid'"
         ref="sizeControl"

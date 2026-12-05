@@ -78,13 +78,14 @@ watch(
       <ul :aria-label="t('dms_media.explorer.folders')">
         <li v-for="folder in column.folders" :key="folder.id">
           <UContextMenu :items="commands.folderMenu(folder)">
-            <button
-              type="button"
-              class="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-start text-md outline-none focus-visible:ring-2 focus-visible:ring-(--ui-primary) focus-visible:ring-inset"
+            <UButton
+              color="neutral"
+              variant="link"
+              class="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-start text-md font-normal hover:decoration-transparent active:scale-100 focus-visible:ring-(--ui-primary)"
               :class="[
                 column.activeId === folder.id
-                  ? 'bg-(--dms-accent-tint) text-highlighted font-medium'
-                  : 'hover:bg-(--dms-bg-muted)',
+                  ? 'text-highlighted hover:text-highlighted bg-(--dms-accent-tint) font-medium'
+                  : 'text-default hover:bg-(--dms-bg-muted)',
                 drop.hoverFolderId.value === folder.id && 'ring-primary ring-2',
               ]"
               :aria-current="
@@ -110,7 +111,7 @@ watch(
                 >{{ format.formatNumber(folder.fileCount) }}</span
               >
               <UIcon name="i-ph-caret-right" class="text-dimmed size-3" />
-            </button>
+            </UButton>
           </UContextMenu>
         </li>
       </ul>

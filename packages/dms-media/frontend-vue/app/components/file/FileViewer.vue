@@ -43,7 +43,7 @@ watch(
         v-else-if="content.kind === 'frame' && content.url"
         :src="content.url"
         :title="asset.name"
-        class="border-default h-[60vh] w-full rounded-md border bg-white"
+        class="border-default h-[60vh] w-full rounded-md border bg-default"
       />
       <pre
         v-else-if="content.kind === 'text' && content.text !== undefined"
@@ -95,12 +95,13 @@ watch(
       ref="filmstrip"
       class="border-default flex gap-2 overflow-x-auto border-t p-2"
     >
-      <button
+      <UButton
         v-for="sibling in siblings"
         :key="sibling.id"
-        type="button"
+        color="neutral"
+        variant="link"
         :data-id="sibling.id"
-        class="shrink-0 overflow-hidden rounded-md"
+        class="shrink-0 overflow-hidden rounded-md active:scale-100"
         :class="
           sibling.id === asset.id
             ? 'ring-primary ring-2'
@@ -111,7 +112,7 @@ watch(
         @click="emit('open', sibling.id)"
       >
         <AssetThumb :asset="sibling" size="md" />
-      </button>
+      </UButton>
     </div>
   </div>
 </template>

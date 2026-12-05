@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import type { RadioGroupItem } from "@nuxt/ui";
 import type { AspectOption } from "../utils/editorAspects";
 import { FREE_ASPECT_ID } from "../utils/editorAspects";
-import { KEY_STEPS } from "../build/imageEditor/editorShapes";
 
 const props = defineProps<{
   options: AspectOption[];
@@ -9,24 +9,23 @@ const props = defineProps<{
 }>();
 const aspect = defineModel<string>({ required: true });
 const { t } = useI18n();
-const group = useTemplateRef<HTMLElement>("group");
 
-function choose(id: string): void {
-  aspect.value = id;
-  void nextTick(() =>
-    group.value?.querySelector<HTMLElement>(`[data-aspect="${id}"]`)?.focus(),
-  );
+function iconOf(option: AspectOption): string {
+  if (option.id === FREE_ASPECT_ID) return "i-ph-selection";
+  return option.ratio === 1 ? "i-ph-square" : "i-ph-rectangle";
 }
 
-function move(event: KeyboardEvent): void {
-  const step = KEY_STEPS.get(event.key);
-  if (!step) return;
-  event.preventDefault();
-  const ids = props.options.map((option) => option.id);
-  const index = ids.indexOf(aspect.value);
-  const next = ids[(index + step.x + step.y + ids.length) % ids.length];
-  if (next !== undefined) choose(next);
-}
+const items = computed<RadioGroupItem[]>(() =>
+  props.options.map((option) => ({
+    value: option.id,
+    label: props.labelOf(option),
+    description: option.hint
+      ? t(`dms_media.editor.aspect_hints.${option.hint}`)
+      : undefined,
+    icon: iconOf(option),
+    ui: { icon: (option.ratio ?? 1) < 1 ? "rotate-90" : undefined },
+  })),
+);
 </script>
 
 <template>
@@ -36,45 +35,22 @@ function move(event: KeyboardEvent): void {
       tone="muted"
       class="mb-2"
     />
-    <div
-      ref="group"
-      class="grid grid-cols-3 gap-1.5"
-      role="radiogroup"
+    <URadioGroup
+      v-model="aspect"
+      :items="items"
       :aria-label="t('dms_media.editor.aspect_ratio')"
-      @keydown="move"
-    >
-      <button
-        v-for="option in options"
-        :key="option.id"
-        type="button"
-        role="radio"
-        :data-aspect="option.id"
-        :aria-checked="aspect === option.id"
-        :tabindex="aspect === option.id ? 0 : -1"
-        class="border-default flex flex-col items-center gap-1 rounded-md border px-1 py-2 text-xs"
-        :class="
-          aspect === option.id
-            ? 'border-(--ui-primary) bg-(--dms-accent-tint) text-highlighted'
-            : 'text-muted hover:bg-(--dms-bg-muted)'
-        "
-        @click="aspect = option.id"
-      >
-        <UIcon
-          :name="
-            option.id === FREE_ASPECT_ID
-              ? 'i-ph-selection'
-              : option.ratio === 1
-                ? 'i-ph-square'
-                : 'i-ph-rectangle'
-          "
-          class="size-4"
-          :class="{ 'rotate-90': (option.ratio ?? 1) < 1 }"
-        />
-        <span class="font-mono">{{ labelOf(option) }}</span>
-        <span v-if="option.hint" class="text-dimmed text-3xs">{{
-          t(`dms_media.editor.aspect_hints.${option.hint}`)
-        }}</span>
-      </button>
-    </div>
+      variant="card"
+      orientation="horizontal"
+      indicator="hidden"
+      size="xs"
+      :ui="{
+        fieldset: 'grid grid-cols-3 gap-1.5',
+        item: 'border-default text-muted has-data-[state=checked]:text-highlighted has-data-[state=checked]:border-(--ui-primary) has-data-[state=checked]:bg-(--dms-accent-tint) flex-col items-center rounded-md px-1 py-2 hover:bg-(--dms-bg-muted)',
+        wrapper: 'gap-1',
+        icon: 'size-4',
+        label: 'font-mono font-normal text-inherit',
+        description: 'text-dimmed text-3xs',
+      }"
+    />
   </section>
 </template>

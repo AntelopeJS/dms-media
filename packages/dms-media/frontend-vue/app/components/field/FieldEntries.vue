@@ -123,11 +123,12 @@ function metaOf(asset: MediaAsset): string {
         @keydown="onKeydown($event, index)"
       >
         <template v-if="layout === 'grid'">
-          <button
+          <UButton
             v-if="entry.asset"
-            type="button"
+            color="neutral"
+            variant="link"
             tabindex="-1"
-            class="block aspect-square w-full"
+            class="block aspect-square w-full rounded-none active:scale-100"
             :title="entry.asset.name"
             :aria-label="
               t('dms_media.field_widget.menu.preview_named', {
@@ -137,7 +138,7 @@ function metaOf(asset: MediaAsset): string {
             @click="emit('preview', entry.id)"
           >
             <AssetThumb :asset="entry.asset" size="fill" />
-          </button>
+          </UButton>
           <USkeleton
             v-else-if="entry.loading"
             class="aspect-square w-full rounded-md"
@@ -151,7 +152,7 @@ function metaOf(asset: MediaAsset): string {
           </div>
           <span
             v-if="entry.asset"
-            class="pointer-events-none absolute start-1.5 top-1.5 rounded-sm bg-black/65 px-1.5 py-0.5 font-mono text-3xs font-semibold text-white"
+            class="pointer-events-none absolute start-1.5 top-1.5 rounded-sm bg-media-overlay/65 px-1.5 py-0.5 font-mono text-3xs font-semibold text-on-media-overlay"
           >
             {{
               hasCover && index === 0
@@ -177,10 +178,10 @@ function metaOf(asset: MediaAsset): string {
           </div>
           <div
             v-if="entry.asset"
-            class="bg-linear-to-t absolute inset-x-0 bottom-0 flex items-end gap-1 from-black/75 to-transparent px-1.5 pb-1.5 pt-4"
+            class="bg-linear-to-t absolute inset-x-0 bottom-0 flex items-end gap-1 from-media-overlay/75 to-transparent px-1.5 pb-1.5 pt-4"
           >
             <span
-              class="min-w-0 flex-1 truncate text-2xs text-white"
+              class="min-w-0 flex-1 truncate text-2xs text-on-media-overlay"
               :title="entry.asset.name"
             >
               {{ entry.asset.name }}
