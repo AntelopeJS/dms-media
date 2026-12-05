@@ -38,7 +38,7 @@ async function save(alt: string): Promise<boolean> {
     <UButton
       color="neutral"
       variant="link"
-      class="inline-flex min-w-0 max-w-full shrink items-center gap-1 rounded-sm px-1.5 py-0.5 text-2xs font-medium hover:decoration-transparent active:scale-100"
+      class="inline-flex min-w-0 max-w-full shrink items-center gap-1 rounded-sm px-1.5 py-0.5 text-2xs font-medium hover:decoration-transparent"
       :class="[
         overlay
           ? 'bg-media-overlay/65 hover:bg-media-overlay/80'

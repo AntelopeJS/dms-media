@@ -162,7 +162,7 @@ function toggleAll(): void {
               color="neutral"
               variant="link"
               size="xs"
-              class="text-dimmed hover:text-highlighted inline-flex items-center gap-1 text-2xs font-semibold uppercase hover:decoration-transparent active:scale-100"
+              class="text-dimmed hover:text-highlighted inline-flex items-center gap-1 text-2xs font-semibold uppercase hover:decoration-transparent"
               @click="sortBy('name')"
             >
               {{ t("dms_media.columns.name") }}
@@ -191,7 +191,7 @@ function toggleAll(): void {
               color="neutral"
               variant="link"
               size="xs"
-              class="text-dimmed hover:text-highlighted inline-flex items-center gap-1 text-2xs font-semibold uppercase hover:decoration-transparent active:scale-100"
+              class="text-dimmed hover:text-highlighted inline-flex items-center gap-1 text-2xs font-semibold uppercase hover:decoration-transparent"
               @click="sortBy(column.sort)"
             >
               {{ t(column.labelKey) }}

@@ -176,7 +176,7 @@ defineExpose({ focusSearch: () => searchInput.value?.inputRef?.focus() });
         v-if="!isScoped"
         color="neutral"
         variant="link"
-        class="text-muted hover:text-highlighted flex shrink-0 items-center gap-1.5 rounded-sm px-1 py-0.5 text-sm font-normal hover:decoration-transparent active:scale-100"
+        class="text-muted hover:text-highlighted flex shrink-0 items-center gap-1.5 rounded-sm px-1 py-0.5 text-sm font-normal hover:decoration-transparent"
         :class="
           drop.hoverFolderId.value === ROOT_DROP_ID && 'ring-primary ring-2'
         "
@@ -200,7 +200,7 @@ defineExpose({ focusSearch: () => searchInput.value?.inputRef?.focus() });
           <UButton
             color="neutral"
             variant="link"
-            class="block min-w-0 truncate rounded-sm px-1 py-0.5 text-sm hover:decoration-transparent active:scale-100"
+            class="block min-w-0 truncate rounded-sm px-1 py-0.5 text-sm hover:decoration-transparent"
             :class="[
               index === crumbs.length - 1
                 ? 'text-highlighted hover:text-highlighted font-semibold'

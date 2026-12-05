@@ -271,7 +271,7 @@ function markBroken(presetId: string): void {
                 <UButton
                   color="neutral"
                   variant="link"
-                  class="group text-muted hover:text-muted flex w-full items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium hover:decoration-transparent active:scale-100"
+                  class="group text-muted hover:text-muted flex w-full items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium hover:decoration-transparent"
                 >
                   <UIcon
                     name="i-ph-caret-right"

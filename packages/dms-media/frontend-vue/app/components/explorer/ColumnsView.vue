@@ -81,7 +81,7 @@ watch(
             <UButton
               color="neutral"
               variant="link"
-              class="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-start text-md font-normal hover:decoration-transparent active:scale-100 outline-none focus-visible:ring-2 focus-visible:ring-(--ui-primary) focus-visible:ring-inset"
+              class="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-start text-md font-normal hover:decoration-transparent outline-none focus-visible:ring-2 focus-visible:ring-(--ui-primary) focus-visible:ring-inset"
               :class="[
                 column.activeId === folder.id
                   ? 'text-highlighted hover:text-highlighted bg-(--dms-accent-tint) font-medium'

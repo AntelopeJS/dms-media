@@ -128,7 +128,7 @@ function metaOf(asset: MediaAsset): string {
             color="neutral"
             variant="link"
             tabindex="-1"
-            class="block aspect-square w-full rounded-none active:scale-100"
+            class="block aspect-square w-full rounded-none"
             :title="entry.asset.name"
             :aria-label="
               t('dms_media.field_widget.menu.preview_named', {
