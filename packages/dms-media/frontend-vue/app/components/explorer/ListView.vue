@@ -124,6 +124,14 @@ function sortBy(key: AssetSortKey): void {
   void library.listing.setFilters({ sort: key, direction });
 }
 
+function onGridKeydown(event: KeyboardEvent): void {
+  if (
+    event.target instanceof Element &&
+    event.target.closest("[data-asset-id]")
+  )
+    navigation.onKeydown(event);
+}
+
 function toggleAll(): void {
   if (allSelected.value) library.selection.clear();
   else library.selection.selectAll();
@@ -132,16 +140,14 @@ function toggleAll(): void {
 
 <template>
   <div v-if="assets.length" ref="wrapper" class="min-w-0">
-    <table
-      class="w-full text-md"
+    <DmsGridTable
       role="grid"
       :aria-multiselectable="library.remaining !== 1"
       :aria-label="t('dms_media.explorer.files')"
       :aria-rowcount="library.listing.total.value + 1"
+      @keydown="onGridKeydown"
     >
-      <thead
-        class="text-dimmed border-default border-b font-mono text-xs tracking-wider uppercase"
-      >
+      <template #thead>
         <tr>
           <th class="w-10 py-2 ps-2 text-start">
             <UCheckbox
@@ -151,15 +157,12 @@ function toggleAll(): void {
               @update:model-value="toggleAll"
             />
           </th>
-          <th
-            class="py-2 text-start font-medium"
-            :aria-sort="sortState('name')"
-          >
+          <th class="py-2 text-start" :aria-sort="sortState('name')">
             <UButton
               color="neutral"
               variant="link"
               size="xs"
-              class="text-dimmed hover:text-highlighted inline-flex items-center gap-1 font-medium uppercase hover:decoration-transparent active:scale-100"
+              class="text-dimmed hover:text-highlighted inline-flex items-center gap-1 text-2xs font-semibold uppercase hover:decoration-transparent active:scale-100"
               @click="sortBy('name')"
             >
               {{ t("dms_media.columns.name") }}
@@ -177,10 +180,8 @@ function toggleAll(): void {
           <th
             v-for="column in columns"
             :key="column.id"
-            class="py-2 font-medium whitespace-nowrap"
-            :class="
-              column.align === 'end' ? 'pe-3 text-end' : 'pe-2 text-start'
-            "
+            class="py-2 whitespace-nowrap"
+            :class="column.align === 'end' ? 'pe-3' : 'pe-2'"
             :aria-sort="sortState(column.sort)"
           >
             <UButton
@@ -188,7 +189,8 @@ function toggleAll(): void {
               color="neutral"
               variant="link"
               size="xs"
-              class="text-dimmed hover:text-highlighted inline-flex items-center gap-1 font-medium uppercase hover:decoration-transparent active:scale-100"
+              class="text-dimmed hover:text-highlighted inline-flex items-center gap-1 text-2xs font-semibold uppercase hover:decoration-transparent active:scale-100"
+              :class="column.align === 'end' && 'ms-auto flex'"
               @click="sortBy(column.sort)"
             >
               {{ t(column.labelKey) }}
@@ -217,15 +219,15 @@ function toggleAll(): void {
             </UDropdownMenu>
           </th>
         </tr>
-      </thead>
-      <tbody @keydown="navigation.onKeydown">
+      </template>
+      <template #tbody>
         <UContextMenu
           v-for="asset in assets"
           :key="asset.id"
           :items="commands.fileMenu(asset)"
         >
           <tr
-            class="border-default border-b transition-colors outline-none last:border-b-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ui-primary) focus-visible:outline-solid"
+            class="transition-colors outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ui-primary) focus-visible:outline-solid"
             :class="[
               interactions.isSelected(asset)
                 ? 'bg-(--dms-accent-tint)'
@@ -390,7 +392,7 @@ function toggleAll(): void {
             </td>
           </tr>
         </UContextMenu>
-      </tbody>
-    </table>
+      </template>
+    </DmsGridTable>
   </div>
 </template>
