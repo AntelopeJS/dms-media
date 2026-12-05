@@ -9,6 +9,7 @@ import {
   assetIdField,
   BINDING_INPUT,
   FOLDER_ID_INPUT,
+  folderTargetSchema,
   folderTargetFields,
   objectSchema,
   ONE_FOLDER_TARGET,
@@ -46,7 +47,7 @@ export const moveFileAction = writeAction({
   name: "Move file",
   description: "Moves a media file to another folder.",
   icon: "i-ph-arrow-square-in",
-  inputSchema: objectSchema(
+  inputSchema: folderTargetSchema(
     {
       tenantId: TENANT_INPUT,
       assetId: ASSET_ID_INPUT,

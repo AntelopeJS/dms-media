@@ -1,4 +1,4 @@
-import { HTTPResult } from "@antelopejs/interface-api";
+import { IsHTTPResult } from "@antelopejs/interface-api";
 import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
 import type {
   ActionType,
@@ -137,7 +137,7 @@ async function asStep<T>(actionId: string, run: () => Promise<T>): Promise<T> {
   try {
     return await run();
   } catch (error) {
-    if (error instanceof HTTPResult)
+    if (IsHTTPResult(error))
       throw new Error(`${actionId}: ${readableError(error.getBody())}`);
     if (error instanceof Error && !error.message.startsWith(`${actionId}:`))
       throw new Error(`${actionId}: ${readableError(error.message)}`, {
@@ -210,6 +210,20 @@ export function objectSchema(
   required: string[] = [],
 ): JsonSchema {
   return { type: "object", properties, required };
+}
+
+/**
+ * An input schema that, as {@link oneFolderTarget} checks at run time, takes
+ * exactly one of `folderId` and `binding`.
+ */
+export function folderTargetSchema(
+  properties: Record<string, JsonSchema>,
+  required: string[] = [],
+): JsonSchema {
+  return {
+    ...objectSchema(properties, required),
+    oneOf: [{ required: ["folderId"] }, { required: ["binding"] }],
+  };
 }
 
 /**

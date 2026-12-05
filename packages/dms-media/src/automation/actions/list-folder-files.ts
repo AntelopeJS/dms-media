@@ -5,6 +5,7 @@ import { FILE_SUMMARY, fileSummary } from "./file-summary";
 import {
   BINDING_INPUT,
   FOLDER_ID_INPUT,
+  folderTargetSchema,
   folderTargetFields,
   objectSchema,
   ONE_FOLDER_TARGET,
@@ -39,7 +40,7 @@ export const listFolderFilesAction = readAction({
   description:
     "Lists the files of a media folder, optionally with its subfolders, one page at a time.",
   icon: "i-ph-folder-open",
-  inputSchema: objectSchema({
+  inputSchema: folderTargetSchema({
     tenantId: TENANT_INPUT,
     folderId: FOLDER_ID_INPUT,
     binding: BINDING_INPUT,

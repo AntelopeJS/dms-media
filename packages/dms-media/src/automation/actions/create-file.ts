@@ -29,6 +29,7 @@ import {
 import {
   BINDING_INPUT,
   FOLDER_ID_INPUT,
+  folderTargetSchema,
   folderTargetFields,
   objectSchema,
   ONE_FOLDER_TARGET,
@@ -271,7 +272,7 @@ const baseAction = writeAction({
   description:
     "Creates a file in a media folder from text or base64 content produced by the procedure (a CSV export, a JSON report, a small image).",
   icon: "i-ph-file-plus",
-  inputSchema: objectSchema(
+  inputSchema: folderTargetSchema(
     {
       tenantId: TENANT_INPUT,
       folderId: FOLDER_ID_INPUT,
@@ -295,7 +296,7 @@ const baseAction = writeAction({
         type: "string",
         maxLength: 100,
         description:
-          "Must be a type the library and the folder's asset field accept",
+          "Type of the file. The library takes images, video, audio, PDF, office documents, plain text, Markdown and CSV, or the types of the module's `allowedMimetypes` setting; a folder linked to an asset field takes only that field's types.",
       },
       alt: { type: "string", maxLength: 255, description: "Alt text" },
       onNameConflict: {

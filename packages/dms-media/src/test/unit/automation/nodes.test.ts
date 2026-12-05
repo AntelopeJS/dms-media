@@ -1,4 +1,10 @@
+import type {
+  ActionType,
+  JsonObject,
+  JsonSchema,
+} from "@antelopejs/interface-dms-automation";
 import { expect } from "chai";
+import { z } from "zod";
 import {
   MEDIA_ACTIONS,
   MEDIA_DATA_NODES,
@@ -10,6 +16,51 @@ import { deliveryUrlData } from "../../../automation/data/delivery-url";
 import { typeGroupData } from "../../../automation/data/type-group";
 import { AutomationLoopGuard } from "../../../automation/loop-guard";
 import { bindingFolderId, CONTENT_ROOT_BINDING } from "../../../bindings";
+import { stepCtx } from "../../helpers/automation";
+
+const FOLDER_TARGET_ACTIONS = new Map<string, JsonObject>([
+  [
+    "media.create-file",
+    { name: "a.txt", content: "a", mimetype: "text/plain" },
+  ],
+  ["media.move-file", { assetId: "a1" }],
+  ["media.set-folder-visibility", { visibility: "private" }],
+  ["media.list-folder-files", {}],
+]);
+
+const TARGETS: JsonObject[] = [
+  {},
+  { folderId: "f1" },
+  { binding: "page.cover" },
+  { folderId: "f1", binding: "page.cover" },
+];
+
+const fieldList = z.array(z.string());
+const oneOfBranches = z.array(z.object({ required: fieldList })).default([]);
+
+/** Whether a value has the `required` fields of a schema and of exactly one of its `oneOf` branches. */
+function schemaAccepts(schema: JsonSchema, value: JsonObject): boolean {
+  const has = (fields: string[]) =>
+    fields.every((field) => value[field] !== undefined);
+  const branches = oneOfBranches.parse(schema.oneOf);
+  const matching = branches.filter((branch) => has(branch.required));
+  return (
+    has(fieldList.parse(schema.required ?? [])) &&
+    (branches.length === 0 || matching.length === 1)
+  );
+}
+
+async function refusesTarget(
+  action: ActionType<JsonObject, JsonObject>,
+  value: JsonObject,
+): Promise<boolean> {
+  try {
+    await action.execute(value, stepCtx());
+    return false;
+  } catch (error) {
+    return /exactly one of folderId and binding/.test(String(error));
+  }
+}
 
 const READS = [
   "media.get-file",
@@ -55,6 +106,23 @@ describe("[unit] media automation node set", () => {
           "originRunId",
           "deliveryId",
         );
+      }
+    });
+
+    it("declares in the input schema the folder target the run requires, so the builder sees a missing or doubled one", async () => {
+      for (const [id, fields] of FOLDER_TARGET_ACTIONS) {
+        const action = MEDIA_ACTIONS.find((node) => node.id === id);
+        expect(action, id).to.not.equal(undefined);
+        if (!action) continue;
+        for (const target of TARGETS) {
+          const value = { ...fields, ...target };
+          const accepted = schemaAccepts(action.inputSchema, value);
+          expect(accepted, `${id} ${JSON.stringify(target)}`).to.equal(
+            Object.keys(target).length === 1,
+          );
+          if (!accepted)
+            expect(await refusesTarget(action, value), id).to.equal(true);
+        }
       }
     });
   });
