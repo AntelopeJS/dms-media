@@ -134,6 +134,23 @@ function describeFileReadsMore(): void {
       ).to.match(/Unknown preset/);
     });
 
+    it("signs a link asked without a lifetime for the module's private-link lifetime, not an hour", async () => {
+      const png = await uploadAsset(
+        client,
+        rootId,
+        "lifetime.png",
+        "image/png",
+        await solidPng(8, 8),
+      );
+      const signedAt = Date.now();
+      const link = await withMediaConfig({ privateLinkSeconds: 90 }, () =>
+        createReadUrlAction.execute({ assetId: png.id }, stepCtx()),
+      );
+      const lifetimeSeconds =
+        (Date.parse(link.expiresAt ?? "") - signedAt) / 1000;
+      expect(lifetimeSeconds).to.be.within(85, 95);
+    });
+
     it("refuses a size of a PDF and a signed link to an SVG original", async () => {
       const pdf = await uploadAsset(
         client,
