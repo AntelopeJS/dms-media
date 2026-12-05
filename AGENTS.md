@@ -34,6 +34,12 @@ Run a package script from its own directory: `pnpm --dir packages/dms-media <scr
 
 The documentation check runs in CI only. Its TypeScript project, `packages/interface-dms-media/docs/tsconfig.json`, maps the interface onto `src`, so it needs no build.
 
+## Design lint
+
+`pnpm --dir packages/dms-media/frontend-vue run lint:design` checks the Vue layer against the DMS design system with `@antelopejs/dms-eslint-plugin`. The layer's `lint`, which `pnpm run lint` and `pnpm run checks` run, runs it and `dms-no-suppressions` too.
+
+A design-lint finding is fixed, never recorded: no `eslint-suppressions.json` exists in this repository, and `dms-no-suppressions` fails when one does anywhere in it. Never run `eslint --suppress-all` or `--prune-suppressions`, and never add an `eslint-disable` for a `dms/*` rule.
+
 <!-- antelopejs-guardrails:start -->
 <!-- Managed by @antelopejs/tooling-configs. `antelopejs-sync` rewrites everything between these markers; write repository-specific guidance outside them. -->
 

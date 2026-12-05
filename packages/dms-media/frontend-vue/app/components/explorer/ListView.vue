@@ -181,7 +181,9 @@ function toggleAll(): void {
             v-for="column in columns"
             :key="column.id"
             class="py-2 whitespace-nowrap"
-            :class="column.align === 'end' ? 'pe-3' : 'pe-2'"
+            :class="
+              column.align === 'end' ? 'pe-3 text-end' : 'pe-2 text-start'
+            "
             :aria-sort="sortState(column.sort)"
           >
             <UButton
@@ -190,7 +192,6 @@ function toggleAll(): void {
               variant="link"
               size="xs"
               class="text-dimmed hover:text-highlighted inline-flex items-center gap-1 text-2xs font-semibold uppercase hover:decoration-transparent active:scale-100"
-              :class="column.align === 'end' && 'ms-auto flex'"
               @click="sortBy(column.sort)"
             >
               {{ t(column.labelKey) }}
