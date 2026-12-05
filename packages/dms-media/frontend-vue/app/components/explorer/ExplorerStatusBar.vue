@@ -109,7 +109,7 @@ const tileSize = computed({
       <UButton
         color="neutral"
         variant="link"
-        class="hover:text-highlighted flex items-center gap-1 text-xs font-normal hover:decoration-transparent active:scale-100"
+        class="hover:text-highlighted flex items-center gap-1 text-xs font-normal hover:decoration-transparent"
         @click="commands.showShortcuts()"
       >
         <UKbd value="?" size="sm" />{{ t("dms_media.shortcuts.title") }}

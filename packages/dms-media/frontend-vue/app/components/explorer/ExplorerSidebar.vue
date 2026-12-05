@@ -175,7 +175,7 @@ function onTreeFocus(event: FocusEvent): void {
           <UButton
             color="neutral"
             variant="link"
-            class="flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-md font-normal hover:decoration-transparent active:scale-100"
+            class="flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-md font-normal hover:decoration-transparent"
             :class="
               isViewActive(entry.view)
                 ? 'text-highlighted hover:text-highlighted bg-(--dms-accent-tint) font-medium'
@@ -206,7 +206,7 @@ function onTreeFocus(event: FocusEvent): void {
               <UButton
                 color="neutral"
                 variant="link"
-                class="flex w-full items-center gap-2 rounded-md py-1 ps-8 pe-2.5 text-md font-normal hover:decoration-transparent active:scale-100"
+                class="flex w-full items-center gap-2 rounded-md py-1 ps-8 pe-2.5 text-md font-normal hover:decoration-transparent"
                 :class="
                   activeId === folder.id
                     ? 'text-highlighted hover:text-highlighted bg-(--dms-accent-tint) font-medium'

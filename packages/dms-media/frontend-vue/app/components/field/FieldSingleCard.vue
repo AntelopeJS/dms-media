@@ -35,7 +35,7 @@ const format = useMediaFormat();
       v-if="entry.asset"
       color="neutral"
       variant="link"
-      class="shrink-0 rounded-md active:scale-100"
+      class="shrink-0 rounded-md"
       :aria-label="
         t('dms_media.field_widget.menu.preview_named', {
           name: entry.asset.name,

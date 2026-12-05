@@ -377,7 +377,7 @@ const dropText = computed(() => {
               color="neutral"
               variant="link"
               :disabled="disabled || isFull"
-              class="enabled:hover:text-highlighted border-(--ui-border-accented) flex w-full items-center justify-center gap-1.5 rounded-md border border-dashed text-xs font-normal hover:decoration-transparent active:scale-100 disabled:opacity-60"
+              class="enabled:hover:text-highlighted border-(--ui-border-accented) flex w-full items-center justify-center gap-1.5 rounded-md border border-dashed text-xs font-normal hover:decoration-transparent disabled:opacity-60"
               :class="
                 kind === 'image' ? 'aspect-square flex-col p-0' : 'px-3 py-2'
               "
@@ -427,7 +427,7 @@ const dropText = computed(() => {
       color="neutral"
       variant="link"
       :disabled="disabled"
-      class="flex flex-wrap items-center gap-3 rounded-md border border-dashed p-3 text-start font-normal hover:decoration-transparent active:scale-100 disabled:opacity-60"
+      class="flex flex-wrap items-center gap-3 rounded-md border border-dashed p-3 text-start font-normal hover:decoration-transparent disabled:opacity-60"
       :class="
         isError
           ? 'border-(--ui-error)'

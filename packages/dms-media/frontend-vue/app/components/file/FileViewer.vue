@@ -101,7 +101,7 @@ watch(
         color="neutral"
         variant="link"
         :data-id="sibling.id"
-        class="shrink-0 overflow-hidden rounded-md active:scale-100"
+        class="shrink-0 overflow-hidden rounded-md"
         :class="
           sibling.id === asset.id
             ? 'ring-primary ring-2'
