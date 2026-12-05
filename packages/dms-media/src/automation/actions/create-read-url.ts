@@ -45,9 +45,8 @@ function defaultLifetime(): number {
 
 export const createReadUrlAction = readAction({
   id: "media.create-read-url",
-  name: "Create download link",
-  description:
-    "Creates a signed link to a file (or one of its image sizes) that anyone can open until it expires.",
+  name: "$dms_media.automation.create_read_url.name",
+  description: "$dms_media.automation.create_read_url.description",
   icon: "i-ph-link",
   inputSchema: objectSchema(
     {
@@ -56,14 +55,13 @@ export const createReadUrlAction = readAction({
       preset: {
         type: "string",
         maxLength: 64,
-        description:
-          "Image size to link instead of the original (images only). Required for SVG and XML files.",
+        description: "$dms_media.automation.create_read_url.fields.preset",
       },
       expiresInSeconds: {
         type: "integer",
         minimum: MIN_READ_URL_TTL_SECONDS,
         description:
-          "Lifetime of the link; at most the module's `automation.readUrlMaxTtlSeconds` (7 days by default)",
+          "$dms_media.automation.create_read_url.fields.expires_in_seconds",
       },
     },
     ["assetId"],
@@ -71,11 +69,11 @@ export const createReadUrlAction = readAction({
   outputSchema: objectSchema({
     url: {
       type: "string",
-      description: "Anyone holding it can read the file until it expires",
+      description: "$dms_media.automation.create_read_url.outputs.url",
     },
     expiresAt: {
       type: ["string", "null"],
-      description: "Null when the storage serves the file without expiry",
+      description: "$dms_media.automation.create_read_url.outputs.expires_at",
     },
     name: { type: "string" },
     mimetype: { type: "string" },

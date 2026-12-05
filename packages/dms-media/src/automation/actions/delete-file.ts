@@ -26,8 +26,8 @@ function outputOf(asset: MediaAsset) {
 
 export const deleteFileAction = writeAction({
   id: "media.delete-file",
-  name: "Delete file",
-  description: "Deletes a media file and its stored copies. Cannot be undone.",
+  name: "$dms_media.automation.delete_file.name",
+  description: "$dms_media.automation.delete_file.description",
   icon: "i-ph-trash",
   inputSchema: objectSchema(
     { tenantId: TENANT_INPUT, assetId: ASSET_ID_INPUT },
@@ -40,7 +40,7 @@ export const deleteFileAction = writeAction({
     size: { type: "number" },
     storedSize: {
       type: "number",
-      description: "Bytes freed, the pre-edit original included",
+      description: "$dms_media.automation.delete_file.outputs.stored_size",
     },
     deleted: { type: "boolean" },
   }),

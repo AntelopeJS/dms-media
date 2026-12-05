@@ -17,6 +17,7 @@ import { resolveSystemContext } from "../../services/context";
 import { requireReadableAsset } from "../../services/files";
 import { MEDIA_ERRORS } from "../../validation/media.schema";
 import { runAsAutomation } from "../origin";
+import { withFieldLabels } from "../labels";
 
 const MAX_TENANT_ID_LENGTH = 255;
 const MAX_ID_LENGTH = 64;
@@ -75,26 +76,25 @@ function readableError(message: string): string {
 export const TENANT_INPUT: JsonSchema = {
   type: "string",
   maxLength: MAX_TENANT_ID_LENGTH,
-  description: "Tenant id; empty uses the default tenant",
+  description: "$dms_media.automation.fields.tenant_id",
 };
 
 export const ASSET_ID_INPUT: JsonSchema = {
   type: "string",
   maxLength: MAX_ID_LENGTH,
-  description: "File id",
+  description: "$dms_media.automation.fields.asset_id",
 };
 
 export const FOLDER_ID_INPUT: JsonSchema = {
   type: "string",
   maxLength: MAX_ID_LENGTH,
-  description: "Folder id. Give this or `binding`.",
+  description: "$dms_media.automation.fields.folder_id",
 };
 
 export const BINDING_INPUT: JsonSchema = {
   type: "string",
   maxLength: MAX_BINDING_LENGTH,
-  description:
-    "Asset field whose linked folder to use. Give this or `folderId`.",
+  description: "$dms_media.automation.fields.binding",
 };
 
 /** The `tenantId` every media action takes: empty means the default tenant. */
@@ -273,7 +273,7 @@ export function writeAction<
     name: spec.name,
     description: spec.description,
     icon: spec.icon,
-    inputSchema: spec.inputSchema,
+    inputSchema: withFieldLabels(spec.inputSchema),
     outputSchema: spec.outputSchema,
     execute(value, ctx: ExecutionCtx) {
       return asStep(spec.id, () =>
@@ -308,7 +308,7 @@ export function readAction<
     name: spec.name,
     description: spec.description,
     icon: spec.icon,
-    inputSchema: spec.inputSchema,
+    inputSchema: withFieldLabels(spec.inputSchema),
     outputSchema: spec.outputSchema,
     sideEffects: false,
     execute(value) {

@@ -33,9 +33,8 @@ const input = z
 
 export const searchFilesAction = readAction({
   id: "media.search-files",
-  name: "Search files",
-  description:
-    "Finds media files by words in their name, alt text or folder names, ignoring case and accents.",
+  name: "$dms_media.automation.search_files.name",
+  description: "$dms_media.automation.search_files.description",
   icon: "i-ph-magnifying-glass",
   inputSchema: objectSchema(
     {
@@ -43,13 +42,11 @@ export const searchFilesAction = readAction({
       query: {
         type: "string",
         maxLength: MAX_QUERY_LENGTH,
-        description:
-          "Words; each must appear in the name, the folder path or the alt text, one at least in the name or alt text",
+        description: "$dms_media.automation.search_files.fields.query",
       },
       folderId: {
         ...FOLDER_ID_INPUT,
-        description:
-          "Search this folder and its subfolders. Empty searches the whole library.",
+        description: "$dms_media.automation.search_files.fields.folder_id",
       },
       binding: BINDING_INPUT,
       type: { type: "string", enum: [...ASSET_TYPE_GROUPS] },

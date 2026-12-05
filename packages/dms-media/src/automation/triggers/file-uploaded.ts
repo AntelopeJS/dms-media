@@ -73,16 +73,15 @@ export const fileUploadedChannel = new TriggerChannel<
 });
 
 export const fileUploadedTrigger = channelTrigger(fileUploadedChannel, {
-  name: "File added to the library",
-  description:
-    "Fires when a file is added to a tenant's media library: an upload, an edited copy, or (optional) a file declared by a module. Files a procedure creates fire only with `includeAutomationWrites`.",
+  name: "$dms_media.automation.file_uploaded.name",
+  description: "$dms_media.automation.file_uploaded.description",
   icon: "i-ph-file-arrow-up",
   configProperties: {
     ...FOLDER_CONFIG,
     binding: {
       type: "string",
       maxLength: 255,
-      description: "Only folders feeding this asset field.",
+      description: "$dms_media.automation.file_uploaded.fields.binding",
     },
     mimetypes: MIMETYPES_CONFIG,
     sources: {
@@ -90,8 +89,7 @@ export const fileUploadedTrigger = channelTrigger(fileUploadedChannel, {
       minItems: 1,
       items: { type: "string", enum: ["upload", "copy", "declared"] },
       default: [...DEFAULT_SOURCES],
-      description:
-        "Paths that fire: a member's upload, a member's edited copy, a file declared by a module.",
+      description: "$dms_media.automation.file_uploaded.fields.sources",
     },
   },
   outputProperties: {

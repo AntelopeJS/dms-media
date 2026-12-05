@@ -33,26 +33,32 @@ export function fileSummary(context: MediaRequestContext, asset: MediaAsset) {
 export const FILE_SUMMARY_PROPERTIES = {
   assetId: { type: "string" },
   name: { type: "string" },
-  mimetype: { type: "string", description: "Stored mimetype" },
+  mimetype: {
+    type: "string",
+    description: "$dms_media.automation.outputs.mimetype",
+  },
   typeGroup: { type: "string", enum: [...ASSET_TYPE_GROUPS] },
-  size: { type: "number", description: "Bytes" },
+  size: { type: "number", description: "$dms_media.automation.outputs.size" },
   width: {
     type: ["number", "null"],
-    description: "Displayed width, null when unknown",
+    description: "$dms_media.automation.outputs.width",
   },
   height: {
     type: ["number", "null"],
-    description: "Displayed height, null when unknown",
+    description: "$dms_media.automation.outputs.height",
   },
   alt: { type: ["string", "null"] },
   visibility: {
     type: "string",
     enum: ["inherit", "private", "public"],
-    description: "The file's own setting",
+    description: "$dms_media.automation.outputs.visibility",
   },
   effectiveVisibility: { type: "string", enum: ["private", "public"] },
   folderId: { type: "string" },
-  deliveryPath: { type: "string", description: "`/media/<id>/<name>`" },
+  deliveryPath: {
+    type: "string",
+    description: "$dms_media.automation.outputs.delivery_path",
+  },
   createdAt: { type: "string" },
   updatedAt: { type: "string" },
 } satisfies Record<string, JsonSchema>;

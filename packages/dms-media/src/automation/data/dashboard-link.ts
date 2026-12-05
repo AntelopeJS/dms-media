@@ -5,6 +5,7 @@ import type {
 import { z } from "zod";
 import { fileLink, folderLink } from "../../library/links";
 import { ORIGIN_INPUT, originField, parseData } from "./delivery-url";
+import { withFieldLabels } from "../labels";
 
 const optionalId = z
   .string()
@@ -23,27 +24,31 @@ const input = z
 export const dashboardLinkData: DataNodeType<JsonObject> = {
   id: "media.dashboard-link",
   category: "media",
-  name: "Dashboard link",
-  description:
-    "Builds dashboard links to a file page or a folder, for messages to members (opening them needs a session).",
+  name: "$dms_media.automation.dashboard_link.name",
+  description: "$dms_media.automation.dashboard_link.description",
   icon: "i-ph-arrow-square-out",
-  inputSchema: {
+  inputSchema: withFieldLabels({
     type: "object",
     properties: {
       assetId: { type: "string", maxLength: 64 },
       folderId: { type: "string", maxLength: 64 },
       origin: {
         ...ORIGIN_INPUT,
-        description:
-          "Dashboard origin, such as https://admin.example.com. Empty gives a path.",
+        description: "$dms_media.automation.dashboard_link.fields.origin",
       },
     },
-  },
+  }),
   outputSchema: {
     type: "object",
     properties: {
-      fileUrl: { type: "string", description: "Empty without a file" },
-      folderUrl: { type: "string", description: "Empty without a folder" },
+      fileUrl: {
+        type: "string",
+        description: "$dms_media.automation.dashboard_link.outputs.file_url",
+      },
+      folderUrl: {
+        type: "string",
+        description: "$dms_media.automation.dashboard_link.outputs.folder_url",
+      },
     },
   },
   evaluate(value) {

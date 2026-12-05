@@ -10,25 +10,27 @@ import {
 
 export const getStorageUsageAction = readAction({
   id: "media.get-storage-usage",
-  name: "Get storage usage",
-  description:
-    "Reads how much storage a tenant's media library uses, against its storage plan, by type of file.",
+  name: "$dms_media.automation.get_storage_usage.name",
+  description: "$dms_media.automation.get_storage_usage.description",
   icon: "i-ph-hard-drives",
   inputSchema: objectSchema({ tenantId: TENANT_INPUT }),
   outputSchema: objectSchema({
     usedBytes: {
       type: "number",
-      description:
-        "Bytes kept, edited originals included: the figure the plan is checked against",
+      description: "$dms_media.automation.get_storage_usage.outputs.used_bytes",
     },
-    fileCount: { type: "number", description: "Live files" },
+    fileCount: {
+      type: "number",
+      description: "$dms_media.automation.get_storage_usage.outputs.file_count",
+    },
     quotaBytes: {
       type: ["number", "null"],
-      description: "The storage plan; null when none",
+      description:
+        "$dms_media.automation.get_storage_usage.outputs.quota_bytes",
     },
     percent: {
       type: ["number", "null"],
-      description: "One decimal; null without a plan",
+      description: "$dms_media.automation.get_storage_usage.outputs.percent",
     },
     remainingBytes: { type: ["number", "null"] },
     byType: {

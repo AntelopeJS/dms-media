@@ -3,6 +3,7 @@ import type {
   JsonObject,
 } from "@antelopejs/interface-dms-automation";
 import { z } from "zod";
+import { withFieldLabels } from "../labels";
 
 const TRAILING_SLASHES = /\/+$/;
 
@@ -23,8 +24,7 @@ const input = z.object({
 export const ORIGIN_INPUT = {
   type: "string",
   maxLength: 2048,
-  description:
-    "Origin the link starts with, such as https://api.example.com. Empty gives a path.",
+  description: "$dms_media.automation.delivery_url.fields.origin",
 };
 
 /** Throws the first refused field, failing the step that reads the node. */
@@ -44,33 +44,35 @@ export function parseData<T>(
 export const deliveryUrlData: DataNodeType<JsonObject> = {
   id: "media.delivery-url",
   category: "media",
-  name: "Delivery link",
-  description:
-    "Builds the stable link of a file or of one of its image sizes. Public files only: a private file asks for a sign-in.",
+  name: "$dms_media.automation.delivery_url.name",
+  description: "$dms_media.automation.delivery_url.description",
   icon: "i-ph-link-simple",
-  inputSchema: {
+  inputSchema: withFieldLabels({
     type: "object",
     properties: {
       assetId: { type: "string", maxLength: 64 },
       name: {
         type: "string",
         maxLength: 255,
-        description: "The file's current name",
+        description: "$dms_media.automation.delivery_url.fields.name",
       },
       preset: {
         type: "string",
         maxLength: 64,
-        description: "Image size; empty links the original",
+        description: "$dms_media.automation.delivery_url.fields.preset",
       },
       origin: ORIGIN_INPUT,
     },
     required: ["assetId", "name"],
-  },
+  }),
   outputSchema: {
     type: "object",
     properties: {
       path: { type: "string" },
-      url: { type: "string", description: "`origin` + `path`" },
+      url: {
+        type: "string",
+        description: "$dms_media.automation.delivery_url.outputs.url",
+      },
     },
   },
   evaluate(value) {

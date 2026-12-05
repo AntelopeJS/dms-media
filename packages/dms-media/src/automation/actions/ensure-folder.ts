@@ -73,9 +73,8 @@ function outputOf(
 
 export const ensureFolderAction = writeAction({
   id: "media.ensure-folder",
-  name: "Ensure folder",
-  description:
-    "Returns the folder with this name under a parent, creating it when it does not exist yet.",
+  name: "$dms_media.automation.ensure_folder.name",
+  description: "$dms_media.automation.ensure_folder.description",
   icon: "i-ph-folder-plus",
   inputSchema: objectSchema(
     {
@@ -83,26 +82,24 @@ export const ensureFolderAction = writeAction({
       name: {
         type: "string",
         maxLength: 255,
-        description:
-          "Folder name; an existing folder matches regardless of case",
+        description: "$dms_media.automation.ensure_folder.fields.name",
       },
       parentId: {
         type: "string",
         maxLength: 64,
-        description:
-          "Parent folder. Leave this and `parentBinding` empty for the library root.",
+        description: "$dms_media.automation.ensure_folder.fields.parent_id",
       },
       parentBinding: {
         type: "string",
         maxLength: 255,
         description:
-          "Parent = the folder linked to this asset field, which must allow subfolders.",
+          "$dms_media.automation.ensure_folder.fields.parent_binding",
       },
       visibility: {
         type: "string",
         enum: [...FOLDER_VISIBILITIES],
         default: "private",
-        description: "Applied only when the folder is created.",
+        description: "$dms_media.automation.ensure_folder.fields.visibility",
       },
     },
     ["name"],
@@ -112,12 +109,12 @@ export const ensureFolderAction = writeAction({
     created: { type: "boolean" },
     name: {
       type: "string",
-      description: "Stored name: an existing folder keeps its own",
+      description: "$dms_media.automation.ensure_folder.outputs.name",
     },
     parentId: { type: ["string", "null"] },
     folderPath: {
       type: "string",
-      description: "Folder names from the root, joined with `/`",
+      description: "$dms_media.automation.outputs.folder_path",
     },
     visibility: { type: "string", enum: [...FOLDER_VISIBILITIES] },
   }),

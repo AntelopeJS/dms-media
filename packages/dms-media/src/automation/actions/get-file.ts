@@ -14,9 +14,8 @@ import {
 
 export const getFileAction = readAction({
   id: "media.get-file",
-  name: "Get file",
-  description:
-    "Reads a media library file's details: name, type, size, dimensions, folder, visibility, uploader, links.",
+  name: "$dms_media.automation.get_file.name",
+  description: "$dms_media.automation.get_file.description",
   icon: "i-ph-file-magnifying-glass",
   inputSchema: objectSchema(
     { tenantId: TENANT_INPUT, assetId: ASSET_ID_INPUT },
@@ -26,31 +25,33 @@ export const getFileAction = readAction({
     ...FILE_SUMMARY_PROPERTIES,
     storedSize: {
       type: "number",
-      description: "Bytes kept, the pre-edit original included",
+      description: "$dms_media.automation.get_file.outputs.stored_size",
     },
-    isEdited: { type: "boolean", description: "Has a pre-edit original" },
+    isEdited: {
+      type: "boolean",
+      description: "$dms_media.automation.get_file.outputs.is_edited",
+    },
     folderName: { type: "string" },
     folderPath: {
       type: "string",
-      description: "Folder names from the root, joined with `/`",
+      description: "$dms_media.automation.outputs.folder_path",
     },
     binding: {
       type: ["string", "null"],
-      description: "Asset field the folder feeds",
+      description: "$dms_media.automation.get_file.outputs.binding",
     },
     uploaderId: { type: "string" },
     uploaderName: {
       type: ["string", "null"],
-      description:
-        "Member name or email, `System`, `Automation`; null when the member no longer exists",
+      description: "$dms_media.automation.get_file.outputs.uploader_name",
     },
     deliveryUrl: {
       type: "string",
-      description: "Stable link; relative when no public origin is configured",
+      description: "$dms_media.automation.get_file.outputs.delivery_url",
     },
     dashboardUrl: {
       type: "string",
-      description: "The file's page in the dashboard",
+      description: "$dms_media.automation.get_file.outputs.dashboard_url",
     },
   }),
   input: z.object({ tenantId: tenantIdField, assetId: assetIdField }),

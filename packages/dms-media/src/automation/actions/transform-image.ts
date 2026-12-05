@@ -124,53 +124,50 @@ async function planOf(
 
 export const transformImageAction = writeAction({
   id: "media.transform-image",
-  name: "Crop or rotate image",
-  description:
-    "Crops and/or rotates a JPEG, PNG, WebP or AVIF image, as an edited copy or in place (the original stays restorable).",
+  name: "$dms_media.automation.transform_image.name",
+  description: "$dms_media.automation.transform_image.description",
   icon: "i-ph-crop",
   inputSchema: objectSchema(
     {
       tenantId: TENANT_INPUT,
-      assetId: { ...ASSET_ID_INPUT, description: "Source image" },
+      assetId: {
+        ...ASSET_ID_INPUT,
+        description: "$dms_media.automation.transform_image.fields.asset_id",
+      },
       cropX: {
         type: "number",
         minimum: 0,
         maximum: 1,
-        description:
-          "Left edge of the crop, as a fraction of the displayed width. Give all four crop ports or none.",
+        description: "$dms_media.automation.transform_image.fields.crop_x",
       },
       cropY: {
         type: "number",
         minimum: 0,
         maximum: 1,
-        description:
-          "Top edge of the crop, as a fraction of the displayed height.",
+        description: "$dms_media.automation.transform_image.fields.crop_y",
       },
       cropWidth: {
         type: "number",
         minimum: 0,
         maximum: 1,
-        description:
-          "Crop width, as a fraction; `cropX + cropWidth` at most 1.",
+        description: "$dms_media.automation.transform_image.fields.crop_width",
       },
       cropHeight: {
         type: "number",
         minimum: 0,
         maximum: 1,
-        description:
-          "Crop height, as a fraction; `cropY + cropHeight` at most 1.",
+        description: "$dms_media.automation.transform_image.fields.crop_height",
       },
       rotate: {
         type: "number",
         enum: [...ROTATIONS],
         default: 0,
-        description: "Clockwise rotation in degrees, applied before the crop.",
+        description: "$dms_media.automation.transform_image.fields.rotate",
       },
       asCopy: {
         type: "boolean",
         default: true,
-        description:
-          "Create an edited copy next to the source. Off edits the file in place, keeping its original restorable.",
+        description: "$dms_media.automation.transform_image.fields.as_copy",
       },
     },
     ["assetId"],
@@ -178,7 +175,7 @@ export const transformImageAction = writeAction({
   outputSchema: objectSchema({
     assetId: {
       type: "string",
-      description: "The copy, or the source when edited in place",
+      description: "$dms_media.automation.transform_image.outputs.asset_id",
     },
     sourceAssetId: { type: "string" },
     asCopy: { type: "boolean" },
@@ -186,7 +183,7 @@ export const transformImageAction = writeAction({
     mimetype: { type: "string" },
     width: { type: "number" },
     height: { type: "number" },
-    size: { type: "number", description: "Bytes" },
+    size: { type: "number", description: "$dms_media.automation.outputs.size" },
   }),
   input,
   plan: (context, value) => planOf(context, value),

@@ -33,9 +33,8 @@ export const storageThresholdChannel = new TriggerChannel<
 );
 
 export const storageThresholdTrigger = channelTrigger(storageThresholdChannel, {
-  name: "Storage plan almost full",
-  description:
-    "Fires once when a tenant's media library crosses a percentage of its storage plan. Fires again only after usage has dropped 5 points below it. Never fires when no storage plan is configured. A crossing a procedure caused fires too.",
+  name: "$dms_media.automation.storage_threshold.name",
+  description: "$dms_media.automation.storage_threshold.description",
   icon: "i-ph-hard-drives",
   configProperties: {
     percent: {
@@ -43,18 +42,29 @@ export const storageThresholdTrigger = channelTrigger(storageThresholdChannel, {
       minimum: 1,
       maximum: 100,
       default: DEFAULT_THRESHOLD_PERCENT,
-      description: "Threshold, as a percentage of the storage plan.",
+      description: "$dms_media.automation.storage_threshold.fields.percent",
     },
   },
   outputProperties: {
-    percent: { type: "number", description: "Configured threshold" },
+    percent: {
+      type: "number",
+      description: "$dms_media.automation.storage_threshold.outputs.percent",
+    },
     thresholdBytes: { type: "number" },
     usedBytes: {
       type: "number",
-      description: "Bytes stored after the write, edited originals included",
+      description: "$dms_media.automation.storage_threshold.outputs.used_bytes",
     },
-    quotaBytes: { type: "number", description: "The storage plan" },
-    usedPercent: { type: "number", description: "One decimal" },
+    quotaBytes: {
+      type: "number",
+      description:
+        "$dms_media.automation.storage_threshold.outputs.quota_bytes",
+    },
+    usedPercent: {
+      type: "number",
+      description:
+        "$dms_media.automation.storage_threshold.outputs.used_percent",
+    },
     triggeringKind: {
       type: "string",
       enum: ["asset.upload", "asset.transform"],

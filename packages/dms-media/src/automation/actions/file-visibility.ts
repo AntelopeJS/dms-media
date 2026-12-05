@@ -36,9 +36,8 @@ function outputOf(plan: VisibilityPlan) {
 
 export const setFileVisibilityAction = writeAction({
   id: "media.set-file-visibility",
-  name: "Set file visibility",
-  description:
-    "Makes a media file public, private, or follow its folder. A public file is served to anyone holding its link.",
+  name: "$dms_media.automation.set_file_visibility.name",
+  description: "$dms_media.automation.set_file_visibility.description",
   icon: "i-ph-eye",
   inputSchema: objectSchema(
     {
@@ -56,8 +55,7 @@ export const setFileVisibilityAction = writeAction({
     previousEffectiveVisibility: { type: "string", enum: EFFECTIVE },
     changed: {
       type: "boolean",
-      description:
-        "False when the file already had this setting: nothing is written",
+      description: "$dms_media.automation.set_file_visibility.outputs.changed",
     },
   }),
   input,

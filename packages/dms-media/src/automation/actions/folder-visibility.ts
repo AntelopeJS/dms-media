@@ -57,9 +57,8 @@ function outputOf({ change, affectedFiles }: Plan) {
 
 export const setFolderVisibilityAction = writeAction({
   id: "media.set-folder-visibility",
-  name: "Set folder visibility",
-  description:
-    "Makes a media folder public or private. Files of the folder that follow it change with it; subfolders keep their own setting.",
+  name: "$dms_media.automation.set_folder_visibility.name",
+  description: "$dms_media.automation.set_folder_visibility.description",
   icon: "i-ph-folder-lock",
   inputSchema: folderTargetSchema(
     {
@@ -77,11 +76,12 @@ export const setFolderVisibilityAction = writeAction({
     changed: {
       type: "boolean",
       description:
-        "False when the folder already had this setting: nothing is written",
+        "$dms_media.automation.set_folder_visibility.outputs.changed",
     },
     affectedFiles: {
       type: "number",
-      description: "Live files directly in the folder that follow it",
+      description:
+        "$dms_media.automation.set_folder_visibility.outputs.affected_files",
     },
   }),
   input,

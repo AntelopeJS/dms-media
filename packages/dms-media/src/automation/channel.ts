@@ -6,6 +6,7 @@ import type {
 } from "@antelopejs/interface-dms-automation";
 import { admitAutomationEvent } from "./loop-guard";
 import { automationOriginFields } from "./origin";
+import { withFieldLabels } from "./labels";
 
 /** Settings every media trigger reads, besides its own filters. */
 export interface TriggerSettings {
@@ -176,43 +177,43 @@ export interface TriggerSpec {
 const TENANT_CONFIG: JsonSchema = {
   type: "string",
   maxLength: 255,
-  description:
-    "Tenant id the trigger fires for. Leave empty to fire for every tenant.",
+  description: "$dms_media.automation.filters.tenant_id",
 };
 
 const AUTOMATION_WRITES_CONFIG: JsonSchema = {
   type: "boolean",
   default: false,
-  description:
-    "Also fire for changes a procedure's media action made. Off by default, so a procedure does not answer its own writes.",
+  description: "$dms_media.automation.filters.include_automation_writes",
 };
 
 const ACTOR_KINDS = ["member", "declared", "automation"];
 
 const COMMON_OUTPUTS = {
-  tenantId: { type: "string", description: "Tenant of the change" },
+  tenantId: {
+    type: "string",
+    description: "$dms_media.automation.outputs.tenant_id",
+  },
   deliveryId: {
     type: "string",
-    description: "Same value for a repeated delivery of one change",
+    description: "$dms_media.automation.outputs.delivery_id",
   },
   actorId: {
     type: "string",
-    description:
-      "Member user id, `dms-media:declared` or `dms-media:automation`",
+    description: "$dms_media.automation.outputs.actor_id",
   },
   actorName: {
     type: "string",
-    description: "Member name, else email; `System`; `Automation`",
+    description: "$dms_media.automation.outputs.actor_name",
   },
   actorKind: { type: "string", enum: ACTOR_KINDS },
-  at: { type: "string", description: "ISO time of the change" },
+  at: { type: "string", description: "$dms_media.automation.outputs.at" },
   originProcedureId: {
     type: "string",
-    description: "Procedure whose write caused the change; absent otherwise",
+    description: "$dms_media.automation.outputs.origin_procedure_id",
   },
   originRunId: {
     type: "string",
-    description: "Run of that procedure; absent otherwise",
+    description: "$dms_media.automation.outputs.origin_run_id",
   },
 } satisfies Record<string, JsonSchema>;
 
@@ -246,14 +247,14 @@ export function channelTrigger<
     description: spec.description,
     icon: spec.icon,
     cluster: "replicated",
-    configSchema: {
+    configSchema: withFieldLabels({
       type: "object",
       properties: {
         tenantId: TENANT_CONFIG,
         ...spec.configProperties,
         ...automationWritesConfig(channel.automationWrites),
       },
-    },
+    }),
     outputSchema: {
       type: "object",
       properties: { ...COMMON_OUTPUTS, ...spec.outputProperties },

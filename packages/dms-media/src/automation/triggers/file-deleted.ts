@@ -58,9 +58,8 @@ export const fileDeletedChannel = new TriggerChannel<
 );
 
 export const fileDeletedTrigger = channelTrigger(fileDeletedChannel, {
-  name: "File deleted",
-  description:
-    "Fires for each file removed from a tenant's media library, whether deleted on its own or with its folder.",
+  name: "$dms_media.automation.file_deleted.name",
+  description: "$dms_media.automation.file_deleted.description",
   icon: "i-ph-file-x",
   configProperties: {
     ...FOLDER_CONFIG,
@@ -70,14 +69,14 @@ export const fileDeletedTrigger = channelTrigger(fileDeletedChannel, {
       minItems: 1,
       items: { type: "string", enum: [...ALL_CAUSES] },
       default: [...ALL_CAUSES],
-      description: "Deleted on its own, or with its folder.",
+      description: "$dms_media.automation.file_deleted.fields.causes",
     },
   },
   outputProperties: {
     ...FILE_OUTPUTS,
     storedSize: {
       type: "number",
-      description: "Bytes freed, the pre-edit original included",
+      description: "$dms_media.automation.file_deleted.outputs.stored_size",
     },
     ...FOLDER_OUTPUTS,
     cause: { type: "string", enum: [...ALL_CAUSES] },

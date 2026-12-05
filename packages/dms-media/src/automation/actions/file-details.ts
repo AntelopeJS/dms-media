@@ -39,8 +39,8 @@ function outputOf(plan: DetailsPlan) {
 
 export const updateFileDetailsAction = writeAction({
   id: "media.update-file-details",
-  name: "Rename file or set alt text",
-  description: "Renames a media file and/or sets its alt text.",
+  name: "$dms_media.automation.update_file_details.name",
+  description: "$dms_media.automation.update_file_details.description",
   icon: "i-ph-pencil-simple",
   inputSchema: objectSchema(
     {
@@ -49,13 +49,12 @@ export const updateFileDetailsAction = writeAction({
       name: {
         type: "string",
         maxLength: 255,
-        description:
-          "New name; refused when another file of the folder has it. Leave unset to keep it.",
+        description: "$dms_media.automation.update_file_details.fields.name",
       },
       alt: {
         type: "string",
         maxLength: 255,
-        description: "New alt text; empty clears it. Leave unset to keep it.",
+        description: "$dms_media.automation.update_file_details.fields.alt",
       },
     },
     ["assetId"],

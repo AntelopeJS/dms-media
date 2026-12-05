@@ -1140,6 +1140,320 @@
       "root_name_taken": "Un dossier racine porte déjà ce nom",
       "zip_too_large": "Cette sélection est trop volumineuse pour un zip",
       "zip_too_many_files": "Un zip contient au plus {count} fichiers"
+    },
+    "automation": {
+      "binding_folder_id": {
+        "description": "Donne l'id du dossier lié à un champ fichier dans un tenant.",
+        "fields": {
+          "binding": "Id du champ fichier"
+        },
+        "name": "Dossier d'un champ fichier"
+      },
+      "create_file": {
+        "description": "Crée un fichier dans un dossier de la bibliothèque à partir d'un contenu texte ou base64 produit par la procédure (un export CSV, un rapport JSON, une petite image).",
+        "fields": {
+          "alt": "Texte alternatif",
+          "content": "Contenu du fichier, 1 Mio (1 048 576 octets) au plus une fois décodé. Conservé dans l'exécution comme entrée.",
+          "encoding": "Comment `content` est écrit",
+          "key": "Clé d'idempotence : la même clé renvoie le fichier qu'elle a créé avec le statut `kept` et n'écrit rien, sauf si ce fichier a été supprimé",
+          "mimetype": "Type du fichier. La bibliothèque accepte les images, vidéos, sons, PDF, documents bureautiques, textes, Markdown et CSV, ou les types du réglage `allowedMimetypes` du module ; un dossier lié à un champ fichier n'accepte que les types de ce champ.",
+          "name": "Nom du fichier avec son extension",
+          "on_name_conflict": "`rename` garde les deux en numérotant le nouveau nom ; `fail` refuse un nom que le dossier contient déjà"
+        },
+        "name": "Créer un fichier",
+        "outputs": {
+          "asset_id": "Fichier créé ou conservé",
+          "name": "Nom final, après un renommage"
+        }
+      },
+      "create_read_url": {
+        "description": "Crée un lien signé vers un fichier (ou l'une de ses tailles d'image) que n'importe qui peut ouvrir jusqu'à son expiration.",
+        "fields": {
+          "expires_in_seconds": "Durée de vie du lien, en secondes : au moins 60, au plus le réglage `automation.readUrlMaxTtlSeconds` du module (7 jours par défaut). Vide, elle vaut le réglage `privateLinkSeconds` du module (5 minutes par défaut).",
+          "preset": "Taille d'image à lier à la place de l'original (images seulement). Obligatoire pour les fichiers SVG et XML."
+        },
+        "name": "Créer un lien de téléchargement",
+        "outputs": {
+          "expires_at": "Nul quand le stockage sert le fichier sans expiration",
+          "url": "Quiconque le détient peut lire le fichier jusqu'à son expiration"
+        }
+      },
+      "dashboard_link": {
+        "description": "Construit des liens du tableau de bord vers la page d'un fichier ou un dossier, pour des messages aux membres (les ouvrir demande une session).",
+        "fields": {
+          "origin": "Origine du tableau de bord, comme https://admin.example.com. Vide donne un chemin."
+        },
+        "name": "Lien du tableau de bord",
+        "outputs": {
+          "file_url": "Vide sans fichier",
+          "folder_url": "Vide sans dossier"
+        }
+      },
+      "delete_file": {
+        "description": "Supprime un fichier de la bibliothèque et ses copies stockées. Irréversible.",
+        "name": "Supprimer un fichier",
+        "outputs": {
+          "stored_size": "Octets libérés, original d'avant retouche compris"
+        }
+      },
+      "delete_folder": {
+        "description": "Supprime un dossier de la bibliothèque avec ses sous-dossiers et ses fichiers. Irréversible. Les dossiers liés à un champ fichier ne peuvent pas être supprimés.",
+        "fields": {
+          "folder_id": "Id du dossier. Les dossiers liés sont refusés.",
+          "max_files": "Refuser quand plus de fichiers que ce nombre seraient supprimés."
+        },
+        "name": "Supprimer un dossier"
+      },
+      "delivery_url": {
+        "description": "Construit le lien stable d'un fichier ou de l'une de ses tailles d'image. Fichiers publics seulement : un fichier privé demande une connexion.",
+        "fields": {
+          "name": "Nom actuel du fichier",
+          "origin": "Origine par laquelle le lien commence, comme https://api.example.com. Vide donne un chemin.",
+          "preset": "Taille d'image ; vide lie l'original"
+        },
+        "name": "Lien de diffusion",
+        "outputs": {
+          "url": "`origin` + `path`"
+        }
+      },
+      "ensure_folder": {
+        "description": "Renvoie le dossier de ce nom sous un parent, en le créant s'il n'existe pas encore.",
+        "fields": {
+          "name": "Nom du dossier ; un dossier existant correspond sans tenir compte de la casse",
+          "parent_binding": "Parent = le dossier lié à ce champ fichier, qui doit accepter des sous-dossiers.",
+          "parent_id": "Dossier parent. Laissez-le vide, ainsi que `parentBinding`, pour la racine de la bibliothèque.",
+          "visibility": "Appliquée seulement quand le dossier est créé."
+        },
+        "name": "Garantir un dossier",
+        "outputs": {
+          "name": "Nom enregistré : un dossier existant garde le sien"
+        }
+      },
+      "fields": {
+        "asset_id": "Id du fichier",
+        "binding": "Champ fichier dont le dossier lié est utilisé. Indiquez ceci ou `folderId`.",
+        "folder_id": "Id du dossier. Indiquez ceci ou `binding`.",
+        "tenant_id": "Id du tenant ; vide utilise le tenant par défaut"
+      },
+      "file_deleted": {
+        "description": "Se déclenche pour chaque fichier retiré de la bibliothèque d'un tenant, supprimé seul ou avec son dossier.",
+        "fields": {
+          "causes": "Supprimé seul, ou avec son dossier."
+        },
+        "name": "Fichier supprimé",
+        "outputs": {
+          "stored_size": "Octets libérés, original d'avant retouche compris"
+        }
+      },
+      "file_published": {
+        "description": "Se déclenche pour chaque fichier dont la visibilité effective devient publique : son propre réglage a changé, il a été déplacé dans un dossier public, ou son dossier a été rendu public.",
+        "fields": {
+          "actors": "Qui a fait le changement : un membre, ou le contenu déclaré d'un module.",
+          "reasons": "Changements qui déclenchent. `created` se déclenche pour un fichier ajouté déjà public."
+        },
+        "name": "Fichier rendu public",
+        "outputs": {
+          "previous_effective_visibility": "`private`, ou nul pour un fichier ajouté public",
+          "visibility": "Le réglage propre du fichier après le changement"
+        }
+      },
+      "file_uploaded": {
+        "description": "Se déclenche quand un fichier est ajouté à la bibliothèque d'un tenant : un import, une copie retouchée ou (au choix) un fichier déclaré par un module. Les fichiers qu'une procédure crée ne déclenchent qu'avec `includeAutomationWrites`.",
+        "fields": {
+          "binding": "Seulement les dossiers qui alimentent ce champ fichier.",
+          "sources": "Chemins qui déclenchent : l'import d'un membre, la copie retouchée d'un membre, un fichier déclaré par un module."
+        },
+        "name": "Fichier ajouté à la bibliothèque"
+      },
+      "filters": {
+        "folder_id": "Seulement les changements dans ce dossier. Laissez vide pour n'importe quel dossier.",
+        "include_automation_writes": "Se déclencher aussi pour les changements faits par l'action média d'une procédure. Désactivé par défaut, pour qu'une procédure ne réponde pas à ses propres écritures.",
+        "include_subfolders": "Avec un dossier, aussi les dossiers en dessous.",
+        "mimetypes": "Seulement les fichiers de ces types (`image/*` correspond à un préfixe). Vide pour n'importe quel type.",
+        "tenant_id": "Id du tenant pour lequel le déclencheur se déclenche. Laissez vide pour tous les tenants."
+      },
+      "get_file": {
+        "description": "Lit les détails d'un fichier de la bibliothèque : nom, type, taille, dimensions, dossier, visibilité, auteur de l'import, liens.",
+        "name": "Lire un fichier",
+        "outputs": {
+          "binding": "Champ fichier que le dossier alimente",
+          "dashboard_url": "La page du fichier dans le tableau de bord",
+          "delivery_url": "Lien stable ; relatif quand aucune origine publique n'est configurée",
+          "is_edited": "A un original d'avant retouche",
+          "stored_size": "Octets conservés, original d'avant retouche compris",
+          "uploader_name": "Nom ou e-mail du membre, `System`, `Automation` ; nul quand le membre n'existe plus"
+        }
+      },
+      "get_storage_usage": {
+        "description": "Lit l'espace de stockage qu'utilise la bibliothèque d'un tenant, par rapport à son offre de stockage, par type de fichier.",
+        "name": "Lire l'espace de stockage utilisé",
+        "outputs": {
+          "file_count": "Fichiers présents",
+          "percent": "Une décimale ; nul sans offre",
+          "quota_bytes": "L'offre de stockage ; nulle sans offre",
+          "used_bytes": "Octets conservés, originaux retouchés compris : le chiffre comparé à l'offre"
+        }
+      },
+      "labels": {
+        "actors": "Auteurs",
+        "alt": "Texte alternatif",
+        "as_copy": "En copie",
+        "asset_id": "Fichier",
+        "binding": "Champ fichier",
+        "causes": "Causes",
+        "content": "Contenu",
+        "crop_height": "Hauteur du recadrage",
+        "crop_width": "Largeur du recadrage",
+        "crop_x": "Bord gauche du recadrage",
+        "crop_y": "Bord haut du recadrage",
+        "direction": "Ordre",
+        "encoding": "Encodage",
+        "expires_in_seconds": "Durée de vie (secondes)",
+        "folder_id": "Dossier",
+        "include_automation_writes": "Inclure les changements des procédures",
+        "include_subfolders": "Inclure les sous-dossiers",
+        "key": "Clé d'idempotence",
+        "kinds": "Types d'entrée",
+        "limit": "Limite",
+        "max_files": "Nombre maximal de fichiers",
+        "mimetype": "Type MIME",
+        "mimetypes": "Types de fichier",
+        "name": "Nom",
+        "offset": "Décalage",
+        "on_name_conflict": "En cas de nom déjà pris",
+        "origin": "Origine",
+        "parent_binding": "Champ fichier parent",
+        "parent_id": "Dossier parent",
+        "percent": "Seuil (%)",
+        "preset": "Taille d'image",
+        "query": "Recherche",
+        "reasons": "Raisons",
+        "rotate": "Rotation",
+        "sort": "Trier par",
+        "sources": "Sources",
+        "tenant_id": "Tenant",
+        "type": "Type de fichier",
+        "visibility": "Visibilité"
+      },
+      "library_event": {
+        "description": "Se déclenche pour chaque entrée du journal d'activité de la bibliothèque : imports, renommages, déplacements, changements de visibilité, retouches, suppressions, changements de dossiers.",
+        "fields": {
+          "actors": "Qui a fait le changement : un membre, ou le contenu déclaré d'un module.",
+          "kinds": "Types d'entrée qui déclenchent."
+        },
+        "name": "Activité de la bibliothèque",
+        "outputs": {
+          "details": "Valeurs propres au type d'entrée, telles qu'enregistrées",
+          "event_id": "Id de l'entrée d'activité ; nul quand l'entrée n'a pas pu être enregistrée",
+          "folder_id": "Tel qu'enregistré : le dossier du fichier, le parent d'un dossier créé ou supprimé, le dossier lui-même sinon",
+          "target_folder_id": "Le dossier dont parle une entrée de dossier",
+          "target_name": "Nom du fichier ou du dossier"
+        }
+      },
+      "list_folder_files": {
+        "description": "Liste les fichiers d'un dossier de la bibliothèque, avec ses sous-dossiers au choix, une page à la fois.",
+        "fields": {
+          "include_subfolders": "Aussi les fichiers de chaque dossier en dessous"
+        },
+        "name": "Lister les fichiers d'un dossier",
+        "outputs": {
+          "total": "Fichiers correspondants, toutes pages confondues"
+        }
+      },
+      "move_file": {
+        "description": "Déplace un fichier de la bibliothèque dans un autre dossier.",
+        "name": "Déplacer un fichier",
+        "outputs": {
+          "moved": "Faux quand le fichier était déjà dans le dossier"
+        }
+      },
+      "outputs": {
+        "actor_id": "Id utilisateur du membre, `dms-media:declared` ou `dms-media:automation`",
+        "actor_name": "Nom du membre, sinon son e-mail ; `System` ; `Automation`",
+        "at": "Heure ISO du changement",
+        "delivery_id": "Même valeur pour une livraison répétée d'un même changement",
+        "delivery_path": "`/media/<id>/<name>`",
+        "folder_id": "Id du dossier",
+        "folder_name": "Nom du dossier",
+        "folder_path": "Noms des dossiers depuis la racine, joints par `/`",
+        "height": "Hauteur affichée, nulle quand elle est inconnue",
+        "mimetype": "Type MIME enregistré",
+        "name": "Nom du fichier",
+        "origin_procedure_id": "Procédure dont l'écriture a causé le changement ; absent sinon",
+        "origin_run_id": "Exécution de cette procédure ; absent sinon",
+        "size": "Octets",
+        "tenant_id": "Tenant du changement",
+        "visibility": "Le réglage propre du fichier",
+        "width": "Largeur affichée, nulle quand elle est inconnue"
+      },
+      "search_files": {
+        "description": "Trouve des fichiers de la bibliothèque par des mots de leur nom, de leur texte alternatif ou des noms de leurs dossiers, sans tenir compte de la casse ni des accents.",
+        "fields": {
+          "folder_id": "Chercher dans ce dossier et ses sous-dossiers. Vide cherche dans toute la bibliothèque.",
+          "query": "Mots ; chacun doit figurer dans le nom, le chemin du dossier ou le texte alternatif, et l'un au moins dans le nom ou le texte alternatif"
+        },
+        "name": "Chercher des fichiers"
+      },
+      "set_file_visibility": {
+        "description": "Rend un fichier de la bibliothèque public, privé, ou aligné sur son dossier. Un fichier public est servi à quiconque détient son lien.",
+        "name": "Changer la visibilité d'un fichier",
+        "outputs": {
+          "changed": "Faux quand le fichier avait déjà ce réglage : rien n'est écrit"
+        }
+      },
+      "set_folder_visibility": {
+        "description": "Rend un dossier de la bibliothèque public ou privé. Les fichiers du dossier qui le suivent changent avec lui ; les sous-dossiers gardent leur propre réglage.",
+        "name": "Changer la visibilité d'un dossier",
+        "outputs": {
+          "affected_files": "Fichiers présents directement dans le dossier et qui le suivent",
+          "changed": "Faux quand le dossier avait déjà ce réglage : rien n'est écrit"
+        }
+      },
+      "storage_threshold": {
+        "description": "Se déclenche une fois quand la bibliothèque d'un tenant dépasse un pourcentage de son offre de stockage. Ne se déclenche à nouveau qu'après une baisse de 5 points sous ce seuil. Ne se déclenche jamais sans offre de stockage configurée. Un dépassement causé par une procédure déclenche aussi.",
+        "fields": {
+          "percent": "Seuil, en pourcentage de l'offre de stockage."
+        },
+        "name": "Offre de stockage presque pleine",
+        "outputs": {
+          "percent": "Seuil configuré",
+          "quota_bytes": "L'offre de stockage",
+          "used_bytes": "Octets stockés après l'écriture, originaux retouchés compris",
+          "used_percent": "Une décimale"
+        }
+      },
+      "transform_image": {
+        "description": "Recadre et/ou fait pivoter une image JPEG, PNG, WebP ou AVIF, en copie retouchée ou sur place (l'original reste restaurable).",
+        "fields": {
+          "as_copy": "Créer une copie retouchée à côté de la source. Désactivé, le fichier est retouché sur place et son original reste restaurable.",
+          "asset_id": "Image source",
+          "crop_height": "Hauteur du recadrage, en fraction ; `cropY + cropHeight` au plus 1.",
+          "crop_width": "Largeur du recadrage, en fraction ; `cropX + cropWidth` au plus 1.",
+          "crop_x": "Bord gauche du recadrage, en fraction de la largeur affichée. Indiquez les quatre ports de recadrage ou aucun.",
+          "crop_y": "Bord haut du recadrage, en fraction de la hauteur affichée.",
+          "rotate": "Rotation horaire en degrés, appliquée avant le recadrage."
+        },
+        "name": "Recadrer ou faire pivoter une image",
+        "outputs": {
+          "asset_id": "La copie, ou la source quand elle est retouchée sur place"
+        }
+      },
+      "type_group": {
+        "description": "Classe un type MIME comme le fait la bibliothèque, pour aiguiller la procédure.",
+        "name": "Groupe de type de fichier",
+        "outputs": {
+          "is_editable": "Une image JPEG, PNG, WebP ou AVIF que l'éditeur recadre et fait pivoter",
+          "is_image": "Une image, vectorielles comprises : elle a des tailles d'image"
+        }
+      },
+      "update_file_details": {
+        "description": "Renomme un fichier de la bibliothèque et/ou définit son texte alternatif.",
+        "fields": {
+          "alt": "Nouveau texte alternatif ; vide l'efface. Laissez-le non défini pour le garder.",
+          "name": "Nouveau nom ; refusé quand un autre fichier du dossier le porte. Laissez-le non défini pour le garder."
+        },
+        "name": "Renommer un fichier ou définir son texte alternatif"
+      }
     }
   }
 }

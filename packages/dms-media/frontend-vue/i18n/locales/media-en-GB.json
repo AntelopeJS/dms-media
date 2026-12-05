@@ -1140,6 +1140,320 @@
       "root_name_taken": "A root folder already has this name",
       "zip_too_large": "This selection is too large to zip",
       "zip_too_many_files": "A zip holds at most {count} files"
+    },
+    "automation": {
+      "binding_folder_id": {
+        "description": "Gives the id of the folder linked to an asset field in a tenant.",
+        "fields": {
+          "binding": "Asset field id"
+        },
+        "name": "Folder of an asset field"
+      },
+      "create_file": {
+        "description": "Creates a file in a media folder from text or base64 content produced by the procedure (a CSV export, a JSON report, a small image).",
+        "fields": {
+          "alt": "Alt text",
+          "content": "File content, at most 1 MiB (1,048,576 bytes) once decoded. Stored in the run as an input.",
+          "encoding": "How `content` is written",
+          "key": "Idempotency key: the same key again returns the file it created with status `kept` and writes nothing, unless that file was deleted",
+          "mimetype": "Type of the file. The library takes images, video, audio, PDF, office documents, plain text, Markdown and CSV, or the types of the module's `allowedMimetypes` setting; a folder linked to an asset field takes only that field's types.",
+          "name": "File name with its extension",
+          "on_name_conflict": "`rename` keeps both, numbering the new name; `fail` refuses a name the folder has"
+        },
+        "name": "Create file",
+        "outputs": {
+          "asset_id": "New or kept file",
+          "name": "Final name, after a rename"
+        }
+      },
+      "create_read_url": {
+        "description": "Creates a signed link to a file (or one of its image sizes) that anyone can open until it expires.",
+        "fields": {
+          "expires_in_seconds": "Lifetime of the link, in seconds: at least 60, at most the module's `automation.readUrlMaxTtlSeconds` (7 days by default). Empty gives the module's `privateLinkSeconds` (5 minutes by default).",
+          "preset": "Image size to link instead of the original (images only). Required for SVG and XML files."
+        },
+        "name": "Create download link",
+        "outputs": {
+          "expires_at": "Null when the storage serves the file without expiry",
+          "url": "Anyone holding it can read the file until it expires"
+        }
+      },
+      "dashboard_link": {
+        "description": "Builds dashboard links to a file page or a folder, for messages to members (opening them needs a session).",
+        "fields": {
+          "origin": "Dashboard origin, such as https://admin.example.com. Empty gives a path."
+        },
+        "name": "Dashboard link",
+        "outputs": {
+          "file_url": "Empty without a file",
+          "folder_url": "Empty without a folder"
+        }
+      },
+      "delete_file": {
+        "description": "Deletes a media file and its stored copies. Cannot be undone.",
+        "name": "Delete file",
+        "outputs": {
+          "stored_size": "Bytes freed, the pre-edit original included"
+        }
+      },
+      "delete_folder": {
+        "description": "Deletes a media folder with its subfolders and files. Cannot be undone. Folders linked to an asset field cannot be deleted.",
+        "fields": {
+          "folder_id": "Folder id. Linked folders are refused.",
+          "max_files": "Refuse when more files than this would be deleted."
+        },
+        "name": "Delete folder"
+      },
+      "delivery_url": {
+        "description": "Builds the stable link of a file or of one of its image sizes. Public files only: a private file asks for a sign-in.",
+        "fields": {
+          "name": "The file's current name",
+          "origin": "Origin the link starts with, such as https://api.example.com. Empty gives a path.",
+          "preset": "Image size; empty links the original"
+        },
+        "name": "Delivery link",
+        "outputs": {
+          "url": "`origin` + `path`"
+        }
+      },
+      "ensure_folder": {
+        "description": "Returns the folder with this name under a parent, creating it when it does not exist yet.",
+        "fields": {
+          "name": "Folder name; an existing folder matches regardless of case",
+          "parent_binding": "Parent = the folder linked to this asset field, which must allow subfolders.",
+          "parent_id": "Parent folder. Leave this and `parentBinding` empty for the library root.",
+          "visibility": "Applied only when the folder is created."
+        },
+        "name": "Ensure folder",
+        "outputs": {
+          "name": "Stored name: an existing folder keeps its own"
+        }
+      },
+      "fields": {
+        "asset_id": "File id",
+        "binding": "Asset field whose linked folder to use. Give this or `folderId`.",
+        "folder_id": "Folder id. Give this or `binding`.",
+        "tenant_id": "Tenant id; empty uses the default tenant"
+      },
+      "file_deleted": {
+        "description": "Fires for each file removed from a tenant's media library, whether deleted on its own or with its folder.",
+        "fields": {
+          "causes": "Deleted on its own, or with its folder."
+        },
+        "name": "File deleted",
+        "outputs": {
+          "stored_size": "Bytes freed, the pre-edit original included"
+        }
+      },
+      "file_published": {
+        "description": "Fires for each file whose effective visibility becomes public: its own setting changed, it moved into a public folder, or its folder was made public.",
+        "fields": {
+          "actors": "Who made the change: a member, or a module's declared content.",
+          "reasons": "Changes that fire. `created` fires for a file added already public."
+        },
+        "name": "File made public",
+        "outputs": {
+          "previous_effective_visibility": "`private`, or null for a file added public",
+          "visibility": "The file's own setting after the change"
+        }
+      },
+      "file_uploaded": {
+        "description": "Fires when a file is added to a tenant's media library: an upload, an edited copy, or (optional) a file declared by a module. Files a procedure creates fire only with `includeAutomationWrites`.",
+        "fields": {
+          "binding": "Only folders feeding this asset field.",
+          "sources": "Paths that fire: a member's upload, a member's edited copy, a file declared by a module."
+        },
+        "name": "File added to the library"
+      },
+      "filters": {
+        "folder_id": "Only changes in this folder. Leave empty for any folder.",
+        "include_automation_writes": "Also fire for changes a procedure's media action made. Off by default, so a procedure does not answer its own writes.",
+        "include_subfolders": "With a folder, also the folders below it.",
+        "mimetypes": "Only files of these types (`image/*` matches a prefix). Empty for any type.",
+        "tenant_id": "Tenant id the trigger fires for. Leave empty to fire for every tenant."
+      },
+      "get_file": {
+        "description": "Reads a media library file's details: name, type, size, dimensions, folder, visibility, uploader, links.",
+        "name": "Get file",
+        "outputs": {
+          "binding": "Asset field the folder feeds",
+          "dashboard_url": "The file's page in the dashboard",
+          "delivery_url": "Stable link; relative when no public origin is configured",
+          "is_edited": "Has a pre-edit original",
+          "stored_size": "Bytes kept, the pre-edit original included",
+          "uploader_name": "Member name or email, `System`, `Automation`; null when the member no longer exists"
+        }
+      },
+      "get_storage_usage": {
+        "description": "Reads how much storage a tenant's media library uses, against its storage plan, by type of file.",
+        "name": "Get storage usage",
+        "outputs": {
+          "file_count": "Live files",
+          "percent": "One decimal; null without a plan",
+          "quota_bytes": "The storage plan; null when none",
+          "used_bytes": "Bytes kept, edited originals included: the figure the plan is checked against"
+        }
+      },
+      "labels": {
+        "actors": "Made by",
+        "alt": "Alt text",
+        "as_copy": "As a copy",
+        "asset_id": "File",
+        "binding": "Asset field",
+        "causes": "Causes",
+        "content": "Content",
+        "crop_height": "Crop height",
+        "crop_width": "Crop width",
+        "crop_x": "Crop left edge",
+        "crop_y": "Crop top edge",
+        "direction": "Order",
+        "encoding": "Encoding",
+        "expires_in_seconds": "Lifetime (seconds)",
+        "folder_id": "Folder",
+        "include_automation_writes": "Include procedure changes",
+        "include_subfolders": "Include subfolders",
+        "key": "Idempotency key",
+        "kinds": "Entry kinds",
+        "limit": "Limit",
+        "max_files": "Maximum files",
+        "mimetype": "Mimetype",
+        "mimetypes": "File types",
+        "name": "Name",
+        "offset": "Offset",
+        "on_name_conflict": "On a name conflict",
+        "origin": "Origin",
+        "parent_binding": "Parent asset field",
+        "parent_id": "Parent folder",
+        "percent": "Threshold (%)",
+        "preset": "Image size",
+        "query": "Search",
+        "reasons": "Reasons",
+        "rotate": "Rotation",
+        "sort": "Sort by",
+        "sources": "Sources",
+        "tenant_id": "Tenant",
+        "type": "File type",
+        "visibility": "Visibility"
+      },
+      "library_event": {
+        "description": "Fires for each entry of the media library's activity log: uploads, renames, moves, visibility changes, edits, deletions, folder changes.",
+        "fields": {
+          "actors": "Who made the change: a member, or a module's declared content.",
+          "kinds": "Kinds of entry that fire."
+        },
+        "name": "Library activity",
+        "outputs": {
+          "details": "Kind-specific values as recorded",
+          "event_id": "Activity entry id; null when the entry could not be stored",
+          "folder_id": "As recorded: the file's folder, the parent of a created or deleted folder, the folder itself otherwise",
+          "target_folder_id": "The folder a folder entry is about",
+          "target_name": "File or folder name"
+        }
+      },
+      "list_folder_files": {
+        "description": "Lists the files of a media folder, optionally with its subfolders, one page at a time.",
+        "fields": {
+          "include_subfolders": "Also the files of every folder below"
+        },
+        "name": "List files in folder",
+        "outputs": {
+          "total": "Files matching, across every page"
+        }
+      },
+      "move_file": {
+        "description": "Moves a media file to another folder.",
+        "name": "Move file",
+        "outputs": {
+          "moved": "False when the file was already in the folder"
+        }
+      },
+      "outputs": {
+        "actor_id": "Member user id, `dms-media:declared` or `dms-media:automation`",
+        "actor_name": "Member name, else email; `System`; `Automation`",
+        "at": "ISO time of the change",
+        "delivery_id": "Same value for a repeated delivery of one change",
+        "delivery_path": "`/media/<id>/<name>`",
+        "folder_id": "Folder id",
+        "folder_name": "Folder name",
+        "folder_path": "Folder names from the root, joined with `/`",
+        "height": "Displayed height, null when unknown",
+        "mimetype": "Stored mimetype",
+        "name": "File name",
+        "origin_procedure_id": "Procedure whose write caused the change; absent otherwise",
+        "origin_run_id": "Run of that procedure; absent otherwise",
+        "size": "Bytes",
+        "tenant_id": "Tenant of the change",
+        "visibility": "The file's own setting",
+        "width": "Displayed width, null when unknown"
+      },
+      "search_files": {
+        "description": "Finds media files by words in their name, alt text or folder names, ignoring case and accents.",
+        "fields": {
+          "folder_id": "Search this folder and its subfolders. Empty searches the whole library.",
+          "query": "Words; each must appear in the name, the folder path or the alt text, one at least in the name or alt text"
+        },
+        "name": "Search files"
+      },
+      "set_file_visibility": {
+        "description": "Makes a media file public, private, or follow its folder. A public file is served to anyone holding its link.",
+        "name": "Set file visibility",
+        "outputs": {
+          "changed": "False when the file already had this setting: nothing is written"
+        }
+      },
+      "set_folder_visibility": {
+        "description": "Makes a media folder public or private. Files of the folder that follow it change with it; subfolders keep their own setting.",
+        "name": "Set folder visibility",
+        "outputs": {
+          "affected_files": "Live files directly in the folder that follow it",
+          "changed": "False when the folder already had this setting: nothing is written"
+        }
+      },
+      "storage_threshold": {
+        "description": "Fires once when a tenant's media library crosses a percentage of its storage plan. Fires again only after usage has dropped 5 points below it. Never fires when no storage plan is configured. A crossing a procedure caused fires too.",
+        "fields": {
+          "percent": "Threshold, as a percentage of the storage plan."
+        },
+        "name": "Storage plan almost full",
+        "outputs": {
+          "percent": "Configured threshold",
+          "quota_bytes": "The storage plan",
+          "used_bytes": "Bytes stored after the write, edited originals included",
+          "used_percent": "One decimal"
+        }
+      },
+      "transform_image": {
+        "description": "Crops and/or rotates a JPEG, PNG, WebP or AVIF image, as an edited copy or in place (the original stays restorable).",
+        "fields": {
+          "as_copy": "Create an edited copy next to the source. Off edits the file in place, keeping its original restorable.",
+          "asset_id": "Source image",
+          "crop_height": "Crop height, as a fraction; `cropY + cropHeight` at most 1.",
+          "crop_width": "Crop width, as a fraction; `cropX + cropWidth` at most 1.",
+          "crop_x": "Left edge of the crop, as a fraction of the displayed width. Give all four crop ports or none.",
+          "crop_y": "Top edge of the crop, as a fraction of the displayed height.",
+          "rotate": "Clockwise rotation in degrees, applied before the crop."
+        },
+        "name": "Crop or rotate image",
+        "outputs": {
+          "asset_id": "The copy, or the source when edited in place"
+        }
+      },
+      "type_group": {
+        "description": "Classifies a mimetype the way the media library does, for branching.",
+        "name": "File type group",
+        "outputs": {
+          "is_editable": "A JPEG, PNG, WebP or AVIF image the editor crops and rotates",
+          "is_image": "An image, vectors included: image sizes exist for it"
+        }
+      },
+      "update_file_details": {
+        "description": "Renames a media file and/or sets its alt text.",
+        "fields": {
+          "alt": "New alt text; empty clears it. Leave unset to keep it.",
+          "name": "New name; refused when another file of the folder has it. Leave unset to keep it."
+        },
+        "name": "Rename file or set alt text"
+      }
     }
   }
 }

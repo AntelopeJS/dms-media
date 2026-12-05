@@ -12,12 +12,12 @@ export const FOLDER_CONFIG = {
   folderId: {
     type: "string",
     maxLength: 64,
-    description: "Only changes in this folder. Leave empty for any folder.",
+    description: "$dms_media.automation.filters.folder_id",
   },
   includeSubfolders: {
     type: "boolean",
     default: true,
-    description: "With a folder, also the folders below it.",
+    description: "$dms_media.automation.filters.include_subfolders",
   },
 } satisfies Record<string, JsonSchema>;
 
@@ -26,8 +26,7 @@ export const MIMETYPES_CONFIG: JsonSchema = {
   maxItems: 20,
   items: { type: "string", maxLength: 100 },
   default: [],
-  description:
-    "Only files of these types (`image/*` matches a prefix). Empty for any type.",
+  description: "$dms_media.automation.filters.mimetypes",
 };
 
 /** Whether the change happened where the settings look. */
@@ -60,9 +59,15 @@ export function isChosen<T extends string>(
 }
 
 export const FILE_OUTPUTS = {
-  assetId: { type: "string", description: "File id" },
-  name: { type: "string", description: "File name" },
-  mimetype: { type: "string", description: "Stored mimetype" },
+  assetId: {
+    type: "string",
+    description: "$dms_media.automation.fields.asset_id",
+  },
+  name: { type: "string", description: "$dms_media.automation.outputs.name" },
+  mimetype: {
+    type: "string",
+    description: "$dms_media.automation.outputs.mimetype",
+  },
   typeGroup: {
     type: "string",
     enum: [
@@ -77,14 +82,20 @@ export const FILE_OUTPUTS = {
       "other",
     ],
   },
-  size: { type: "number", description: "Bytes" },
+  size: { type: "number", description: "$dms_media.automation.outputs.size" },
 } satisfies Record<string, JsonSchema>;
 
 export const FOLDER_OUTPUTS = {
-  folderId: { type: "string", description: "Folder id" },
-  folderName: { type: "string", description: "Folder name" },
+  folderId: {
+    type: "string",
+    description: "$dms_media.automation.outputs.folder_id",
+  },
+  folderName: {
+    type: "string",
+    description: "$dms_media.automation.outputs.folder_name",
+  },
   folderPath: {
     type: "string",
-    description: "Folder names from the root, joined with `/`",
+    description: "$dms_media.automation.outputs.folder_path",
   },
 } satisfies Record<string, JsonSchema>;

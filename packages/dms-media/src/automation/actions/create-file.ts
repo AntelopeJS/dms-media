@@ -268,9 +268,8 @@ async function applyOf(context: MediaRequestContext, plan: CreatePlan) {
 
 const baseAction = writeAction({
   id: ACTION_ID,
-  name: "Create file",
-  description:
-    "Creates a file in a media folder from text or base64 content produced by the procedure (a CSV export, a JSON report, a small image).",
+  name: "$dms_media.automation.create_file.name",
+  description: "$dms_media.automation.create_file.description",
   icon: "i-ph-file-plus",
   inputSchema: folderTargetSchema(
     {
@@ -280,47 +279,58 @@ const baseAction = writeAction({
       name: {
         type: "string",
         maxLength: 255,
-        description: "File name with its extension",
+        description: "$dms_media.automation.create_file.fields.name",
       },
       content: {
         type: "string",
-        description: `File content, at most ${MAX_CREATED_FILE_BYTES} bytes once decoded. Stored in the run as an input.`,
+        description: "$dms_media.automation.create_file.fields.content",
       },
       encoding: {
         type: "string",
         enum: ["utf8", "base64"],
         default: "utf8",
-        description: "How `content` is written",
+        description: "$dms_media.automation.create_file.fields.encoding",
       },
       mimetype: {
         type: "string",
         maxLength: 100,
-        description:
-          "Type of the file. The library takes images, video, audio, PDF, office documents, plain text, Markdown and CSV, or the types of the module's `allowedMimetypes` setting; a folder linked to an asset field takes only that field's types.",
+        description: "$dms_media.automation.create_file.fields.mimetype",
       },
-      alt: { type: "string", maxLength: 255, description: "Alt text" },
+      alt: {
+        type: "string",
+        maxLength: 255,
+        description: "$dms_media.automation.create_file.fields.alt",
+      },
       onNameConflict: {
         type: "string",
         enum: ["rename", "fail"],
         default: "rename",
         description:
-          "`rename` keeps both, numbering the new name; `fail` refuses a name the folder has",
+          "$dms_media.automation.create_file.fields.on_name_conflict",
       },
       key: {
         type: "string",
         maxLength: MAX_KEY_LENGTH,
-        description:
-          "Idempotency key: the same key again returns the file it created with status `kept` and writes nothing, unless that file was deleted",
+        description: "$dms_media.automation.create_file.fields.key",
       },
     },
     ["name", "content", "mimetype"],
   ),
   outputSchema: objectSchema({
-    assetId: { type: "string", description: "New or kept file" },
+    assetId: {
+      type: "string",
+      description: "$dms_media.automation.create_file.outputs.asset_id",
+    },
     status: { type: "string", enum: ["created", "kept"] },
-    name: { type: "string", description: "Final name, after a rename" },
-    mimetype: { type: "string", description: "Stored mimetype" },
-    size: { type: "number", description: "Bytes" },
+    name: {
+      type: "string",
+      description: "$dms_media.automation.create_file.outputs.name",
+    },
+    mimetype: {
+      type: "string",
+      description: "$dms_media.automation.outputs.mimetype",
+    },
+    size: { type: "number", description: "$dms_media.automation.outputs.size" },
     width: { type: ["number", "null"] },
     height: { type: ["number", "null"] },
     folderId: { type: "string" },

@@ -45,9 +45,8 @@ function outputOf(plan: FolderDeletionPlan, deleted: MediaAsset[]) {
 
 export const deleteFolderAction = writeAction({
   id: "media.delete-folder",
-  name: "Delete folder",
-  description:
-    "Deletes a media folder with its subfolders and files. Cannot be undone. Folders linked to an asset field cannot be deleted.",
+  name: "$dms_media.automation.delete_folder.name",
+  description: "$dms_media.automation.delete_folder.description",
   icon: "i-ph-folder-minus",
   inputSchema: objectSchema(
     {
@@ -55,14 +54,14 @@ export const deleteFolderAction = writeAction({
       folderId: {
         type: "string",
         maxLength: 64,
-        description: "Folder id. Linked folders are refused.",
+        description: "$dms_media.automation.delete_folder.fields.folder_id",
       },
       maxFiles: {
         type: "integer",
         minimum: 0,
         maximum: MAX_MAX_FILES,
         default: DEFAULT_MAX_FILES,
-        description: "Refuse when more files than this would be deleted.",
+        description: "$dms_media.automation.delete_folder.fields.max_files",
       },
     },
     ["folderId"],

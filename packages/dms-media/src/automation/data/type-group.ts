@@ -6,33 +6,32 @@ import { z } from "zod";
 import { EDITABLE_IMAGE_MIMETYPES } from "../../constants";
 import { ASSET_TYPE_GROUPS, resolveTypeGroup } from "../../library/type-groups";
 import { parseData } from "./delivery-url";
+import { withFieldLabels } from "../labels";
 
 const input = z.object({ mimetype: z.string().trim().min(1).max(255) });
 
 export const typeGroupData: DataNodeType<JsonObject> = {
   id: "media.type-group",
   category: "media",
-  name: "File type group",
-  description:
-    "Classifies a mimetype the way the media library does, for branching.",
+  name: "$dms_media.automation.type_group.name",
+  description: "$dms_media.automation.type_group.description",
   icon: "i-ph-shapes",
-  inputSchema: {
+  inputSchema: withFieldLabels({
     type: "object",
     properties: { mimetype: { type: "string", maxLength: 255 } },
     required: ["mimetype"],
-  },
+  }),
   outputSchema: {
     type: "object",
     properties: {
       group: { type: "string", enum: [...ASSET_TYPE_GROUPS] },
       isImage: {
         type: "boolean",
-        description: "An image, vectors included: image sizes exist for it",
+        description: "$dms_media.automation.type_group.outputs.is_image",
       },
       isEditable: {
         type: "boolean",
-        description:
-          "A JPEG, PNG, WebP or AVIF image the editor crops and rotates",
+        description: "$dms_media.automation.type_group.outputs.is_editable",
       },
     },
   },

@@ -81,9 +81,8 @@ export const filePublishedChannel = new TriggerChannel<
 );
 
 export const filePublishedTrigger = channelTrigger(filePublishedChannel, {
-  name: "File made public",
-  description:
-    "Fires for each file whose effective visibility becomes public: its own setting changed, it moved into a public folder, or its folder was made public.",
+  name: "$dms_media.automation.file_published.name",
+  description: "$dms_media.automation.file_published.description",
   icon: "i-ph-globe",
   configProperties: {
     ...FOLDER_CONFIG,
@@ -93,16 +92,14 @@ export const filePublishedTrigger = channelTrigger(filePublishedChannel, {
       minItems: 1,
       items: { type: "string", enum: [...ALL_REASONS] },
       default: [...DEFAULT_REASONS],
-      description:
-        "Changes that fire. `created` fires for a file added already public.",
+      description: "$dms_media.automation.file_published.fields.reasons",
     },
     actors: {
       type: "array",
       minItems: 1,
       items: { type: "string", enum: ["member", "declared"] },
       default: [...DEFAULT_ACTORS],
-      description:
-        "Who made the change: a member, or a module's declared content.",
+      description: "$dms_media.automation.file_published.fields.actors",
     },
   },
   outputProperties: {
@@ -110,12 +107,13 @@ export const filePublishedTrigger = channelTrigger(filePublishedChannel, {
     visibility: {
       type: "string",
       enum: ["inherit", "private", "public"],
-      description: "The file's own setting after the change",
+      description: "$dms_media.automation.file_published.outputs.visibility",
     },
     reason: { type: "string", enum: [...ALL_REASONS] },
     previousEffectiveVisibility: {
       type: ["string", "null"],
-      description: "`private`, or null for a file added public",
+      description:
+        "$dms_media.automation.file_published.outputs.previous_effective_visibility",
     },
     ...FOLDER_OUTPUTS,
     deliveryPath: { type: "string" },

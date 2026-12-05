@@ -44,8 +44,8 @@ function outputOf(plan: MovePlan) {
 
 export const moveFileAction = writeAction({
   id: "media.move-file",
-  name: "Move file",
-  description: "Moves a media file to another folder.",
+  name: "$dms_media.automation.move_file.name",
+  description: "$dms_media.automation.move_file.description",
   icon: "i-ph-arrow-square-in",
   inputSchema: folderTargetSchema(
     {
@@ -62,7 +62,7 @@ export const moveFileAction = writeAction({
     previousFolderId: { type: "string" },
     moved: {
       type: "boolean",
-      description: "False when the file was already in the folder",
+      description: "$dms_media.automation.move_file.outputs.moved",
     },
     effectiveVisibility: { type: "string", enum: VISIBILITIES },
     previousEffectiveVisibility: { type: "string", enum: VISIBILITIES },

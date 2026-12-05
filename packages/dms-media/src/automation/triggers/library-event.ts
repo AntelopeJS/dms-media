@@ -63,9 +63,8 @@ export const libraryEventChannel = new TriggerChannel<
 );
 
 export const libraryEventTrigger = channelTrigger(libraryEventChannel, {
-  name: "Library activity",
-  description:
-    "Fires for each entry of the media library's activity log: uploads, renames, moves, visibility changes, edits, deletions, folder changes.",
+  name: "$dms_media.automation.library_event.name",
+  description: "$dms_media.automation.library_event.description",
   icon: "i-ph-pulse",
   configProperties: {
     kinds: {
@@ -73,7 +72,7 @@ export const libraryEventTrigger = channelTrigger(libraryEventChannel, {
       minItems: 1,
       items: { type: "string", enum: [...MEDIA_EVENT_KINDS] },
       default: [...MEDIA_EVENT_KINDS],
-      description: "Kinds of entry that fire.",
+      description: "$dms_media.automation.library_event.fields.kinds",
     },
     ...FOLDER_CONFIG,
     actors: {
@@ -81,32 +80,34 @@ export const libraryEventTrigger = channelTrigger(libraryEventChannel, {
       minItems: 1,
       items: { type: "string", enum: ["member", "declared"] },
       default: [...DEFAULT_ACTORS],
-      description:
-        "Who made the change: a member, or a module's declared content.",
+      description: "$dms_media.automation.library_event.fields.actors",
     },
   },
   outputProperties: {
     eventId: {
       type: ["string", "null"],
-      description: "Activity entry id; null when the entry could not be stored",
+      description: "$dms_media.automation.library_event.outputs.event_id",
     },
     kind: { type: "string", enum: [...MEDIA_EVENT_KINDS] },
-    targetName: { type: "string", description: "File or folder name" },
+    targetName: {
+      type: "string",
+      description: "$dms_media.automation.library_event.outputs.target_name",
+    },
     assetId: { type: ["string", "null"] },
     folderId: {
       type: ["string", "null"],
-      description:
-        "As recorded: the file's folder, the parent of a created or deleted folder, the folder itself otherwise",
+      description: "$dms_media.automation.library_event.outputs.folder_id",
     },
     targetFolderId: {
       type: ["string", "null"],
-      description: "The folder a folder entry is about",
+      description:
+        "$dms_media.automation.library_event.outputs.target_folder_id",
     },
     count: { type: ["number", "null"] },
     size: { type: ["number", "null"] },
     details: {
       type: "object",
-      description: "Kind-specific values as recorded",
+      description: "$dms_media.automation.library_event.outputs.details",
     },
   },
 });

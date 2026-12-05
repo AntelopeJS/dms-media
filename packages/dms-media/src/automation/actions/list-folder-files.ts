@@ -36,9 +36,8 @@ const input = z
 
 export const listFolderFilesAction = readAction({
   id: "media.list-folder-files",
-  name: "List files in folder",
-  description:
-    "Lists the files of a media folder, optionally with its subfolders, one page at a time.",
+  name: "$dms_media.automation.list_folder_files.name",
+  description: "$dms_media.automation.list_folder_files.description",
   icon: "i-ph-folder-open",
   inputSchema: folderTargetSchema({
     tenantId: TENANT_INPUT,
@@ -47,7 +46,8 @@ export const listFolderFilesAction = readAction({
     includeSubfolders: {
       type: "boolean",
       default: false,
-      description: "Also the files of every folder below",
+      description:
+        "$dms_media.automation.list_folder_files.fields.include_subfolders",
     },
     type: { type: "string", enum: [...ASSET_TYPE_GROUPS] },
     sort: { type: "string", enum: [...SORT_KEYS], default: "name" },
@@ -62,7 +62,10 @@ export const listFolderFilesAction = readAction({
   }),
   outputSchema: objectSchema({
     files: { type: "array", items: FILE_SUMMARY },
-    total: { type: "number", description: "Files matching, across every page" },
+    total: {
+      type: "number",
+      description: "$dms_media.automation.list_folder_files.outputs.total",
+    },
     hasMore: { type: "boolean" },
   }),
   input,
