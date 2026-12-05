@@ -475,20 +475,21 @@ definePageShortcuts(() => ({
             class="mb-2"
           />
           <div class="grid grid-cols-4 gap-1.5">
-            <label
+            <UFormField
               v-for="field in cropFields"
               :key="field.key"
-              class="flex flex-col gap-0.5"
+              :label="field.label"
+              size="xs"
+              :ui="{
+                label: 'text-dimmed font-mono text-3xs font-normal',
+                container: 'mt-0.5',
+              }"
             >
-              <span class="text-dimmed font-mono text-[10px]">{{
-                field.label
-              }}</span>
               <UInput
                 type="number"
                 size="xs"
                 min="0"
                 :model-value="toPixels(change.coordinates[field.key])"
-                :aria-label="field.label"
                 @change="
                   setCropField(
                     field.key,
@@ -496,7 +497,7 @@ definePageShortcuts(() => ({
                   )
                 "
               />
-            </label>
+            </UFormField>
           </div>
         </section>
         <section class="border-default border-b p-4">
@@ -505,7 +506,7 @@ definePageShortcuts(() => ({
             tone="muted"
             class="mb-2"
           />
-          <ul v-if="pending.length" class="flex flex-col gap-1.5 text-[13px]">
+          <ul v-if="pending.length" class="flex flex-col gap-1.5 text-md">
             <li
               v-for="item in pending"
               :key="item.label"
@@ -513,12 +514,12 @@ definePageShortcuts(() => ({
             >
               <UIcon :name="item.icon" class="text-primary size-4" />
               <span class="text-highlighted flex-1">{{ item.label }}</span>
-              <span class="text-dimmed font-mono text-[11px]">{{
+              <span class="text-dimmed font-mono text-2xs">{{
                 item.detail
               }}</span>
             </li>
           </ul>
-          <p v-else class="text-dimmed text-[13px]">
+          <p v-else class="text-dimmed text-md">
             {{ t("dms_media.editor.no_changes") }}
           </p>
         </section>
@@ -544,7 +545,7 @@ definePageShortcuts(() => ({
                 :coordinates="preview.coordinates"
                 class="rounded-md"
               />
-              <span class="text-dimmed font-mono text-[11px]">{{
+              <span class="text-dimmed font-mono text-2xs">{{
                 preview.label
               }}</span>
             </div>
@@ -556,7 +557,7 @@ definePageShortcuts(() => ({
             tone="muted"
             class="mb-2"
           />
-          <p class="text-muted flex items-start gap-2 text-[13px]">
+          <p class="text-muted flex items-start gap-2 text-md">
             <UIcon
               name="i-ph-shield-check"
               class="text-success mt-0.5 size-4 shrink-0"

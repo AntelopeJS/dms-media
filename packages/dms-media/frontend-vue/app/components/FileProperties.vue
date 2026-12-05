@@ -167,7 +167,7 @@ async function changeVisibility(visibility: AssetVisibility): Promise<void> {
           <span class="text-highlighted truncate">{{
             details.folder.name
           }}</span>
-          <span class="text-dimmed truncate font-mono text-[11px]">{{
+          <span class="text-dimmed truncate font-mono text-2xs">{{
             pathLabel(details.path.slice(0, -1))
           }}</span>
         </div>
@@ -205,7 +205,7 @@ async function changeVisibility(visibility: AssetVisibility): Promise<void> {
         :label="t('dms_media.file.delete')"
         @click="remove"
       />
-      <span class="text-dimmed ms-auto text-[12px]">{{
+      <span class="text-dimmed ms-auto text-xs">{{
         t("dms_media.file.autosave")
       }}</span>
     </div>

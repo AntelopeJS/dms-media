@@ -50,7 +50,7 @@ const tileSize = computed({
 
 <template>
   <footer
-    class="border-default text-muted flex flex-wrap items-center gap-x-4 gap-y-1 border-t px-3 py-1.5 text-[12px]"
+    class="border-default text-muted flex flex-wrap items-center gap-x-4 gap-y-1 border-t px-3 py-1.5 text-xs"
   >
     <span>
       <template v-if="isPartial">
@@ -106,13 +106,14 @@ const tileSize = computed({
           t("dms_media.actions.preview")
         }}</span
       >
-      <button
-        type="button"
-        class="hover:text-highlighted flex items-center gap-1"
+      <UButton
+        color="neutral"
+        variant="link"
+        class="hover:text-highlighted flex items-center gap-1 text-xs font-normal hover:decoration-transparent"
         @click="commands.showShortcuts()"
       >
         <UKbd value="?" size="sm" />{{ t("dms_media.shortcuts.title") }}
-      </button>
+      </UButton>
       <div
         v-if="prefs.view === 'grid'"
         ref="sizeControl"

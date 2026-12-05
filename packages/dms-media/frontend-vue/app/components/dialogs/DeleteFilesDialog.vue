@@ -84,7 +84,7 @@ const size = computed(() =>
           )
         "
       />
-      <p class="text-muted text-[13px]">
+      <p class="text-muted text-md">
         {{ t("dms_media.dialogs.delete_files.usage_note") }}
       </p>
     </div>

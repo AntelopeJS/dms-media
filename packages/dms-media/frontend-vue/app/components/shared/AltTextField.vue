@@ -90,7 +90,7 @@ async function commit(): Promise<void> {
         @keydown.escape.stop.prevent="revert"
       />
       <template #help>
-        <span class="flex items-center justify-between gap-2 text-[12px]">
+        <span class="flex items-center justify-between gap-2 text-xs">
           <span class="flex items-center gap-1">
             <UIcon
               :name="canEdit ? 'i-ph-info' : 'i-ph-lock-simple'"

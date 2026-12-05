@@ -35,12 +35,19 @@ async function save(alt: string): Promise<boolean> {
     v-model:open="isOpen"
     :content="{ align: 'start', collisionPadding: 12 }"
   >
-    <button
-      type="button"
-      class="inline-flex min-w-0 max-w-full shrink items-center gap-1 rounded-sm px-1.5 py-0.5 text-[11px] font-medium"
+    <UButton
+      color="neutral"
+      variant="link"
+      class="inline-flex min-w-0 max-w-full shrink items-center gap-1 rounded-sm px-1.5 py-0.5 text-2xs font-medium hover:decoration-transparent"
       :class="[
-        overlay ? 'bg-black/65 hover:bg-black/80' : 'hover:bg-(--dms-bg-muted)',
-        hasAlt ? (overlay ? 'text-white' : 'text-muted') : 'text-warning',
+        overlay
+          ? 'bg-media-overlay/65 hover:bg-media-overlay/80'
+          : 'hover:bg-(--dms-bg-muted)',
+        hasAlt
+          ? overlay
+            ? 'text-on-media-overlay hover:text-on-media-overlay'
+            : 'text-muted hover:text-muted'
+          : 'text-warning hover:text-warning',
       ]"
       :aria-label="
         hasAlt
@@ -60,7 +67,7 @@ async function save(alt: string): Promise<boolean> {
             : t("dms_media.field_widget.alt.missing")
         }}
       </span>
-    </button>
+    </UButton>
     <template #content>
       <div class="w-[min(320px,calc(100vw-32px))] p-3">
         <AltTextField :asset="asset" :can-edit="canEdit" :save="save" compact />

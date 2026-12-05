@@ -123,11 +123,12 @@ function metaOf(asset: MediaAsset): string {
         @keydown="onKeydown($event, index)"
       >
         <template v-if="layout === 'grid'">
-          <button
+          <UButton
             v-if="entry.asset"
-            type="button"
+            color="neutral"
+            variant="link"
             tabindex="-1"
-            class="block aspect-square w-full"
+            class="block aspect-square w-full rounded-none"
             :title="entry.asset.name"
             :aria-label="
               t('dms_media.field_widget.menu.preview_named', {
@@ -137,21 +138,21 @@ function metaOf(asset: MediaAsset): string {
             @click="emit('preview', entry.id)"
           >
             <AssetThumb :asset="entry.asset" size="fill" />
-          </button>
+          </UButton>
           <USkeleton
             v-else-if="entry.loading"
             class="aspect-square w-full rounded-md"
           />
           <div
             v-else
-            class="text-error border-(--ui-error)/40 flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-md border border-dashed p-2 text-center text-[12px]"
+            class="text-error border-(--ui-error)/40 flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-md border border-dashed p-2 text-center text-xs"
           >
             <UIcon name="i-ph-file-x" class="size-6" />
             {{ nameOf(entry) }}
           </div>
           <span
             v-if="entry.asset"
-            class="pointer-events-none absolute start-1.5 top-1.5 rounded-sm bg-black/65 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-white"
+            class="pointer-events-none absolute start-1.5 top-1.5 rounded-sm bg-media-overlay/65 px-1.5 py-0.5 font-mono text-3xs font-semibold text-on-media-overlay"
           >
             {{
               hasCover && index === 0
@@ -177,10 +178,10 @@ function metaOf(asset: MediaAsset): string {
           </div>
           <div
             v-if="entry.asset"
-            class="bg-linear-to-t absolute inset-x-0 bottom-0 flex items-end gap-1 from-black/75 to-transparent px-1.5 pb-1.5 pt-4"
+            class="bg-linear-to-t absolute inset-x-0 bottom-0 flex items-end gap-1 from-media-overlay/75 to-transparent px-1.5 pb-1.5 pt-4"
           >
             <span
-              class="min-w-0 flex-1 truncate text-[11px] text-white"
+              class="min-w-0 flex-1 truncate text-2xs text-on-media-overlay"
               :title="entry.asset.name"
             >
               {{ entry.asset.name }}
@@ -195,9 +196,7 @@ function metaOf(asset: MediaAsset): string {
           </div>
         </template>
         <template v-else>
-          <span
-            class="text-dimmed w-4 shrink-0 text-center font-mono text-[11px]"
-          >
+          <span class="text-dimmed w-4 shrink-0 text-center font-mono text-2xs">
             {{ index + 1 }}
           </span>
           <AssetThumb v-if="entry.asset" :asset="entry.asset" size="sm" />
@@ -210,7 +209,7 @@ function metaOf(asset: MediaAsset): string {
             <USkeleton v-if="entry.loading" class="h-4 w-40 max-w-full" />
             <p
               v-else
-              class="truncate text-[13px] font-medium"
+              class="truncate text-md font-medium"
               :class="entry.asset ? 'text-highlighted' : 'text-error'"
               :title="nameOf(entry)"
             >
@@ -218,7 +217,7 @@ function metaOf(asset: MediaAsset): string {
             </p>
             <p
               v-if="entry.asset"
-              class="text-dimmed flex flex-wrap items-center gap-1.5 font-mono text-[11px]"
+              class="text-dimmed flex flex-wrap items-center gap-1.5 font-mono text-2xs"
             >
               {{ metaOf(entry.asset) }}
               <FieldAltPopover
@@ -228,7 +227,7 @@ function metaOf(asset: MediaAsset): string {
                 @saved="emit('altSaved', $event)"
               />
             </p>
-            <p v-else-if="entry.missing" class="text-muted text-[12px]">
+            <p v-else-if="entry.missing" class="text-muted text-xs">
               {{ t("dms_media.field_widget.missing.hint") }}
             </p>
           </div>

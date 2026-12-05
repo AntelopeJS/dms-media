@@ -6,6 +6,7 @@ import FieldSingleCard from "./field/FieldSingleCard.vue";
 import FieldUploadList from "./field/FieldUploadList.vue";
 import type { PickerResult } from "./picker/PickerModal.vue";
 import PickerModal from "./picker/PickerModal.vue";
+import FilePicker from "./shared/FilePicker.vue";
 import MediaLightbox from "./shared/MediaLightbox.vue";
 
 defineOptions({ inheritAttrs: false });
@@ -44,7 +45,7 @@ const attrs = useAttrs();
 const { boundFolder, folders, foldersById, canWriteRoot, ensureLoaded } =
   useFieldFolders(props.bindingId);
 const root = useTemplateRef<HTMLElement>("root");
-const fileInput = useTemplateRef<HTMLInputElement>("fileInput");
+const filePicker = useTemplateRef("filePicker");
 const dragDepth = ref(0);
 const announcement = ref("");
 
@@ -291,11 +292,8 @@ useEventListener(defaultWindow, "drop", guardPage);
 useEventListener(defaultWindow, "drop", endDrag, { capture: true });
 useEventListener(defaultWindow, "dragend", endDrag, { capture: true });
 
-function onFilesChosen(event: Event): void {
-  const input = event.target;
-  if (!(input instanceof HTMLInputElement)) return;
-  void uploads.upload(Array.from(input.files ?? []));
-  input.value = "";
+function onFilesChosen(files: File[]): void {
+  void uploads.upload(files);
 }
 
 const chooseLabel = computed(() => {
@@ -357,7 +355,7 @@ const dropText = computed(() => {
       @alt-saved="onAltSaved"
     />
     <template v-else-if="multiple && entries.length">
-      <p v-if="max !== undefined" class="text-dimmed font-mono text-[11px]">
+      <p v-if="max !== undefined" class="text-dimmed font-mono text-2xs">
         {{ t("dms_media.field_widget.count", { count: entries.length, max }) }}
       </p>
       <FieldEntries
@@ -373,13 +371,16 @@ const dropText = computed(() => {
       >
         <template #after>
           <li :class="kind === 'image' ? '' : 'list-none'">
-            <button
+            <UButton
               :id="field.id.value"
-              type="button"
               v-bind="field.ariaAttrs.value"
+              color="neutral"
+              variant="link"
               :disabled="disabled || isFull"
-              class="text-muted enabled:hover:text-highlighted border-(--ui-border-accented) flex w-full items-center justify-center gap-1.5 rounded-md border border-dashed text-[12px] disabled:cursor-not-allowed disabled:opacity-60"
-              :class="kind === 'image' ? 'aspect-square flex-col' : 'px-3 py-2'"
+              class="enabled:hover:text-highlighted border-(--ui-border-accented) flex w-full items-center justify-center gap-1.5 rounded-md border border-dashed text-xs font-normal hover:decoration-transparent disabled:opacity-60"
+              :class="
+                kind === 'image' ? 'aspect-square flex-col p-0' : 'px-3 py-2'
+              "
               @click="openPicker"
             >
               <UIcon
@@ -393,17 +394,17 @@ const dropText = computed(() => {
               }}
               <span
                 v-if="room !== undefined && !isFull"
-                class="text-dimmed font-mono text-[11px]"
+                class="text-dimmed font-mono text-2xs"
               >
                 {{ t("dms_media.field_widget.left", { count: room }) }}
               </span>
-            </button>
+            </UButton>
           </li>
         </template>
       </FieldEntries>
       <p
         v-if="kind === 'image' || missingAlt"
-        class="text-dimmed flex flex-wrap gap-x-1.5 text-[12px]"
+        class="text-dimmed flex flex-wrap gap-x-1.5 text-xs"
       >
         <span v-if="kind === 'image'">
           {{ t("dms_media.field_widget.reorder_hint_cover") }}
@@ -419,13 +420,14 @@ const dropText = computed(() => {
         </span>
       </p>
     </template>
-    <button
+    <UButton
       v-else
       :id="field.id.value"
-      type="button"
       v-bind="field.ariaAttrs.value"
+      color="neutral"
+      variant="link"
       :disabled="disabled"
-      class="flex flex-wrap items-center gap-3 rounded-md border border-dashed p-3 text-start transition-colors disabled:cursor-not-allowed disabled:opacity-60"
+      class="flex flex-wrap items-center gap-3 rounded-md border border-dashed p-3 text-start font-normal hover:decoration-transparent disabled:opacity-60"
       :class="
         isError
           ? 'border-(--ui-error)'
@@ -438,15 +440,15 @@ const dropText = computed(() => {
         <span class="text-highlighted block text-sm font-medium">
           {{ chooseLabel }}
         </span>
-        <span class="text-muted block text-[12px]">{{ chooseHint }}</span>
+        <span class="text-muted block text-xs">{{ chooseHint }}</span>
       </span>
       <span
-        class="text-highlighted border-default flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[13px] font-medium"
+        class="text-highlighted border-default flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-md font-medium"
       >
         <UIcon name="i-ph-folder-open" class="size-4" />
         {{ t("dms_media.field_widget.browse") }}
       </span>
-    </button>
+    </UButton>
     <FieldUploadList
       v-if="uploads.items.value.length"
       :items="uploads.items.value"
@@ -468,15 +470,13 @@ const dropText = computed(() => {
       :label="
         t('dms_media.field_widget.upload_to', { name: boundFolder?.name })
       "
-      @click="fileInput?.click()"
+      @click="filePicker?.open()"
     />
-    <input
-      ref="fileInput"
-      type="file"
+    <FilePicker
+      ref="filePicker"
       :multiple="multiple"
       :accept="mimetypes?.join(',')"
-      class="hidden"
-      @change="onFilesChosen"
+      @select="onFilesChosen"
     />
     <div
       v-if="isDragging"

@@ -122,7 +122,7 @@ defineShortcuts({
           <p class="text-highlighted truncate text-sm font-semibold">
             {{ asset.name }}
           </p>
-          <p class="text-muted truncate text-[12px]">
+          <p class="text-muted truncate text-xs">
             <span class="font-mono">{{ position }}</span>
             · {{ format.formatBytes(asset.size) }}
             <template v-if="asset.width"
@@ -201,13 +201,13 @@ defineShortcuts({
           v-else-if="content?.kind === 'frame' && content.url"
           :src="content.url"
           :title="asset.name"
-          class="border-default h-[75vh] w-full max-w-5xl rounded-md border bg-white"
+          class="border-default h-[75vh] w-full max-w-5xl rounded-md border bg-default"
         />
         <pre
           v-else-if="content?.kind === 'text' && content.text !== undefined"
-          class="border-default text-default h-[75vh] w-full max-w-5xl overflow-auto rounded-md border p-4 font-mono text-[12px] whitespace-pre-wrap">{{ content.text }}<template v-if="content.isTruncated">…</template></pre>
+          class="border-default text-default h-[75vh] w-full max-w-5xl overflow-auto rounded-md border p-4 font-mono text-xs whitespace-pre-wrap">{{ content.text }}<template v-if="content.isTruncated">…</template></pre>
         <AssetThumb v-else :asset="asset" size="lg" />
-        <figcaption class="text-muted max-w-xl text-center text-[13px]">
+        <figcaption class="text-muted max-w-xl text-center text-md">
           <template v-if="asset.alt">{{ asset.alt }}</template>
           <span v-else-if="isImageAsset(asset)" class="text-warning">{{
             t("dms_media.alt.missing_long")

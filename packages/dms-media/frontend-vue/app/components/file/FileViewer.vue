@@ -43,11 +43,11 @@ watch(
         v-else-if="content.kind === 'frame' && content.url"
         :src="content.url"
         :title="asset.name"
-        class="border-default h-[60vh] w-full rounded-md border bg-white"
+        class="border-default h-[60vh] w-full rounded-md border bg-default"
       />
       <pre
         v-else-if="content.kind === 'text' && content.text !== undefined"
-        class="border-default text-default h-[60vh] w-full overflow-auto rounded-md border bg-(--dms-surface-card) p-4 font-mono text-[12px] whitespace-pre-wrap">{{ content.text }}<template v-if="content.isTruncated">…</template></pre>
+        class="border-default text-default h-[60vh] w-full overflow-auto rounded-md border bg-(--dms-surface-card) p-4 font-mono text-xs whitespace-pre-wrap">{{ content.text }}<template v-if="content.isTruncated">…</template></pre>
       <AssetThumb v-else :asset="asset" size="lg" />
       <div class="absolute end-3 top-3 flex gap-2">
         <UButton
@@ -71,7 +71,7 @@ watch(
       </div>
     </div>
     <div
-      class="border-default text-muted flex flex-wrap items-center gap-3 border-t px-4 py-2 text-[12px]"
+      class="border-default text-muted flex flex-wrap items-center gap-3 border-t px-4 py-2 text-xs"
     >
       <span class="font-mono">
         <template v-if="asset.width"
@@ -95,10 +95,11 @@ watch(
       ref="filmstrip"
       class="border-default flex gap-2 overflow-x-auto border-t p-2"
     >
-      <button
+      <UButton
         v-for="sibling in siblings"
         :key="sibling.id"
-        type="button"
+        color="neutral"
+        variant="link"
         :data-id="sibling.id"
         class="shrink-0 overflow-hidden rounded-md"
         :class="
@@ -111,7 +112,7 @@ watch(
         @click="emit('open', sibling.id)"
       >
         <AssetThumb :asset="sibling" size="md" />
-      </button>
+      </UButton>
     </div>
   </div>
 </template>

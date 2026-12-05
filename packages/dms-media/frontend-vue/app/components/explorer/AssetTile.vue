@@ -103,14 +103,14 @@ const label = computed(() =>
           </span>
           <span
             v-if="asset.typeGroup === 'video'"
-            class="absolute start-2 bottom-2 flex size-7 items-center justify-center rounded-full bg-black/55 text-white"
+            class="absolute start-2 bottom-2 flex size-7 items-center justify-center rounded-full bg-media-overlay/55 text-on-media-overlay"
           >
             <UIcon name="i-ph-play-fill" class="size-3.5" />
           </span>
         </div>
         <div class="min-w-0 px-0.5" aria-hidden="true">
           <p
-            class="truncate text-[13px] font-medium"
+            class="truncate text-md font-medium"
             :class="isSelected ? 'text-primary' : 'text-highlighted'"
             :title="asset.name"
           >

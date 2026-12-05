@@ -7,7 +7,7 @@ const { keyLabel } = useKeyboardPlatform();
 
 <template>
   <footer class="mt-auto flex flex-col gap-2 p-4">
-    <p class="text-muted flex items-start gap-2 text-[12px]">
+    <p class="text-muted flex items-start gap-2 text-xs">
       <UIcon name="i-ph-warning" class="text-warning mt-0.5 size-4 shrink-0" />
       {{ t("dms_media.editor.save_overwrites") }}
     </p>

@@ -188,7 +188,7 @@ const facetLabel = computed(() =>
           {{ title }}
         </h2>
         <div
-          class="text-muted mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]"
+          class="text-muted mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-md"
         >
           <USkeleton
             v-if="isSummaryPending"
@@ -373,7 +373,7 @@ const facetLabel = computed(() =>
           @click="menus.setType(undefined)"
         >
           <template #trailing>
-            <span class="font-mono text-[11px]">{{ facets.all ?? 0 }}</span>
+            <span class="font-mono text-2xs">{{ facets.all ?? 0 }}</span>
           </template>
         </UButton>
         <UButton
@@ -387,7 +387,7 @@ const facetLabel = computed(() =>
           @click="menus.setType(entry.group)"
         >
           <template #trailing>
-            <span class="font-mono text-[11px]">{{ entry.count }}</span>
+            <span class="font-mono text-2xs">{{ entry.count }}</span>
           </template>
         </UButton>
       </template>

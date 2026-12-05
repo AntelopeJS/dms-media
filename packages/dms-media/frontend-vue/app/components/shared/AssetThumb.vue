@@ -63,7 +63,7 @@ const iconClass = computed(() =>
       <UIcon :name="assetIconOf(asset)" :class="iconClass" />
       <span
         v-if="size === 'lg' || size === 'fill'"
-        class="rounded-sm border border-(--ui-border) px-1 font-mono text-[10px] font-semibold"
+        class="rounded-sm border border-(--ui-border) px-1 font-mono text-3xs font-semibold"
       >
         {{ extension }}
       </span>

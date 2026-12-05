@@ -172,12 +172,13 @@ function onTreeFocus(event: FocusEvent): void {
     <div class="min-h-0 flex-1 overflow-y-auto px-2 py-3">
       <ul class="flex flex-col gap-0.5">
         <li v-for="entry in views" :key="entry.view">
-          <button
-            type="button"
-            class="flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px]"
+          <UButton
+            color="neutral"
+            variant="link"
+            class="flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-md font-normal hover:decoration-transparent"
             :class="
               isViewActive(entry.view)
-                ? 'bg-(--dms-accent-tint) text-highlighted font-medium'
+                ? 'text-highlighted hover:text-highlighted bg-(--dms-accent-tint) font-medium'
                 : 'text-default hover:bg-(--dms-bg-muted)'
             "
             :aria-current="isViewActive(entry.view) ? 'page' : undefined"
@@ -195,19 +196,20 @@ function onTreeFocus(event: FocusEvent): void {
               size="sm"
               class="font-mono"
             />
-          </button>
+          </UButton>
           <ul
             v-if="entry.view === 'starred' && starredFolders.length"
             class="mt-0.5 flex flex-col gap-0.5"
             :aria-label="t('dms_media.explorer.starred_folders')"
           >
             <li v-for="folder in starredFolders" :key="folder.id">
-              <button
-                type="button"
-                class="flex w-full items-center gap-2 rounded-md py-1 ps-8 pe-2.5 text-[13px]"
+              <UButton
+                color="neutral"
+                variant="link"
+                class="flex w-full items-center gap-2 rounded-md py-1 ps-8 pe-2.5 text-md font-normal hover:decoration-transparent"
                 :class="
                   activeId === folder.id
-                    ? 'bg-(--dms-accent-tint) text-highlighted font-medium'
+                    ? 'text-highlighted hover:text-highlighted bg-(--dms-accent-tint) font-medium'
                     : 'text-default hover:bg-(--dms-bg-muted)'
                 "
                 @click="library.openFolder(folder.id)"
@@ -216,7 +218,7 @@ function onTreeFocus(event: FocusEvent): void {
                 <span class="min-w-0 flex-1 truncate text-start">{{
                   folder.name
                 }}</span>
-              </button>
+              </UButton>
             </li>
           </ul>
         </li>
@@ -262,7 +264,7 @@ function onTreeFocus(event: FocusEvent): void {
           @drop="drop.onRootDrop"
         >
           <div
-            class="flex w-full cursor-pointer items-center gap-2 rounded-md py-1.5 ps-1 pe-2 text-[13px]"
+            class="flex w-full cursor-pointer items-center gap-2 rounded-md py-1.5 ps-1 pe-2 text-md"
             :class="[
               location.kind === 'root'
                 ? 'bg-(--dms-accent-tint) text-highlighted font-medium'
@@ -294,7 +296,7 @@ function onTreeFocus(event: FocusEvent): void {
       </ul>
       <p
         v-if="tree && roots.length === 0"
-        class="text-muted px-2.5 py-2 text-[13px]"
+        class="text-muted px-2.5 py-2 text-md"
       >
         {{ t("dms_media.explorer.no_folders") }}
       </p>
@@ -318,13 +320,13 @@ function onTreeFocus(event: FocusEvent): void {
         :error-at="95"
         size="xs"
       />
-      <div v-else class="flex items-baseline justify-between gap-2 text-[13px]">
+      <div v-else class="flex items-baseline justify-between gap-2 text-md">
         <span class="text-muted">{{ t("dms_media.explorer.storage") }}</span>
         <span class="text-highlighted font-mono">{{
           format.formatBytes(tree.root.size)
         }}</span>
       </div>
-      <p v-if="!tree.quotaBytes" class="text-dimmed mt-0.5 text-[12px]">
+      <p v-if="!tree.quotaBytes" class="text-dimmed mt-0.5 text-xs">
         {{
           t(
             "dms_media.explorer.storage_files",
