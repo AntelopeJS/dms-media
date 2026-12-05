@@ -144,7 +144,7 @@ export class MediaFoldersController extends MediaApiController {
     assert(
       !isMoveInsideSubtree(folder, newParent),
       HTTP_BAD_REQUEST,
-      "Cannot move a folder inside itself",
+      "$dms_media.refusals.folder_move_into_itself",
     );
     assertUniqueSiblingName(context, folder.name, targetParentId, folderId);
     await applyFolderMove(context, folder, newParent);

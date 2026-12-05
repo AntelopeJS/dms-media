@@ -66,7 +66,7 @@ export function assertCanPlaceUnder(
     assert(
       context.rootRights.has("manage"),
       HTTP_FORBIDDEN,
-      "Missing 'manage' right at the media root",
+      "$dms_media.refusals.manage_root_denied",
     );
     return undefined;
   }
@@ -200,7 +200,7 @@ export async function applyEnsureFolder(
     await insertFolder(context, plan, id);
   }
   const folder = await context.folderModel.get(id);
-  assert(folder, HTTP_CONFLICT, "Folder creation failed");
+  assert(folder, HTTP_CONFLICT, "$dms_media.refusals.folder_creation_failed");
   await recordMediaEvent(context, {
     kind: "folder.create",
     targetName: folder.name,
@@ -284,7 +284,7 @@ export async function planFolderDeletion(
     assert(
       context.access.manageable.has(descendant._id),
       HTTP_FORBIDDEN,
-      "Missing 'manage' right on a subfolder",
+      "$dms_media.refusals.manage_subfolder_denied",
     );
   }
   const folderIds = [folderId, ...descendants.map((child) => child._id)];

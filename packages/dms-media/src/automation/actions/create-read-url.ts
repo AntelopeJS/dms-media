@@ -12,8 +12,6 @@ import {
   tenantIdField,
 } from "./support";
 
-const DEFAULT_TTL_SECONDS = 3600;
-
 const input = z
   .object({
     tenantId: tenantIdField,
@@ -24,21 +22,26 @@ const input = z
       .max(64)
       .optional()
       .transform((value) => value || undefined),
-    expiresInSeconds: z
-      .number()
-      .int()
-      .min(MIN_READ_URL_TTL_SECONDS)
-      .default(DEFAULT_TTL_SECONDS),
+    expiresInSeconds: z.number().int().min(MIN_READ_URL_TTL_SECONDS).optional(),
   })
   .superRefine((value, ctx) => {
     const ceiling = getMediaConfig().readUrlMaxTtlSeconds;
-    if (value.expiresInSeconds > ceiling)
+    if (
+      value.expiresInSeconds !== undefined &&
+      value.expiresInSeconds > ceiling
+    )
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["expiresInSeconds"],
         message: `at most ${ceiling} seconds`,
       });
   });
+
+/** The module's private-link lifetime, held under the automation ceiling. */
+function defaultLifetime(): number {
+  const config = getMediaConfig();
+  return Math.min(config.privateLinkSeconds, config.readUrlMaxTtlSeconds);
+}
 
 export const createReadUrlAction = readAction({
   id: "media.create-read-url",
@@ -59,7 +62,6 @@ export const createReadUrlAction = readAction({
       expiresInSeconds: {
         type: "integer",
         minimum: MIN_READ_URL_TTL_SECONDS,
-        default: DEFAULT_TTL_SECONDS,
         description:
           "Lifetime of the link; at most the module's `automation.readUrlMaxTtlSeconds` (7 days by default)",
       },
@@ -87,7 +89,7 @@ export const createReadUrlAction = readAction({
       context,
       asset,
       value.preset,
-      value.expiresInSeconds,
+      value.expiresInSeconds ?? defaultLifetime(),
     );
     return {
       ...link,

@@ -80,7 +80,7 @@ Replay the counterexample against the code, one action per step, using the cover
 | `ClStart` .. `AckCas`, `ClFinal`, `ClDrop` | `cleanupAssetFiles`, `acknowledgeFile`, `retiredFiles` (asset-lifecycle.ts), `deleteCleanedAsset` (db/models/mediaAssets.model.ts) |
 | `Publish`, `KeysOf`, `Live` | `updateAssetMedia` (asset-lifecycle.ts), `compareMedia` (db/models/mediaAssets.model.ts), `collectAssetStorageKeys`, `parseDerivatives` (routes/media/storage-keys.ts) |
 
-`coverage-record.mjs` holds each covered function's fingerprint and the sync commit, `ac67959`. That is the last commit that changed the covered code when the model was confirmed against it.
+`coverage-record.mjs` holds each covered function's fingerprint and the sync commit, `544f969`. That is the last commit that changed the covered code when the model was confirmed against it.
 
 ## Bounds and what is left out
 

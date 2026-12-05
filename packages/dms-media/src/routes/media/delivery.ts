@@ -22,7 +22,6 @@ import { fileLink } from "../../library/links";
 import type { MediaPresetConfig } from "../../presets";
 import { signedReadUrl } from "../../read-urls";
 import {
-  PRIVATE_READ_URL_TTL_SECONDS,
   PRIVATE_REDIRECT_CACHE_CONTROL,
   PUBLIC_READ_URL_TTL_SECONDS,
   PUBLIC_REDIRECT_CACHE_CONTROL,
@@ -69,7 +68,7 @@ async function assertUserReadsFolder(
   assert(
     access.readable.has(folderId),
     HTTP_FORBIDDEN,
-    "Missing read access on this asset",
+    "$dms_media.refusals.asset_read_denied",
   );
 }
 
@@ -106,7 +105,7 @@ async function signInResponse(
 /** A private file reached by a browser without a session. */
 class SignInRequired extends Error {
   constructor(readonly asset: MediaAsset) {
-    super("Authentication required");
+    super("$dms_media.refusals.authentication_required");
   }
 }
 
@@ -118,7 +117,11 @@ async function resolveDeliverableAsset(
   const tenantId = getRequestTenantId(ctx);
   const assetModel = GetModel(MediaAssetModel, tenantId);
   const asset = await assetModel.get(assetId);
-  assert(asset && !asset.isDeleting, HTTP_NOT_FOUND, "Asset not found");
+  assert(
+    asset && !asset.isDeleting,
+    HTTP_NOT_FOUND,
+    "$dms_media.refusals.asset_not_found",
+  );
   const folderModel = GetModel(MediaFolderModel, tenantId);
   const folder = await folderModel.get(asset.folderId);
   const visibility = resolveEffectiveVisibility(asset, folder ?? undefined);
@@ -126,7 +129,11 @@ async function resolveDeliverableAsset(
     return { asset, assetModel, isPublic: true };
   }
   if (!user && isPageNavigation(ctx)) throw new SignInRequired(asset);
-  assert(user, HTTP_UNAUTHORIZED, "Authentication required");
+  assert(
+    user,
+    HTTP_UNAUTHORIZED,
+    "$dms_media.refusals.authentication_required",
+  );
   await assertUserReadsFolder(tenantId, user, asset.folderId, folderModel);
   return { asset, assetModel, isPublic: false };
 }
@@ -175,7 +182,7 @@ async function redirectToStorage(
 ): Promise<HTTPResult> {
   const ttl = isPublic
     ? PUBLIC_READ_URL_TTL_SECONDS
-    : PRIVATE_READ_URL_TTL_SECONDS;
+    : getMediaConfig().privateLinkSeconds;
   const location = await signedReadUrl(storageKey, storage, ttl);
   if (isPublic) openPublicCors(ctx.response);
   return redirectTo(
@@ -189,13 +196,13 @@ function assertNamedSegment(ctx: RequestContext): void {
   assert(
     !ctx.url.pathname.endsWith(PATH_SEPARATOR),
     HTTP_NOT_FOUND,
-    "File name required",
+    "$dms_media.refusals.file_name_required",
   );
 }
 
 export function requirePreset(presetId: string): MediaPresetConfig {
   const preset = getMediaConfig().presets.get(presetId);
-  assert(preset, HTTP_NOT_FOUND, "Unknown preset");
+  assert(preset, HTTP_NOT_FOUND, "$dms_media.refusals.preset_unknown");
   return preset;
 }
 
@@ -203,7 +210,7 @@ export function assertDerivableAsset(asset: MediaAsset): void {
   assert(
     asset.mimetype.startsWith("image/"),
     HTTP_NOT_FOUND,
-    "Derivatives only exist for images",
+    "$dms_media.refusals.derivatives_images_only",
   );
 }
 
@@ -211,7 +218,7 @@ export function assertEditableAsset(asset: MediaAsset): void {
   assert(
     EDITABLE_IMAGE_MIMETYPES.has(asset.mimetype),
     HTTP_UNPROCESSABLE_ENTITY,
-    "This image format cannot be edited",
+    "$dms_media.refusals.image_format_not_editable",
   );
 }
 
@@ -224,7 +231,7 @@ async function requireDerivative(
     assert(
       !(error instanceof UnreadableImageError),
       HTTP_UNPROCESSABLE_ENTITY,
-      "This file is not a readable image",
+      "$dms_media.refusals.image_unreadable",
     );
     Logging.Error(`Media size '${preset.id}' of ${asset._id} failed:`, error);
     throw new HTTPResult(

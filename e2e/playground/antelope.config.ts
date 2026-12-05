@@ -40,6 +40,7 @@ interface MediaConfig {
   storageQuotaBytes?: number;
   publicBaseUrl?: string;
   presets?: PresetConfig[];
+  privateLinkSeconds?: number;
 }
 
 const FITS: readonly PresetFit[] = ["cover", "contain", "inside"];
@@ -104,6 +105,8 @@ function mediaConfig(): MediaConfig {
     config.publicBaseUrl = env.VERIFY_MEDIA_PUBLIC_BASE_URL;
   if (env.VERIFY_MEDIA_PRESETS)
     config.presets = parsePresets(env.VERIFY_MEDIA_PRESETS);
+  if (env.VERIFY_MEDIA_PRIVATE_LINK_SECONDS)
+    config.privateLinkSeconds = Number(env.VERIFY_MEDIA_PRIVATE_LINK_SECONDS);
   return config;
 }
 
@@ -126,7 +129,7 @@ export default defineConfig({
       source: {
         type: "package",
         package: "@antelopejs/dms",
-        version: "0.23.0",
+        version: "0.25.10",
       },
       config: {
         homepage: "/modules",

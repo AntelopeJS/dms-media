@@ -11,5 +11,6 @@ export function snapshotConfig(): DmsMediaConfig {
     allowedMimetypes: [...current.allowedMimetypes],
     publicBaseUrl: current.publicBaseUrl,
     automation: { readUrlMaxTtlSeconds: current.readUrlMaxTtlSeconds },
+    privateLinkSeconds: current.privateLinkSeconds,
   };
 }

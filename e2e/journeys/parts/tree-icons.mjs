@@ -51,14 +51,14 @@ function readRows(folderIds) {
 /**
  * @param {import("../../media.mjs").Tab} tab The Library tab
  * @param {string[]} ids The folders
- * @returns {Promise<Record<string, Row | null>>} A short digest of each icon, null for a folder that is not in the tree
+ * @returns {Promise<Map<string, Row | null>>} A short digest of each icon, null for a folder that is not in the tree
  */
 async function rowsOf(tab, ids) {
   const drawn = await tab.page.evaluate(readRows, ids);
   /** @param {string} paths @returns {string} */
   const digest = (paths) =>
     paths === "" ? "" : sha256(Buffer.from(paths)).slice(0, 8);
-  return Object.fromEntries(
+  return new Map(
     drawn.map(([id = "", glyph, ...markers]) => [
       id,
       glyph === undefined
@@ -166,19 +166,19 @@ const aLinkedFolderShowsTheLinkIconInTheLocationsTree = {
       { timeoutMs: 30_000 },
     );
     await tab.page.waitForTimeout(1000);
-    const opened = (await rowsOf(tab, [plain.id]))[plain.id];
+    const opened = (await rowsOf(tab, [plain.id])).get(plain.id) ?? null;
     writeFileSync(
       join(step, "icons.json"),
-      `${JSON.stringify({ ...rows, [`${plain.id} (open)`]: opened }, null, 2)}\n`,
+      `${JSON.stringify({ ...Object.fromEntries(rows), [`${plain.id} (open)`]: opened }, null, 2)}\n`,
     );
-    const link = rows[linked];
-    const folder = rows[plain.id];
-    const star = rows[starred.id];
+    const link = rows.get(linked) ?? null;
+    const folder = rows.get(plain.id) ?? null;
+    const star = rows.get(starred.id) ?? null;
     ctx.record(step, [
       check(
         "the three folders are in the tree",
         link !== null && folder !== null && star !== null && opened !== null,
-        rows,
+        Object.fromEntries(rows),
       ),
       ...linkedChecks({ link, folder, opened, tooltip }),
       ...otherChecks({ link, folder, star }),

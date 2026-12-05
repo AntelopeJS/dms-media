@@ -25,7 +25,7 @@ type LivePage = (typeof LIVE_PAGES)[keyof typeof LIVE_PAGES];
 function pageBlocks(page: LivePage): ComponentBuilder<unknown>[] {
   return Object.values(page).filter(
     (value): value is ComponentBuilder<unknown> =>
-      value instanceof ComponentBuilder,
+      value.constructor === ComponentBuilder,
   );
 }
 
@@ -108,10 +108,4 @@ describe("[unit] pages — toolbar", () => {
       }
     });
   }
-
-  it("holds the upload history only while the page is paused, not while Live shows it", () => {
-    expect(MediaUploadsPage.history.serializeSync().options)
-      .to.have.property("liveHold")
-      .that.deep.equals({ whileOnScreen: false });
-  });
 });

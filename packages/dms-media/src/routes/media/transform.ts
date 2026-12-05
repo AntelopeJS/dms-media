@@ -48,13 +48,13 @@ export class MediaTransformController extends MediaApiController {
     assert(
       Boolean(asset.originalKey),
       HTTP_CONFLICT,
-      "Asset has no original to revert to",
+      "$dms_media.refusals.no_original",
     );
     await translatingTransformErrors(
       revertImageTransform(context.assetModel, asset),
     );
     const updated = await context.assetModel.get(assetId);
-    assert(updated, HTTP_CONFLICT, "Asset disappeared during revert");
+    assert(updated, HTTP_CONFLICT, "$dms_media.refusals.asset_gone_revert");
     await this.record(context, {
       kind: "asset.revert",
       targetName: updated.name,

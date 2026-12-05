@@ -1,5 +1,6 @@
 import { DEFAULT_ROOT_ACL } from "./acl/defaults";
 import { DEFAULT_PRESETS, type MediaPresetConfig } from "./presets";
+import { PRIVATE_READ_URL_TTL_SECONDS } from "./routes/media/constants";
 import type { AclEntry } from "./types";
 
 /**
@@ -57,6 +58,11 @@ export interface DmsMediaConfig {
    */
   publicBaseUrl?: string;
   automation?: DmsMediaAutomationConfig;
+  /**
+   * Lifetime, in seconds, of the signed URL a private file's link and its
+   * download hand out. The link gives the same URL for half of it.
+   */
+  privateLinkSeconds?: number;
 }
 
 interface ResolvedMediaConfig {
@@ -67,6 +73,7 @@ interface ResolvedMediaConfig {
   allowedMimetypes: readonly string[];
   publicBaseUrl?: string;
   readUrlMaxTtlSeconds: number;
+  privateLinkSeconds: number;
 }
 
 function buildPresetMap(
@@ -80,6 +87,7 @@ let currentConfig: ResolvedMediaConfig = {
   presets: buildPresetMap(DEFAULT_PRESETS),
   allowedMimetypes: DEFAULT_ALLOWED_MIMETYPES,
   readUrlMaxTtlSeconds: DEFAULT_READ_URL_MAX_TTL_SECONDS,
+  privateLinkSeconds: PRIVATE_READ_URL_TTL_SECONDS,
 };
 
 /**
@@ -106,6 +114,8 @@ export function configureMediaModule(config: DmsMediaConfig): void {
     readUrlMaxTtlSeconds: readUrlCeiling(
       config.automation?.readUrlMaxTtlSeconds,
     ),
+    privateLinkSeconds:
+      config.privateLinkSeconds ?? PRIVATE_READ_URL_TTL_SECONDS,
   };
 }
 

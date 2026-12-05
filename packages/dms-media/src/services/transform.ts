@@ -33,17 +33,17 @@ export async function translatingTransformErrors<T>(
     assert(
       !(error instanceof AnimatedImageTransformError),
       HTTP_UNPROCESSABLE_ENTITY,
-      "Animated images cannot be edited",
+      "$dms_media.refusals.image_animated",
     );
     assert(
       !(error instanceof OversizedImageTransformError),
       HTTP_UNPROCESSABLE_ENTITY,
-      "This image is too large to be edited",
+      "$dms_media.refusals.image_too_large",
     );
     assert(
       !(error instanceof MediaAssetChangedError),
       HTTP_CONFLICT,
-      "This image was changed by someone else in the meantime. Reload the page to see the latest version.",
+      "$dms_media.refusals.image_changed_meanwhile",
     );
     throw error;
   }
@@ -105,7 +105,7 @@ async function createEditedCopy(
     createdBy: context.user._id,
   });
   const copy = await context.assetModel.get(copyId);
-  assert(copy, HTTP_BAD_REQUEST, "Copy creation failed");
+  assert(copy, HTTP_BAD_REQUEST, "$dms_media.refusals.copy_failed");
   return copy;
 }
 
@@ -152,7 +152,7 @@ export async function transformInPlace(
     applyImageTransform(context.assetModel, asset, ops),
   );
   const updated = await context.assetModel.get(asset._id);
-  assert(updated, HTTP_CONFLICT, "Asset disappeared during transform");
+  assert(updated, HTTP_CONFLICT, "$dms_media.refusals.asset_gone_transform");
   await recordMediaEvent(context, {
     kind: "asset.transform",
     targetName: updated.name,
