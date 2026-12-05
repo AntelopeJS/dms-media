@@ -111,7 +111,7 @@ export async function createFileReadUrl(
     assert(
       !isActiveContent(asset.mimetype),
       HTTP_UNPROCESSABLE_ENTITY,
-      "A signed link to an SVG or XML original is refused: ask for an image size",
+      "$dms_media.refusals.active_content_link",
     );
   }
   const readUrl = await CreateReadUrl(storageKey, ttlSeconds, asset.storage);

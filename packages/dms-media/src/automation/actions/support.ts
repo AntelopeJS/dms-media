@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { IsHTTPResult } from "@antelopejs/interface-api";
 import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
 import type {
@@ -40,9 +42,34 @@ const READABLE_ERRORS = new Map<string, string>([
   [MEDIA_ERRORS.altTooLong, "the alt text is limited to 255 characters"],
 ]);
 
+const REFUSAL_PREFIX = "$dms_media.refusals.";
+const ENGLISH_CATALOG = join(
+  __dirname,
+  "../../../frontend-vue/i18n/locales/media-en-GB.json",
+);
+const englishRefusalsSchema = z.object({
+  dms_media: z.object({ refusals: z.record(z.string(), z.string()) }),
+});
+let englishRefusals: Map<string, string> | undefined;
+
+/** The English refusal a `$dms_media.refusals.*` key stands for, read once from the dashboard's catalog. */
+function englishRefusal(key: string): string | undefined {
+  englishRefusals ??= new Map(
+    Object.entries(
+      englishRefusalsSchema.parse(
+        JSON.parse(readFileSync(ENGLISH_CATALOG, "utf8")),
+      ).dms_media.refusals,
+    ),
+  );
+  return englishRefusals.get(key);
+}
+
 /** A message as a run shows it: English rather than an i18n key. */
 function readableError(message: string): string {
-  return READABLE_ERRORS.get(message) ?? message;
+  const readable = READABLE_ERRORS.get(message);
+  if (readable) return readable;
+  if (!message.startsWith(REFUSAL_PREFIX)) return message;
+  return englishRefusal(message.slice(REFUSAL_PREFIX.length)) ?? message;
 }
 
 export const TENANT_INPUT: JsonSchema = {

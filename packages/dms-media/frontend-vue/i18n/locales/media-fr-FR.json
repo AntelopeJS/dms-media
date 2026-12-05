@@ -1107,6 +1107,7 @@
       "open_failed": "Impossible d'ouvrir le fichier"
     },
     "refusals": {
+      "active_content_link": "Un lien signé vers un original SVG ou XML est refusé : demandez une taille d'image",
       "asset_creation_failed": "Le fichier n'a pas pu être créé",
       "asset_gone_revert": "Le fichier a disparu pendant la restauration",
       "asset_gone_transform": "Le fichier a disparu pendant la transformation",
