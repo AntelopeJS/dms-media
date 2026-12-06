@@ -1,12 +1,13 @@
 import { Logging } from "@antelopejs/interface-core/logging";
-import type {
-  JsonObject,
-  JsonSchema,
-  TriggerType,
+import {
+  GetProcedureOrigin,
+  type JsonObject,
+  type JsonSchema,
+  type ProcedureOrigin,
+  type TriggerType,
 } from "@antelopejs/interface-dms-automation";
-import { admitAutomationEvent } from "./loop-guard";
-import { automationOriginFields } from "./origin";
 import { withFieldLabels } from "./labels";
+import type { AutomationOriginFields } from "./recorded";
 
 /** Settings every media trigger reads, besides its own filters. */
 export interface TriggerSettings {
@@ -31,14 +32,20 @@ type EventFilter<TConfig, TPayload extends TriggerPayload> = (
   event: ChannelEvent<TPayload>,
 ) => boolean;
 
+/** Receives a payload and the origin of the procedure write that caused it, when one did. */
+type SubscriptionEmit<TPayload> = (
+  payload: TPayload,
+  origin?: ProcedureOrigin,
+) => void;
+
 interface Subscription<TConfig, TPayload> {
   config: Partial<TConfig>;
-  emit: (payload: TPayload) => void;
+  emit: SubscriptionEmit<TPayload>;
 }
 
 /**
  * How a trigger treats a change a procedure's write caused: `filtered`
- * delivers it only with `includeAutomationWrites`, behind the loop guard;
+ * delivers it only with `includeAutomationWrites`;
  * `delivered` delivers it like any other change.
  */
 export type AutomationWritePolicy = "filtered" | "delivered";
@@ -52,6 +59,14 @@ export function acceptsTenant(
 ): boolean {
   const wanted = config.tenantId?.trim();
   return !wanted || wanted === tenantId;
+}
+
+/** The origin fields of an event fired in the call chain of a procedure's write. */
+function originFields(
+  origin: ProcedureOrigin | undefined,
+): AutomationOriginFields {
+  if (!origin) return {};
+  return { originProcedureId: origin.procedureId, originRunId: origin.runId };
 }
 
 /** Whether a subscription with these settings takes an event a procedure caused or not. */
@@ -100,7 +115,7 @@ export class TriggerChannel<
 
   subscribe(
     config: Partial<TConfig> | undefined,
-    emit: (payload: TPayload) => void,
+    emit: SubscriptionEmit<TPayload>,
   ): string {
     const handle = `${this.id}:${this.nextIndex}`;
     this.nextIndex += 1;
@@ -114,15 +129,14 @@ export class TriggerChannel<
 
   /**
    * Emits a change: one a procedure's write caused carries the procedure and
-   * its run and, on a `filtered` channel, passes the circuit breaker on
-   * `subject` first, counted only when a subscription takes it.
+   * its run, and hands its origin to the subscriptions so the automation
+   * module can chain the run it starts and stop a loop.
    */
-  emit(subject: string, event: ChannelEvent<TPayload>): void {
-    const origin = automationOriginFields();
+  emit(event: ChannelEvent<TPayload>): void {
+    const origin = GetProcedureOrigin();
     const isFiltered = this.automationWrites === "filtered";
-    const isAutomationWrite =
-      isFiltered && origin.originProcedureId !== undefined;
-    const payload = { ...event.payload, ...origin };
+    const isAutomationWrite = isFiltered && origin !== undefined;
+    const payload = { ...event.payload, ...originFields(origin) };
     const receivers = [...this.subscriptions].filter(
       ([, { config }]) =>
         acceptsTenant(config, payload.tenantId) &&
@@ -130,9 +144,8 @@ export class TriggerChannel<
         this.accepts(config, { ...event, payload }),
     );
     if (receivers.length === 0) return;
-    if (isAutomationWrite && !admitAutomationEvent(this.id, subject)) return;
     for (const [handle, subscription] of receivers)
-      this.deliver(handle, subscription, payload);
+      this.deliver(handle, subscription, payload, origin);
   }
 
   clear(): void {
@@ -143,9 +156,10 @@ export class TriggerChannel<
     handle: string,
     subscription: Subscription<TConfig, TPayload>,
     payload: TPayload,
+    origin: ProcedureOrigin | undefined,
   ): void {
     try {
-      subscription.emit(payload);
+      subscription.emit(payload, origin);
     } catch (error) {
       Logging.Warn(
         `[dms-media] Automation subscription "${handle}" failed on a "${this.id}" event:`,

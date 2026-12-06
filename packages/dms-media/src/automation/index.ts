@@ -18,7 +18,6 @@ import { bindingFolderIdData } from "./data/binding-folder-id";
 import { dashboardLinkData } from "./data/dashboard-link";
 import { deliveryUrlData } from "./data/delivery-url";
 import { typeGroupData } from "./data/type-group";
-import { automationLoopGuard } from "./loop-guard";
 import { notifyMediaEvent } from "./media-events";
 import { AutomationRegistrationLifecycle } from "./registration-lifecycle";
 import { fileDeletedTrigger } from "./triggers/file-deleted";
@@ -128,7 +127,6 @@ function cleanupAutomationNodes(automation: AutomationInterface): unknown[] {
 function resetTriggers(): void {
   observeMediaEvents(undefined);
   clearTriggerSubscriptions();
-  automationLoopGuard.reset();
 }
 
 /**

@@ -1,11 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { TenantModel } from "@antelopejs/interface-dms/db";
-import type {
-  ExecutionCtx,
-  JsonValue,
-  LogLevel,
-  TriggerType,
+import {
+  type ActionType,
+  type ExecutionCtx,
+  internal,
+  type JsonObject,
+  type JsonValue,
+  type LogLevel,
+  type ProcedureOrigin,
+  type TriggerType,
 } from "@antelopejs/interface-dms-automation";
 import {
   EnsureMediaFolder,
@@ -36,9 +40,28 @@ export function stepCtx(procedureId = "procedure-1"): RecordingCtx {
   };
 }
 
+/**
+ * The action, run the way the automation module runs a step: its writes read
+ * the step's run through `GetProcedureOrigin`.
+ */
+export function asStep<TInput, TOutput extends JsonObject | void>(
+  action: ActionType<TInput, TOutput>,
+): ActionType<TInput, TOutput> {
+  return {
+    ...action,
+    execute: (value, ctx) =>
+      internal.RunAsProcedureOrigin(
+        { procedureId: ctx.procedureId, runId: ctx.runId, chain: [] },
+        () => action.execute(value, ctx),
+      ),
+  };
+}
+
 /** What an armed trigger received, and how to disarm it. */
 export interface Capture<TPayload> {
   received: TPayload[];
+  /** The origin each payload came with, in the order of `received`. */
+  origins: (ProcedureOrigin | undefined)[];
   stop: () => Promise<void>;
 }
 
@@ -48,10 +71,12 @@ export async function capture<TConfig, TPayload extends JsonValue>(
   config: TConfig,
 ): Promise<Capture<TPayload>> {
   const received: TPayload[] = [];
-  const handle = await trigger.activate(config, (payload) => {
+  const origins: (ProcedureOrigin | undefined)[] = [];
+  const handle = await trigger.activate(config, (payload, origin) => {
     received.push(payload);
+    origins.push(origin);
   });
-  return { received, stop: () => trigger.deactivate(handle) };
+  return { received, origins, stop: () => trigger.deactivate(handle) };
 }
 
 /** A tenant row of its own, for tests that check isolation. */

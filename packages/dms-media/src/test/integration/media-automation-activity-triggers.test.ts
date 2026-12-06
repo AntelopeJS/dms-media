@@ -11,6 +11,7 @@ import { storageThresholdTrigger } from "../../automation/triggers/storage-thres
 import { MediaEventModel, MediaQuotaAlertModel } from "../../db";
 import { uploadTextAsset } from "../helpers/assets";
 import {
+  asStep,
   capture,
   declaredFolder,
   declaredText,
@@ -87,7 +88,7 @@ function describeLibraryEvent(): void {
       try {
         await declaredText(DEFAULT_TENANT_ID, folderKey, "declared.txt");
         const ctx = stepCtx("procedure-activity");
-        await createFileAction.execute(
+        await asStep(createFileAction).execute(
           {
             folderId: rootId,
             name: "made.txt",
@@ -116,7 +117,7 @@ function describeLibraryEvent(): void {
 
 function describeLibraryEventMore(): void {
   describe("media.library-event", () => {
-    it("drops a procedure's sixth change of one file within a minute, as a loop breaker", async () => {
+    it("hands the procedure origin of every change to the subscription, so the automation module can chain the run and break a loop", async () => {
       const file = await uploadTextAsset(client, rootId, "looping.txt");
       const watching = await capture(libraryEventTrigger, {
         includeAutomationWrites: true,
@@ -133,18 +134,25 @@ function describeLibraryEventMore(): void {
           "private",
           "public",
         ] as const)
-          await setFileVisibilityAction.execute(
+          await asStep(setFileVisibilityAction).execute(
             { assetId: file.id, visibility },
             ctx,
           );
-        expect(watching.received).to.have.length(5);
+        expect(watching.received).to.have.length(7);
+        expect(watching.origins).to.deep.equal(
+          Array.from({ length: 7 }, () => ({
+            procedureId: "procedure-loop",
+            runId: ctx.runId,
+            chain: [],
+          })),
+        );
         await postOk(client, `/assets/${file.id}/visibility`, {
           visibility: "inherit",
         });
-        expect(
-          watching.received,
-          "a member's change is not counted",
-        ).to.have.length(6);
+        expect(watching.received).to.have.length(8);
+        expect(watching.origins[7], "a member's change has no origin").to.equal(
+          undefined,
+        );
       } finally {
         await watching.stop();
       }
@@ -183,7 +191,7 @@ function describeStorageThreshold(): void {
             triggeringKind: "asset.upload",
             actorKind: "declared",
           });
-          await deleteFileAction.execute(
+          await asStep(deleteFileAction).execute(
             { tenantId, assetId: crossing },
             stepCtx(),
           );
@@ -212,7 +220,10 @@ function describeStorageThreshold(): void {
         });
         try {
           const big = await declaredText(tenantId, "rearm", "big.txt", 600);
-          await deleteFileAction.execute({ tenantId, assetId: big }, stepCtx());
+          await asStep(deleteFileAction).execute(
+            { tenantId, assetId: big },
+            stepCtx(),
+          );
           await declaredText(tenantId, "rearm", "again.txt", 600);
           expect(
             watching.received.map((payload) => payload.usedBytes),
@@ -318,7 +329,7 @@ function describeStorageThresholdMore(): void {
           percent: 50,
         });
         const create = (name: string) =>
-          createFileAction.execute(
+          asStep(createFileAction).execute(
             {
               tenantId: otherTenant,
               folderId: otherFolder,

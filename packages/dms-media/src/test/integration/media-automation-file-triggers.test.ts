@@ -17,6 +17,7 @@ import {
 } from "../../services/folders";
 import { uploadAsset, uploadTextAsset } from "../helpers/assets";
 import {
+  asStep,
   capture,
   declaredFolder,
   newTenant,
@@ -34,7 +35,7 @@ let rootId: string;
 let nestedId: string;
 
 function createText(tenantId: string, folderId: string, name: string) {
-  return createFileAction.execute(
+  return asStep(createFileAction).execute(
     { tenantId, folderId, name, content: "hello", mimetype: "text/plain" },
     stepCtx("procedure-uploads"),
   );
@@ -144,7 +145,7 @@ function describeFileUploadedMore(): void {
       });
       try {
         const ctx = stepCtx("procedure-uploads");
-        const created = await createFileAction.execute(
+        const created = await asStep(createFileAction).execute(
           {
             folderId: rootId,
             name: "report.csv",
@@ -218,7 +219,10 @@ function describeFileDeleted(): void {
       });
       try {
         await deleteOk(client, `/assets/${first.id}`);
-        await deleteFileAction.execute({ assetId: second.id }, stepCtx());
+        await asStep(deleteFileAction).execute(
+          { assetId: second.id },
+          stepCtx(),
+        );
         expect(watching.received).to.have.length(1);
         expect(watching.received[0]).to.deep.include({
           deliveryId: `media.file-deleted:${DEFAULT_TENANT_ID}:${first.id}`,

@@ -16,7 +16,6 @@ import type { MediaRequestContext } from "../../routes/media/context";
 import { resolveSystemContext } from "../../services/context";
 import { requireReadableAsset } from "../../services/files";
 import { MEDIA_ERRORS } from "../../validation/media.schema";
-import { runAsAutomation } from "../origin";
 import { withFieldLabels } from "../labels";
 
 const MAX_TENANT_ID_LENGTH = 255;
@@ -254,9 +253,9 @@ export function folderTargetSchema(
 }
 
 /**
- * A write action: it acts through the automation context of its tenant, and
- * its writes carry the procedure step, so the triggers they feed can tell a
- * procedure's change from a member's.
+ * A write action: it acts through the automation context of its tenant. The
+ * automation module runs it as a procedure step, so the triggers its writes
+ * feed can tell a procedure's change from a member's.
  */
 export function writeAction<
   TInput extends { tenantId: string },
@@ -275,13 +274,11 @@ export function writeAction<
     icon: spec.icon,
     inputSchema: withFieldLabels(spec.inputSchema),
     outputSchema: spec.outputSchema,
-    execute(value, ctx: ExecutionCtx) {
-      return asStep(spec.id, () =>
-        runAsAutomation(ctx, async () => {
-          const { context, plan } = await prepare(value);
-          return spec.apply(context, plan);
-        }),
-      );
+    execute(value) {
+      return asStep(spec.id, async () => {
+        const { context, plan } = await prepare(value);
+        return spec.apply(context, plan);
+      });
     },
     dryRun(value, ctx: ExecutionCtx) {
       return asStep(spec.id, async () => {

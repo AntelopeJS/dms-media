@@ -81,7 +81,7 @@ export async function evaluateQuotaGrowth(
       crossedAt,
     });
     if (!crossed) continue;
-    storageThresholdChannel.emit(`${tenantId}:${percent}`, {
+    storageThresholdChannel.emit({
       payload: {
         ...commonFields(
           event,
