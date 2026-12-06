@@ -58,7 +58,7 @@
     "prepack": "pnpm run build",
     "knip": "knip --dependencies",
     "knip:all": "knip",
-    "test:exports": "node --test tests/package-exports.test.mjs tests/package-tarballs.test.mjs",
+    "test:exports": "node --test tests/package-exports.test.mjs tests/package-tarballs.test.mjs tests/optional-automation.test.mjs",
     "test:e2e-suite": "node --test tests/e2e-suite.test.mjs",
     "test:formal": "node --test tests/formal-models.test.mjs",
     "test:playground": "[ -n \"$DMS_PREBUILT\" ] || pnpm run build && pnpm --dir playground install --frozen-lockfile --ignore-workspace && pnpm --dir playground build"

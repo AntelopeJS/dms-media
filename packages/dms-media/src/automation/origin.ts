@@ -4,9 +4,9 @@ type OriginReader = () => ProcedureOrigin | undefined;
 
 let reader: OriginReader = () => undefined;
 
-/** Reads the origin through the automation interface once it is loaded. */
-export function useProcedureOriginReader(next: OriginReader): void {
-  reader = next;
+/** Reads the origin through the automation interface once it is loaded; a copy without `GetProcedureOrigin` answers `undefined`. */
+export function useProcedureOriginReader(next: OriginReader | undefined): void {
+  reader = next ?? (() => undefined);
 }
 
 /**
