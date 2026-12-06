@@ -1,7 +1,6 @@
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { Logging } from "@antelopejs/interface-core/logging";
 import type { User } from "@antelopejs/interface-dms/auth/db";
-import { GetProcedureOrigin } from "@antelopejs/interface-dms-automation";
 import {
   type MediaAsset,
   type MediaEvent,
@@ -10,6 +9,7 @@ import {
 } from "../db";
 import type { FolderVisibility } from "../types";
 import { z } from "zod";
+import { currentProcedureOrigin } from "../automation/origin";
 import { announceLibraryChange, UPLOAD_ANNOUNCE_WINDOW_MS } from "./realtime";
 
 export const MEDIA_EVENT_KINDS = [
@@ -107,7 +107,7 @@ export const BATCH_REPORT_KIND: MediaEventKind = "upload.batch";
 function detailsWithOrigin(
   details: MediaEventDetails | undefined,
 ): MediaEventDetails | undefined {
-  const origin = GetProcedureOrigin();
+  const origin = currentProcedureOrigin();
   if (!origin) return details;
   return { ...details, procedureId: origin.procedureId, runId: origin.runId };
 }

@@ -1,12 +1,12 @@
 import { Logging } from "@antelopejs/interface-core/logging";
 import {
-  GetProcedureOrigin,
   type JsonObject,
   type JsonSchema,
   type ProcedureOrigin,
   type TriggerType,
 } from "@antelopejs/interface-dms-automation";
 import { withFieldLabels } from "./labels";
+import { currentProcedureOrigin } from "./origin";
 import type { AutomationOriginFields } from "./recorded";
 
 /** Settings every media trigger reads, besides its own filters. */
@@ -133,7 +133,7 @@ export class TriggerChannel<
    * module can chain the run it starts and stop a loop.
    */
   emit(event: ChannelEvent<TPayload>): void {
-    const origin = GetProcedureOrigin();
+    const origin = currentProcedureOrigin();
     const isFiltered = this.automationWrites === "filtered";
     const isAutomationWrite = isFiltered && origin !== undefined;
     const payload = { ...event.payload, ...originFields(origin) };
