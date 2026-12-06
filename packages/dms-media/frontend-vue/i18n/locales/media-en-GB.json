@@ -1189,6 +1189,9 @@
           "folder_url": "Empty without a folder"
         }
       },
+      "dataCategories": {
+        "media": "Media"
+      },
       "delete_file": {
         "description": "Deletes a media file and its stored copies. Cannot be undone.",
         "name": "Delete file",

@@ -74,4 +74,16 @@ describe("[unit] media automation node texts", () => {
         /^\$dms_media\.automation\.labels\./,
       );
   });
+
+  it("labels every data category in every locale, so the editor shows no raw category id", () => {
+    for (const locale of LOCALE_NAMES)
+      for (const node of MEDIA_DATA_NODES)
+        expect(
+          lookup(
+            catalog(locale),
+            `$dms_media.automation.dataCategories.${node.category}`,
+          ),
+          `${locale} ${node.id}: ${node.category}`,
+        ).to.be.a("string");
+  });
 });
