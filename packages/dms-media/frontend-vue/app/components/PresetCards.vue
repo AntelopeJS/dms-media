@@ -340,14 +340,14 @@ function markBroken(presetId: string): void {
             </div>
             <div class="border-default flex flex-col gap-3 border-t p-4">
               <USkeleton class="h-6 w-24" />
-              <USkeleton class="h-[39px] w-full" />
+              <USkeleton class="h-9.75 w-full" />
               <div class="grid grid-cols-2 gap-1.5">
-                <USkeleton class="h-[48.5px] rounded-md" />
-                <USkeleton class="h-[48.5px] rounded-md" />
+                <USkeleton class="h-12.25 rounded-md" />
+                <USkeleton class="h-12.25 rounded-md" />
               </div>
-              <USkeleton class="h-[18px] w-40" />
-              <USkeleton class="h-[62.5px] w-full rounded-md" />
-              <USkeleton class="h-[16.5px] w-32" />
+              <USkeleton class="h-4.5 w-40" />
+              <USkeleton class="h-15.75 w-full rounded-md" />
+              <USkeleton class="h-4.25 w-32" />
               <USkeleton class="h-8 w-full rounded-md" />
             </div>
           </div>

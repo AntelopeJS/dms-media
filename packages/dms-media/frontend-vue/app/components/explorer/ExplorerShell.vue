@@ -280,7 +280,7 @@ defineExpose({
 <template>
   <div
     ref="root"
-    class="dms-card relative flex h-full min-h-[560px] flex-col overflow-hidden"
+    class="dms-card relative flex h-full min-h-140 flex-col overflow-hidden"
     @dragenter="drop.onShellDragEnter"
     @dragleave="drop.onShellDragLeave"
     @dragover.prevent

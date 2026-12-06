@@ -426,7 +426,7 @@ definePageShortcuts(() => ({
       class="dms-card grid overflow-hidden lg:grid-cols-[minmax(0,1fr)_300px]"
     >
       <div
-        class="relative flex min-h-[480px] flex-col bg-[conic-gradient(var(--dms-bg-muted)_90deg,transparent_90deg_180deg,var(--dms-bg-muted)_180deg_270deg,transparent_270deg)] [background-size:20px_20px]"
+        class="relative flex min-h-120 flex-col bg-[conic-gradient(var(--dms-bg-muted)_90deg,transparent_90deg_180deg,var(--dms-bg-muted)_180deg_270deg,transparent_270deg)] [background-size:20px_20px]"
       >
         <div
           ref="stage"
@@ -440,7 +440,7 @@ definePageShortcuts(() => ({
           <Cropper
             v-if="source"
             ref="cropper"
-            class="media-editor-cropper h-[56vh] max-h-[640px]"
+            class="media-editor-cropper h-[56vh] max-h-160"
             :src="source"
             :canvas="false"
             :check-orientation="false"
