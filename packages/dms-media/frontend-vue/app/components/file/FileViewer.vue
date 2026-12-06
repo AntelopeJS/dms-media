@@ -25,7 +25,7 @@ watch(
 <template>
   <div class="dms-card flex min-h-0 flex-col overflow-hidden">
     <div
-      class="relative flex min-h-[420px] flex-1 items-center justify-center bg-[radial-gradient(var(--ui-border)_1px,transparent_1px)] [background-size:16px_16px] p-6"
+      class="relative flex min-h-105 flex-1 items-center justify-center bg-[radial-gradient(var(--ui-border)_1px,transparent_1px)] [background-size:16px_16px] p-6"
     >
       <video
         v-if="content.kind === 'video' && content.url"

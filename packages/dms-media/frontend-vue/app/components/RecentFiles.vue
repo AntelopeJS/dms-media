@@ -49,8 +49,8 @@ const foldersById = computed(
         class="flex flex-col gap-1.5"
       >
         <USkeleton class="aspect-[4/3] w-full rounded-md" />
-        <USkeleton class="h-[19.5px] w-3/4" />
-        <USkeleton class="h-[16.5px] w-1/2" />
+        <USkeleton class="h-5 w-3/4" />
+        <USkeleton class="h-4.25 w-1/2" />
       </div>
     </div>
     <DmsEmptyState
