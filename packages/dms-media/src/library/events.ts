@@ -1,7 +1,7 @@
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { Logging } from "@antelopejs/interface-core/logging";
 import type { User } from "@antelopejs/interface-dms/auth/db";
-import { currentAutomationOrigin } from "../automation/origin";
+import { GetProcedureOrigin } from "@antelopejs/interface-dms-automation";
 import {
   type MediaAsset,
   type MediaEvent,
@@ -107,7 +107,7 @@ export const BATCH_REPORT_KIND: MediaEventKind = "upload.batch";
 function detailsWithOrigin(
   details: MediaEventDetails | undefined,
 ): MediaEventDetails | undefined {
-  const origin = currentAutomationOrigin();
+  const origin = GetProcedureOrigin();
   if (!origin) return details;
   return { ...details, procedureId: origin.procedureId, runId: origin.runId };
 }

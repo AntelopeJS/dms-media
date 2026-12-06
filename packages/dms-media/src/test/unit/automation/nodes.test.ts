@@ -14,7 +14,6 @@ import { bindingFolderIdData } from "../../../automation/data/binding-folder-id"
 import { dashboardLinkData } from "../../../automation/data/dashboard-link";
 import { deliveryUrlData } from "../../../automation/data/delivery-url";
 import { typeGroupData } from "../../../automation/data/type-group";
-import { AutomationLoopGuard } from "../../../automation/loop-guard";
 import { bindingFolderId, CONTENT_ROOT_BINDING } from "../../../bindings";
 import { stepCtx } from "../../helpers/automation";
 
@@ -213,16 +212,6 @@ describe("[unit] media automation data nodes", () => {
       ).to.deep.equal({
         folderId: bindingFolderId("default", CONTENT_ROOT_BINDING),
       });
-    });
-  });
-
-  describe("automation loop guard", () => {
-    it("drops the sixth event of one subject within a minute, keeps other subjects, and admits again after the window", () => {
-      const guard = new AutomationLoopGuard(5, 60_000);
-      const admitted = Array.from({ length: 6 }, () => guard.admit("s", 0));
-      expect(admitted).to.deep.equal([true, true, true, true, true, false]);
-      expect(guard.admit("other", 0)).to.equal(true);
-      expect(guard.admit("s", 60_001)).to.equal(true);
     });
   });
 });

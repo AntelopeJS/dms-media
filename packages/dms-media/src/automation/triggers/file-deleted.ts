@@ -95,7 +95,7 @@ export async function emitFileDeleted(
   const deletedFolder = event.facts.deletedFolder;
   for (const asset of assets) {
     const { folderPathIds, ...place } = await lookup.place(asset.folderId);
-    fileDeletedChannel.emit(`${tenantId}:${asset._id}`, {
+    fileDeletedChannel.emit({
       folderPathIds,
       payload: {
         ...commonFields(event, `media.file-deleted:${tenantId}:${asset._id}`),

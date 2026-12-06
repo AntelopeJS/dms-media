@@ -1,6 +1,9 @@
+import {
+  internal,
+  type ProcedureOrigin,
+} from "@antelopejs/interface-dms-automation";
 import { expect } from "chai";
 import { TriggerChannel } from "../../../automation/channel";
-import { runAsAutomation } from "../../../automation/origin";
 import { rearmPercent } from "../../../automation/quota-alerts";
 import {
   configureMediaModule,
@@ -10,36 +13,41 @@ import {
 
 type Payload = { tenantId: string };
 
-const PROCEDURE = { procedureId: "procedure-guard", runId: "run-guard" };
+const PROCEDURE: ProcedureOrigin = {
+  procedureId: "procedure-guard",
+  runId: "run-guard",
+  chain: [],
+};
 
 describe("[unit] media automation channel and limits", () => {
   after(() => {
     configureMediaModule({});
   });
 
-  it("counts a procedure's change toward the loop guard only when a subscription takes it", async () => {
+  it("hands a procedure's origin to the subscription that takes its change, and none to a member's", () => {
     const channel = new TriggerChannel<
       { includeAutomationWrites?: boolean },
       Payload
-    >("test.guard");
-    const ignoring = channel.subscribe({}, () => undefined);
-    for (let index = 0; index < 6; index++)
-      await runAsAutomation(PROCEDURE, async () => {
-        channel.emit("subject", { payload: { tenantId: "t" } });
-      });
-    channel.unsubscribe(ignoring);
-    const received: Payload[] = [];
+    >("test.origin");
+    const origins: (ProcedureOrigin | undefined)[] = [];
+    const ignoring = channel.subscribe({}, () => {
+      throw new Error(
+        "a procedure's change reached a subscription that skips it",
+      );
+    });
     const taking = channel.subscribe(
       { includeAutomationWrites: true },
-      (payload) => {
-        received.push(payload);
+      (_payload, origin) => {
+        origins.push(origin);
       },
     );
-    await runAsAutomation(PROCEDURE, async () => {
-      channel.emit("subject", { payload: { tenantId: "t" } });
+    channel.emit({ payload: { tenantId: "t" } });
+    channel.unsubscribe(ignoring);
+    internal.RunAsProcedureOrigin(PROCEDURE, () => {
+      channel.emit({ payload: { tenantId: "t" } });
     });
     channel.unsubscribe(taking);
-    expect(received).to.have.length(1);
+    expect(origins).to.deep.equal([undefined, PROCEDURE]);
   });
 
   it("re-arms a threshold 5 points below it, or at half of it for 5 % or less", () => {

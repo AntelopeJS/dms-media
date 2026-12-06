@@ -6,7 +6,6 @@ import {
   DECLARED_CONTENT_AUTHOR,
 } from "../declared/records";
 import type { RecordedMediaEvent } from "../library/events";
-import type { AutomationOriginFields } from "./origin";
 
 export type { RecordedMediaEvent } from "../library/events";
 
@@ -20,6 +19,15 @@ const ACTOR_KINDS_BY_AUTHOR = new Map<string, ActorKind>([
 function actorKindOf(event: RecordedMediaEvent): ActorKind {
   return ACTOR_KINDS_BY_AUTHOR.get(event.actor.user._id) ?? "member";
 }
+
+/**
+ * Origin fields of an event a procedure's write caused. Absent on an event a
+ * member, declared content or another module caused.
+ */
+export type AutomationOriginFields = {
+  originProcedureId?: string;
+  originRunId?: string;
+};
 
 /** The fields every media trigger payload carries. */
 export type CommonFields = AutomationOriginFields & {
