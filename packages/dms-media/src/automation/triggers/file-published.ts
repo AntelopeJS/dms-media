@@ -140,7 +140,7 @@ export async function emitFilePublished(
     const previous = previousOf?.(asset) ?? null;
     if (previous === "public") continue;
     const { folderPathIds, ...place } = await lookup.place(asset.folderId);
-    filePublishedChannel.emit(`${tenantId}:${asset._id}`, {
+    filePublishedChannel.emit({
       folderPathIds,
       payload: {
         ...commonFields(

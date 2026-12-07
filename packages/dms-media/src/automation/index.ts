@@ -18,8 +18,8 @@ import { bindingFolderIdData } from "./data/binding-folder-id";
 import { dashboardLinkData } from "./data/dashboard-link";
 import { deliveryUrlData } from "./data/delivery-url";
 import { typeGroupData } from "./data/type-group";
-import { automationLoopGuard } from "./loop-guard";
 import { notifyMediaEvent } from "./media-events";
+import { useProcedureOriginReader } from "./origin";
 import { AutomationRegistrationLifecycle } from "./registration-lifecycle";
 import { fileDeletedTrigger } from "./triggers/file-deleted";
 import { filePublishedTrigger } from "./triggers/file-published";
@@ -86,7 +86,9 @@ async function loadAutomationInterface(): Promise<
   AutomationInterface | undefined
 > {
   try {
-    return await import("@antelopejs/interface-dms-automation");
+    const automation = await import("@antelopejs/interface-dms-automation");
+    useProcedureOriginReader(automation.GetProcedureOrigin);
+    return automation;
   } catch (error) {
     if (error instanceof Error && isMissingAutomationInterface(error))
       return undefined;
@@ -128,7 +130,6 @@ function cleanupAutomationNodes(automation: AutomationInterface): unknown[] {
 function resetTriggers(): void {
   observeMediaEvents(undefined);
   clearTriggerSubscriptions();
-  automationLoopGuard.reset();
 }
 
 /**

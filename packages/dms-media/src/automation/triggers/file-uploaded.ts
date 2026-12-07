@@ -122,7 +122,7 @@ export async function emitFileUploaded(
   for (const asset of assets) {
     const place = await lookup.place(asset.folderId);
     const folder = await lookup.get(asset.folderId);
-    fileUploadedChannel.emit(`${tenantId}:${asset._id}`, {
+    fileUploadedChannel.emit({
       folderPathIds: place.folderPathIds,
       payload: {
         ...commonFields(event, `media.file-uploaded:${tenantId}:${asset._id}`),

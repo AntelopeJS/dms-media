@@ -142,25 +142,22 @@ export async function emitLibraryEvent(
   const folderPathIds = input.folderId
     ? (await lookup.place(input.folderId)).folderPathIds
     : [];
-  libraryEventChannel.emit(
-    `${tenantId}:${input.assetId ?? input.folderId ?? input.targetName}`,
-    {
-      folderPathIds,
-      payload: {
-        ...commonFields(
-          event,
-          `media.library-event:${tenantId}:${event.eventId ?? randomUUID()}`,
-        ),
-        eventId: event.eventId ?? null,
-        kind: input.kind,
-        targetName: input.targetName,
-        assetId: input.assetId ?? null,
-        folderId: input.folderId ?? null,
-        targetFolderId: targetFolderOf(event),
-        count: input.count ?? null,
-        size: input.size ?? null,
-        details: readableDetails(input.details),
-      },
+  libraryEventChannel.emit({
+    folderPathIds,
+    payload: {
+      ...commonFields(
+        event,
+        `media.library-event:${tenantId}:${event.eventId ?? randomUUID()}`,
+      ),
+      eventId: event.eventId ?? null,
+      kind: input.kind,
+      targetName: input.targetName,
+      assetId: input.assetId ?? null,
+      folderId: input.folderId ?? null,
+      targetFolderId: targetFolderOf(event),
+      count: input.count ?? null,
+      size: input.size ?? null,
+      details: readableDetails(input.details),
     },
-  );
+  });
 }

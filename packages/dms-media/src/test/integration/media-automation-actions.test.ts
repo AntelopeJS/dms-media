@@ -11,7 +11,7 @@ import {
   removeAssetBinding,
 } from "../../bindings";
 import { MediaAssetModel, MediaEventModel, MediaFolderModel } from "../../db";
-import { failureOf, newTenant, stepCtx } from "../helpers/automation";
+import { asStep, failureOf, newTenant, stepCtx } from "../helpers/automation";
 import { authorizedClient } from "../helpers/http";
 import { createFolder } from "../helpers/media-api";
 import { withMediaConfig } from "../helpers/media-config";
@@ -38,7 +38,7 @@ function describeCreateFile(): void {
   describe("media.create-file", () => {
     it("creates a CSV by folder id, attributed to Automation with the procedure step", async () => {
       const ctx = stepCtx("procedure-create");
-      const created = await createFileAction.execute(
+      const created = await asStep(createFileAction).execute(
         {
           folderId: rootId,
           name: "export.csv",
