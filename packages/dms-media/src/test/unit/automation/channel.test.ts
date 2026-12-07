@@ -15,6 +15,7 @@ type Payload = { tenantId: string };
 
 const PROCEDURE: ProcedureOrigin = {
   procedureId: "procedure-guard",
+  procedureName: "Procedure guard",
   runId: "run-guard",
   chain: [],
 };
