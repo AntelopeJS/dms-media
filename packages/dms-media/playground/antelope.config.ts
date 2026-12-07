@@ -37,7 +37,7 @@ export default defineConfig({
       source: {
         type: "package",
         package: "@antelopejs/dms",
-        version: "0.25.9",
+        version: "0.25.10",
       },
       config: {
         apiBaseUrl: "${@api.API_PUBLIC_BASE_URL}",

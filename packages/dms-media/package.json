@@ -58,7 +58,7 @@
     "prepack": "pnpm run build",
     "knip": "knip --dependencies",
     "knip:all": "knip",
-    "test:exports": "node --test tests/package-exports.test.mjs tests/package-tarballs.test.mjs",
+    "test:exports": "node --test tests/package-exports.test.mjs tests/package-tarballs.test.mjs tests/optional-automation.test.mjs",
     "test:e2e-suite": "node --test tests/e2e-suite.test.mjs",
     "test:formal": "node --test tests/formal-models.test.mjs",
     "test:playground": "[ -n \"$DMS_PREBUILT\" ] || pnpm run build && pnpm --dir playground install --frozen-lockfile --ignore-workspace && pnpm --dir playground build",
@@ -85,7 +85,7 @@
     "@antelopejs/tooling-configs": "~0.10.21",
     "@types/chai": "^5.0.0",
     "@types/mocha": "^10",
-    "@types/node": "^24.0.0",
+    "@types/node": "^24.19.4",
     "@types/semver": "^7.7.1",
     "axios": "^1.7.9",
     "chai": "^6.0.0",
@@ -95,6 +95,9 @@
     "release-it-changelogen": "^0.1.0",
     "rimraf": "^6.1.3",
     "typescript": "^6.0.3"
+  },
+  "optionalDependencies": {
+    "@antelopejs/interface-dms-automation": "0.7.5-next.265.gf36c2eb"
   },
   "packageManager": "pnpm@10.34.9",
   "antelopeJs": {

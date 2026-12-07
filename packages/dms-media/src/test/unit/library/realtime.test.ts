@@ -1,9 +1,15 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+import type { ProcedureOrigin } from "@antelopejs/interface-dms-automation";
 import { expect } from "chai";
 import {
   type RealtimeMessage,
   SubscribeMessage,
 } from "@antelopejs/interface-dms";
 import { MEDIA_LIBRARY_TOPIC } from "../../../constants";
+import {
+  currentProcedureOrigin,
+  useProcedureOriginReader,
+} from "../../../automation/origin";
 import {
   announceLibraryChange,
   cancelLibraryChange,
@@ -50,5 +56,32 @@ describe("[unit] library — realtime", () => {
     expect(messages.map((message) => message.payload?.count)).to.deep.equal([
       1, 1,
     ]);
+  });
+
+  it("flushes outside the writer's async context, so a handler reads no step origin", async () => {
+    const steps = new AsyncLocalStorage<ProcedureOrigin>();
+    useProcedureOriginReader(() => steps.getStore());
+    const seen: unknown[] = [];
+    const off = SubscribeMessage(MEDIA_LIBRARY_TOPIC, () => {
+      seen.push(currentProcedureOrigin());
+    });
+    try {
+      steps.run(
+        { procedureId: "p", procedureName: "P", runId: "r", chain: [] },
+        () => {
+          announceLibraryChange(SHORT_WINDOW_MS);
+        },
+      );
+      await wait(SETTLE_MS);
+    } finally {
+      off();
+      useProcedureOriginReader(undefined);
+    }
+    expect(seen).to.deep.equal([undefined]);
+  });
+
+  it("answers no origin when the interface copy has no GetProcedureOrigin", () => {
+    useProcedureOriginReader(undefined);
+    expect(currentProcedureOrigin()).to.equal(undefined);
   });
 });

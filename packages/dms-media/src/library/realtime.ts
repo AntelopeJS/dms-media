@@ -1,3 +1,4 @@
+import { AsyncResource } from "node:async_hooks";
 import { Logging } from "@antelopejs/interface-core/logging";
 import { PublishMessage } from "@antelopejs/interface-dms";
 import { MEDIA_LIBRARY_TOPIC } from "../constants";
@@ -7,6 +8,9 @@ const COALESCE_WINDOW_MS = 250;
 /** Each uploaded file is announced, at most once per window during a batch. */
 export const UPLOAD_ANNOUNCE_WINDOW_MS = 2000;
 const LIBRARY_CHANGED = "changed";
+
+/** Captured at load, outside any caller: the timer runs in this context, not in the writer's. */
+const rootContext = new AsyncResource("dms-media-library-announce");
 
 let pending: ReturnType<typeof setTimeout> | undefined;
 let pendingDueAt = 0;
@@ -44,7 +48,10 @@ export function announceLibraryChange(delayMs = COALESCE_WINDOW_MS): void {
   if (pending && pendingDueAt <= dueAt) return;
   clearTimeout(pending);
   pendingDueAt = dueAt;
-  pending = setTimeout(() => void publishNow(), delayMs);
+  const timer = rootContext.runInAsyncScope(() =>
+    setTimeout(() => void publishNow(), delayMs),
+  );
+  pending = timer;
   pending.unref?.();
 }
 
