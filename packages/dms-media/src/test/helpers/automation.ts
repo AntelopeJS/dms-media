@@ -31,6 +31,7 @@ export function stepCtx(procedureId = "procedure-1"): RecordingCtx {
   const logged: LoggedEntry[] = [];
   return {
     procedureId,
+    procedureName: `Name of ${procedureId}`,
     runId: `run-${randomUUID()}`,
     nodeId: "node-1",
     logged,
@@ -51,7 +52,12 @@ export function asStep<TInput, TOutput extends JsonObject | void>(
     ...action,
     execute: (value, ctx) =>
       internal.RunAsProcedureOrigin(
-        { procedureId: ctx.procedureId, runId: ctx.runId, chain: [] },
+        {
+          procedureId: ctx.procedureId,
+          procedureName: ctx.procedureName ?? ctx.procedureId,
+          runId: ctx.runId,
+          chain: [],
+        },
         () => action.execute(value, ctx),
       ),
   };

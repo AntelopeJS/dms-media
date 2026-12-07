@@ -142,6 +142,7 @@ function describeLibraryEventMore(): void {
         expect(watching.origins).to.deep.equal(
           Array.from({ length: 7 }, () => ({
             procedureId: "procedure-loop",
+            procedureName: ctx.procedureName,
             runId: ctx.runId,
             chain: [],
           })),

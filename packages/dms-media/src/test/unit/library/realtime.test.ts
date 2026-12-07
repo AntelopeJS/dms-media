@@ -66,9 +66,12 @@ describe("[unit] library — realtime", () => {
       seen.push(currentProcedureOrigin());
     });
     try {
-      steps.run({ procedureId: "p", runId: "r", chain: [] }, () => {
-        announceLibraryChange(SHORT_WINDOW_MS);
-      });
+      steps.run(
+        { procedureId: "p", procedureName: "P", runId: "r", chain: [] },
+        () => {
+          announceLibraryChange(SHORT_WINDOW_MS);
+        },
+      );
       await wait(SETTLE_MS);
     } finally {
       off();
