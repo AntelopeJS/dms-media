@@ -80,7 +80,7 @@ async function createStarters(): Promise<void> {
           <p class="text-highlighted text-sm font-medium">
             {{ t(`dms_media.first_run.folders.${starter.key}.name`) }}
           </p>
-          <p class="text-muted text-[12px]">
+          <p class="text-muted text-xs">
             {{ t(`dms_media.first_run.folders.${starter.key}.description`) }} ·
             {{ t(`dms_media.visibility.${starter.visibility}`).toLowerCase() }}
           </p>
@@ -94,7 +94,7 @@ async function createStarters(): Promise<void> {
       :label="t('dms_media.first_run.create', { count: STARTERS.length })"
       @click="createStarters"
     />
-    <p v-if="canCreate" class="text-dimmed font-mono text-[11px]">
+    <p v-if="canCreate" class="text-dimmed font-mono text-2xs">
       {{ t("dms_media.first_run.hint") }}
     </p>
   </section>

@@ -113,12 +113,12 @@ const canRemove = computed(
     </div>
     <div class="min-w-0 flex-1 max-sm:basis-[calc(100%-3.25rem)]">
       <p
-        class="text-highlighted truncate text-[13px] font-medium max-sm:whitespace-normal max-sm:break-all"
+        class="text-highlighted truncate text-md font-medium max-sm:whitespace-normal max-sm:break-all"
       >
         {{ item.name }}
       </p>
       <p
-        class="text-[12px] sm:truncate"
+        class="text-xs sm:truncate"
         :class="isFailed ? 'text-error' : 'text-dimmed font-mono'"
       >
         {{ detail }}
@@ -136,12 +136,12 @@ const canRemove = computed(
             `${t('dms_media.queue.progress_of', { name: item.name })}: ${value ?? 0}%`
         "
       />
-      <span class="text-dimmed font-mono text-[11px] max-sm:hidden">{{
+      <span class="text-dimmed font-mono text-2xs max-sm:hidden">{{
         sizeLabel
       }}</span>
     </div>
     <span
-      class="w-24 text-[12px] font-medium max-sm:ms-13 max-sm:w-auto"
+      class="w-24 text-xs font-medium max-sm:ms-13 max-sm:w-auto"
       :class="STATUS_TONES[item.status]"
     >
       <UIcon

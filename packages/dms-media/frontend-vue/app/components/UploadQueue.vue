@@ -2,6 +2,7 @@
 import type { UploadItem, UploadStatus } from "../composables/useUploadQueue";
 import type { MediaFolder } from "../types/media";
 import DestinationDialog from "./dialogs/DestinationDialog.vue";
+import FilePicker from "./shared/FilePicker.vue";
 import UploadQueueRow from "./uploads/UploadQueueRow.vue";
 
 const uploads = useUploadQueue();
@@ -18,7 +19,7 @@ await ready();
 const canUpload = computed(() =>
   Boolean(tree.value?.folders.some((folder) => folder.rights.write)),
 );
-const fileInput = useTemplateRef<HTMLInputElement>("fileInput");
+const filePicker = useTemplateRef("filePicker");
 const destination = ref<MediaFolder | null>(null);
 const isBannerDismissed = ref(false);
 const isDragging = ref(false);
@@ -138,15 +139,11 @@ async function pickFiles(): Promise<void> {
   if (!folder) return;
   destination.value = folder;
   await nextTick();
-  fileInput.value?.click();
+  filePicker.value?.open();
 }
 
-function onFilesChosen(event: Event): void {
-  const input = event.target;
-  if (!(input instanceof HTMLInputElement)) return;
-  const files = Array.from(input.files ?? []);
-  if (destination.value && files.length) send(files, destination.value);
-  input.value = "";
+function onFilesChosen(files: File[]): void {
+  if (destination.value) send(files, destination.value);
 }
 
 function hasFiles(event: DragEvent): boolean {
@@ -316,7 +313,7 @@ onBeforeUnmount(() => {
                 t("dms_media.queue.of_files", { count: counted.length })
               }}</span>
             </p>
-            <p class="text-dimmed font-mono text-[11px]">
+            <p class="text-dimmed font-mono text-2xs">
               {{ format.formatBytes(sentBytes) }} /
               {{ format.formatBytes(totalBytes) }}
               <template v-if="secondsLeft !== null">
@@ -337,7 +334,7 @@ onBeforeUnmount(() => {
                 `${t('dms_media.queue.overall_progress')}: ${value ?? 0}%`
             "
           />
-          <div class="flex flex-wrap gap-3 font-mono text-[11px]">
+          <div class="flex flex-wrap gap-3 font-mono text-2xs">
             <span class="text-success"
               ><UIcon
                 name="i-ph-check-circle"
@@ -381,13 +378,11 @@ onBeforeUnmount(() => {
           : t('dms_media.queue.empty_description')
       "
     />
-    <input
-      ref="fileInput"
-      type="file"
+    <FilePicker
+      ref="filePicker"
       multiple
-      class="hidden"
       :accept="acceptAttribute || undefined"
-      @change="onFilesChosen"
+      @select="onFilesChosen"
     />
   </div>
 </template>

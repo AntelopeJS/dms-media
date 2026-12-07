@@ -12,8 +12,5 @@ const file = useCurrentFile();
     @open="file.open"
     @fullscreen="file.fullscreen"
   />
-  <USkeleton
-    v-else-if="!file.error.value"
-    class="h-[520px] w-full rounded-lg"
-  />
+  <USkeleton v-else-if="!file.error.value" class="h-130 w-full rounded-lg" />
 </template>

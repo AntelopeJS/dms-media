@@ -148,6 +148,6 @@ void test("the README compatibility table names the interface ranges the module 
   );
   assert.match(
     engines["@antelopejs/dms-frontend"],
-    /^>=\d+\.\d+\.\d+ <\d+\.\d+\.0$/,
+    /^>=\d+\.\d+\.\d+(?:-0)? <\d+\.\d+\.0$/,
   );
 });

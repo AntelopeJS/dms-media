@@ -138,7 +138,7 @@ const stopFocusing = watch(pickerRoot, (root) => {
       />
       <p
         v-if="acceptedLabel"
-        class="text-muted flex items-center gap-1.5 text-[13px]"
+        class="text-muted flex items-center gap-1.5 text-md"
       >
         <UIcon name="i-ph-link-simple" class="size-3.5 shrink-0" />
         {{
@@ -167,7 +167,7 @@ const stopFocusing = watch(pickerRoot, (root) => {
         />
         <span
           v-if="remaining !== null"
-          class="text-dimmed ms-auto font-mono text-[11px]"
+          class="text-dimmed ms-auto font-mono text-2xs"
         >
           {{
             t("dms_media.dialogs.destination.space_left", {

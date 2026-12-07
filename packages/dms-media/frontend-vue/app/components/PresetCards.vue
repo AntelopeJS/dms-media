@@ -150,7 +150,7 @@ function markBroken(presetId: string): void {
           <p class="text-highlighted text-sm font-medium">
             {{ t("dms_media.presets.defaults_title") }}
           </p>
-          <p class="text-muted text-[13px]">
+          <p class="text-muted text-md">
             {{ t("dms_media.presets.defaults_hint") }}
           </p>
         </div>
@@ -194,7 +194,7 @@ function markBroken(presetId: string): void {
                 />
               </div>
               <span
-                class="text-primary bg-(--dms-surface-card)/90 absolute start-2 top-2 rounded px-1.5 font-mono text-[11px]"
+                class="text-primary bg-(--dms-surface-card)/90 absolute start-2 top-2 rounded px-1.5 font-mono text-2xs"
                 >{{ boxLabel(preset) }}</span
               >
             </div>
@@ -211,7 +211,7 @@ function markBroken(presetId: string): void {
                   size="sm"
                 />
               </div>
-              <p class="text-muted text-[13px]">
+              <p class="text-muted text-md">
                 {{
                   t(
                     `dms_media.presets.usage.${preset.id}`,
@@ -225,22 +225,20 @@ function markBroken(presetId: string): void {
                   :key="item.key"
                   class="border-default min-w-0 rounded-md border px-2 py-1.5"
                 >
-                  <dt class="text-dimmed truncate text-[10px] uppercase">
+                  <dt class="text-dimmed truncate text-3xs uppercase">
                     {{ t(`dms_media.presets.${item.key}`) }}
                   </dt>
-                  <dd
-                    class="text-highlighted truncate text-[13px] font-semibold"
-                  >
+                  <dd class="text-highlighted truncate text-md font-semibold">
                     {{ item.value }}
                   </dd>
                 </div>
               </dl>
-              <p class="text-muted flex items-center gap-1.5 text-[12px]">
+              <p class="text-muted flex items-center gap-1.5 text-xs">
                 <UIcon name="i-ph-arrows-in-simple" class="size-3.5 shrink-0" />
                 {{ t("dms_media.presets.never_upscaled") }}
               </p>
               <div v-if="preset.exampleUrl" class="flex flex-col gap-1">
-                <p class="text-dimmed text-[11px]">
+                <p class="text-dimmed text-2xs">
                   {{
                     t("dms_media.presets.example_link", {
                       name: data.example?.name ?? "",
@@ -254,13 +252,13 @@ function markBroken(presetId: string): void {
                     :to="preset.exampleUrl"
                     target="_blank"
                     external
-                    class="text-default min-w-0 flex-1 truncate font-mono text-[12px] hover:underline"
+                    class="text-default min-w-0 flex-1 truncate font-mono text-xs hover:underline"
                     >{{ preset.exampleUrl }}</ULink
                   >
                   <DmsCopyButton :value="preset.exampleUrl" />
                 </div>
               </div>
-              <p class="text-dimmed text-[11px]">
+              <p class="text-dimmed text-2xs">
                 {{
                   t(
                     "dms_media.presets.rendered",
@@ -269,57 +267,63 @@ function markBroken(presetId: string): void {
                   )
                 }}
               </p>
-              <details class="group border-default rounded-md border">
-                <summary
-                  class="text-muted flex cursor-pointer list-none items-center gap-1.5 px-2.5 py-1.5 text-[12px] font-medium"
+              <UCollapsible class="border-default rounded-md border">
+                <UButton
+                  color="neutral"
+                  variant="link"
+                  class="group text-muted hover:text-muted flex w-full items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium hover:decoration-transparent"
                 >
                   <UIcon
                     name="i-ph-caret-right"
-                    class="size-3.5 transition-transform group-open:rotate-90"
+                    class="size-3.5 transition-transform group-data-[state=open]:rotate-90"
                   />
                   {{ t("dms_media.presets.technical") }}
-                </summary>
-                <div class="border-default flex flex-col gap-2 border-t p-2.5">
-                  <dl class="grid grid-cols-2 gap-1.5">
-                    <UTooltip
-                      v-for="item in technicalFacts(preset)"
-                      :key="item.key"
-                      :text="item.hint"
-                      :disabled="!item.hint"
-                    >
-                      <div
-                        class="border-default min-w-0 rounded-md border px-2 py-1.5"
-                      >
-                        <dt class="text-dimmed truncate text-[10px] uppercase">
-                          {{ t(`dms_media.presets.${item.key}`) }}
-                        </dt>
-                        <dd
-                          class="text-highlighted truncate text-[13px] font-semibold"
-                        >
-                          {{ item.value }}
-                        </dd>
-                      </div>
-                    </UTooltip>
-                  </dl>
-                  <p class="text-dimmed text-[11px]">
-                    {{ t("dms_media.presets.pattern_hint") }}
-                  </p>
+                </UButton>
+                <template #content>
                   <div
-                    class="border-default flex items-center gap-2 rounded-md border px-2.5 py-1.5"
+                    class="border-default flex flex-col gap-2 border-t p-2.5"
                   >
-                    <code
-                      class="text-default min-w-0 flex-1 truncate font-mono text-[12px]"
-                      >{{ preset.urlPattern }}</code
+                    <dl class="grid grid-cols-2 gap-1.5">
+                      <UTooltip
+                        v-for="item in technicalFacts(preset)"
+                        :key="item.key"
+                        :text="item.hint"
+                        :disabled="!item.hint"
+                      >
+                        <div
+                          class="border-default min-w-0 rounded-md border px-2 py-1.5"
+                        >
+                          <dt class="text-dimmed truncate text-3xs uppercase">
+                            {{ t(`dms_media.presets.${item.key}`) }}
+                          </dt>
+                          <dd
+                            class="text-highlighted truncate text-md font-semibold"
+                          >
+                            {{ item.value }}
+                          </dd>
+                        </div>
+                      </UTooltip>
+                    </dl>
+                    <p class="text-dimmed text-2xs">
+                      {{ t("dms_media.presets.pattern_hint") }}
+                    </p>
+                    <div
+                      class="border-default flex items-center gap-2 rounded-md border px-2.5 py-1.5"
                     >
-                    <DmsCopyButton :value="preset.urlPattern" />
+                      <code
+                        class="text-default min-w-0 flex-1 truncate font-mono text-xs"
+                        >{{ preset.urlPattern }}</code
+                      >
+                      <DmsCopyButton :value="preset.urlPattern" />
+                    </div>
+                    <UTooltip :text="t('dms_media.presets.key_hint')">
+                      <span class="text-dimmed font-mono text-2xs">{{
+                        t("dms_media.presets.key", { key: preset.cacheKey })
+                      }}</span>
+                    </UTooltip>
                   </div>
-                  <UTooltip :text="t('dms_media.presets.key_hint')">
-                    <span class="text-dimmed font-mono text-[11px]">{{
-                      t("dms_media.presets.key", { key: preset.cacheKey })
-                    }}</span>
-                  </UTooltip>
-                </div>
-              </details>
+                </template>
+              </UCollapsible>
             </div>
           </article>
         </template>
@@ -336,14 +340,14 @@ function markBroken(presetId: string): void {
             </div>
             <div class="border-default flex flex-col gap-3 border-t p-4">
               <USkeleton class="h-6 w-24" />
-              <USkeleton class="h-[39px] w-full" />
+              <USkeleton class="h-9.75 w-full" />
               <div class="grid grid-cols-2 gap-1.5">
-                <USkeleton class="h-[48.5px] rounded-md" />
-                <USkeleton class="h-[48.5px] rounded-md" />
+                <USkeleton class="h-12.25 rounded-md" />
+                <USkeleton class="h-12.25 rounded-md" />
               </div>
-              <USkeleton class="h-[18px] w-40" />
-              <USkeleton class="h-[62.5px] w-full rounded-md" />
-              <USkeleton class="h-[16.5px] w-32" />
+              <USkeleton class="h-4.5 w-40" />
+              <USkeleton class="h-15.75 w-full rounded-md" />
+              <USkeleton class="h-4.25 w-32" />
               <USkeleton class="h-8 w-full rounded-md" />
             </div>
           </div>

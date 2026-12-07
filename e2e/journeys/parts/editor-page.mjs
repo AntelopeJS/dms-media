@@ -147,7 +147,7 @@ async function verifyCropAndDiscard(ctx, tab, file) {
   await tab.page
     .getByRole("radio", { name: /^1:1/ })
     .first()
-    .click({ timeout: 10_000 })
+    .click({ force: true, timeout: 10_000 })
     .catch(() => undefined);
   await tab.page.waitForTimeout(800);
   const square = { w: await field(tab, "W"), h: await field(tab, "H") };

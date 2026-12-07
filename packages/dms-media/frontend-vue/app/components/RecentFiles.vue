@@ -49,8 +49,8 @@ const foldersById = computed(
         class="flex flex-col gap-1.5"
       >
         <USkeleton class="aspect-[4/3] w-full rounded-md" />
-        <USkeleton class="h-[19.5px] w-3/4" />
-        <USkeleton class="h-[16.5px] w-1/2" />
+        <USkeleton class="h-5 w-3/4" />
+        <USkeleton class="h-4.25 w-1/2" />
       </div>
     </div>
     <DmsEmptyState
@@ -75,10 +75,10 @@ const foldersById = computed(
               <UIcon name="i-ph-globe" class="text-success size-3" />
             </span>
           </div>
-          <p class="text-highlighted truncate text-[13px] font-medium">
+          <p class="text-highlighted truncate text-md font-medium">
             {{ asset.name }}
           </p>
-          <p class="text-dimmed truncate font-mono text-[11px]">
+          <p class="text-dimmed truncate font-mono text-2xs">
             {{ foldersById.get(asset.folderId)?.name }} ·
             {{ format.formatBytes(asset.size) }}
           </p>

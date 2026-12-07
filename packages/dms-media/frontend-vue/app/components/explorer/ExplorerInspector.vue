@@ -178,7 +178,7 @@ function saveAlt(alt: string): Promise<boolean> {
         />
       </div>
       <dl
-        class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 p-3 text-[13px]"
+        class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 p-3 text-md"
       >
         <DmsEyebrowLabel
           :label="t('dms_media.explorer.details')"
@@ -246,7 +246,7 @@ function saveAlt(alt: string): Promise<boolean> {
           t("dms_media.bulk.selected", { count: selectedCount }, selectedCount)
         }}
       </p>
-      <p class="text-muted text-[13px]">
+      <p class="text-muted text-md">
         {{ format.formatBytes(library.selection.selectedSize.value) }}
       </p>
       <div class="grid grid-cols-4 gap-1.5">
@@ -269,9 +269,7 @@ function saveAlt(alt: string): Promise<boolean> {
         </p>
         <FolderMarkers :folder="folder" />
       </div>
-      <dl
-        class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-[13px]"
-      >
+      <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-md">
         <dt class="text-muted">
           {{ t("dms_media.inspector.files_with_subfolders") }}
         </dt>
@@ -315,11 +313,11 @@ function saveAlt(alt: string): Promise<boolean> {
         :label="t('dms_media.actions.open')"
         @click="library.openFolder(folder.id)"
       />
-      <p class="text-dimmed text-[12px]">{{ t("dms_media.inspector.hint") }}</p>
+      <p class="text-dimmed text-xs">{{ t("dms_media.inspector.hint") }}</p>
     </div>
     <div
       v-else
-      class="text-muted flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center text-[13px]"
+      class="text-muted flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center text-md"
     >
       <UIcon name="i-ph-cursor-click" class="text-dimmed size-6" />
       {{ t("dms_media.inspector.hint") }}
