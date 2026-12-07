@@ -1,0 +1,8 @@
+{
+  "exceptions": [
+    "@antelopejs/interface-api",
+    "@antelopejs/interface-data-api",
+    "@antelopejs/interface-database",
+    "@antelopejs/interface-database-decorators"
+  ]
+}

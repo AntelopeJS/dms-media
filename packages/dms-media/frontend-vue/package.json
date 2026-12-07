@@ -23,7 +23,7 @@
     "zod": "^4.5.0"
   },
   "devDependencies": {
-    "@antelopejs/dms-eslint-plugin": "~0.1.0",
+    "@antelopejs/dms-eslint-plugin": "0.0.1-next.1323.gb7fb007",
     "@antelopejs/tooling-configs": "~0.10.21",
     "@nuxt/eslint-config": "^1.17.0",
     "@nuxt/ui": "4.13.1",
@@ -34,7 +34,7 @@
     "vitest": "^3.2.4"
   },
   "engines": {
-    "@antelopejs/dms-frontend": ">=0.11.4 <0.12.0"
+    "@antelopejs/dms-frontend": ">=0.11.4-0 <0.12.0"
   },
   "packageManager": "pnpm@10.34.9"
 }
