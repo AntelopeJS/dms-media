@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.6.0
+
+[compare changes](https://github.com/AntelopeJS/dms-media/compare/interface-v0.5.3...interface-v0.6.0)
+
 ## v0.5.3
 
 [compare changes](https://github.com/AntelopeJS/dms-media/compare/interface-v0.5.2...interface-v0.5.3)
