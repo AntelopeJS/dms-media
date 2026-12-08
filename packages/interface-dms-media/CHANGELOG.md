@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.5.3
+
+[compare changes](https://github.com/AntelopeJS/dms-media/compare/interface-v0.5.2...interface-v0.5.3)
+
+### 🩹 Fixes
+
+- Promote work/2026-12-04-design-system-rollout-land-alessaloisio-63196624 to main ([#276](https://github.com/AntelopeJS/dms-media/pull/276))
+- **deps:** Depend on the stable @antelopejs/interface-api, @antelopejs/interface-data-api, @antelopejs/interface-database, @antelopejs/interface-database-decorators and @antelopejs/interface-dms
+
+### 📦 Build
+
+- **deps:** Update @antelopejs/tooling-configs to 0.10.21 ([#272](https://github.com/AntelopeJS/dms-media/pull/272))
+
+### 🏡 Chore
+
+- **deps:** Update @antelopejs/tooling-configs to 0.10.20 ([#271](https://github.com/AntelopeJS/dms-media/pull/271))
+- **deps:** Update antelopejs packages ([#274](https://github.com/AntelopeJS/dms-media/pull/274))
+- **deps:** Update node.js types ([#290](https://github.com/AntelopeJS/dms-media/pull/290))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.5.2
 
 [compare changes](https://github.com/AntelopeJS/dms-media/compare/interface-v0.5.1...interface-v0.5.2)
