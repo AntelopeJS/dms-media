@@ -1,5 +1,40 @@
 # Changelog
 
+## v0.10.0
+
+[compare changes](https://github.com/AntelopeJS/dms-media/compare/v0.9.4...v0.10.0)
+
+### 🚀 Enhancements
+
+- **dms-media:** Automation triggers, actions and data nodes for the media library ([#219](https://github.com/AntelopeJS/dms-media/pull/219))
+- Promote work/2026-12-06-fix-the-bugs-and-gaps-found-in-the-2026-93556d1c to main ([#292](https://github.com/AntelopeJS/dms-media/pull/292))
+
+### 🩹 Fixes
+
+- **deps:** Repin interface-dms-automation to 0.7.5-next.265.gf36c2eb ([#294](https://github.com/AntelopeJS/dms-media/pull/294))
+- Promote work/2026-12-04-design-system-rollout-land-alessaloisio-63196624 to main ([#276](https://github.com/AntelopeJS/dms-media/pull/276))
+
+### 📦 Build
+
+- **deps:** Update @antelopejs/tooling-configs to 0.10.21 ([#272](https://github.com/AntelopeJS/dms-media/pull/272))
+- **deps:** Update the AntelopeJS module locks ([#282](https://github.com/AntelopeJS/dms-media/pull/282))
+- **deps:** Update the AntelopeJS module locks ([#293](https://github.com/AntelopeJS/dms-media/pull/293))
+- **deps:** Update the AntelopeJS module locks ([#296](https://github.com/AntelopeJS/dms-media/pull/296))
+
+### 🏡 Chore
+
+- **deps:** Update @antelopejs/tooling-configs to 0.10.20 ([#271](https://github.com/AntelopeJS/dms-media/pull/271))
+- **deps:** Update antelopejs packages ([#274](https://github.com/AntelopeJS/dms-media/pull/274))
+- **deps:** Update antelopejs tooling configs ([#275](https://github.com/AntelopeJS/dms-media/pull/275))
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.10.22 ([#280](https://github.com/AntelopeJS/dms-media/pull/280))
+- **deps:** Update non-major dependencies ([#289](https://github.com/AntelopeJS/dms-media/pull/289))
+- **deps:** Update node.js types ([#290](https://github.com/AntelopeJS/dms-media/pull/290))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+- Thomas
+
 ## v0.9.4
 
 [compare changes](https://github.com/AntelopeJS/dms-media/compare/v0.9.3...v0.9.4)
