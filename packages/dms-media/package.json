@@ -79,8 +79,8 @@
   },
   "devDependencies": {
     "@antelopejs/core": "~1.25.0",
-    "@antelopejs/dms": "0.25.11-next.1323.gb7fb007",
-    "@antelopejs/dms-frontend": "0.11.19-next.381.geffe3bd",
+    "@antelopejs/dms": "~0.26.0",
+    "@antelopejs/dms-frontend": "~0.11.19",
     "@antelopejs/interface-data-api": "~0.8.4",
     "@antelopejs/tooling-configs": "~0.10.21",
     "@types/chai": "^5.0.0",
@@ -97,7 +97,7 @@
     "typescript": "^6.0.3"
   },
   "optionalDependencies": {
-    "@antelopejs/interface-dms-automation": "0.7.5-next.265.gf36c2eb"
+    "@antelopejs/interface-dms-automation": "~0.7.5"
   },
   "packageManager": "pnpm@10.34.9",
   "antelopeJs": {
