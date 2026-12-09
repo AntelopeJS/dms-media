@@ -16,21 +16,14 @@ Run a package script from its own directory: `pnpm --dir packages/dms-media <scr
 
 ## Versioning
 
-- The module implements the interface and names it with a `workspace:` range (`workspace:~` today), so `pnpm pack` writes that range on the interface version and no release hook rewrites it. The `dependency:ranges` step of `pnpm run checks` caps every other `@antelopejs/*` range below the next minor of its floor.
+- The module implements the interface and names it with a `workspace:` range (`workspace:~` today), so `pnpm pack` writes that range on the interface version and no release hook rewrites it.
 - `release.yml` releases both packages: a preview of each on a push to `next`, and one stable package per dispatch of the release train. Release the interface before the module, since the module's floor on the interface must be on npm for the module to install.
 - `frontend-vue/package.json` pins the `@antelopejs/dms-frontend` minor it builds against in `engines`. Move it together with the `@antelopejs/dms-frontend` versions in `packages/dms-media/package.json` and `playground/package.json` and the compatibility table in `packages/dms-media/README.md`.
 - Both published packages compile to CommonJS in `dist`. Of the root and those two, only the private root sets `"type": "module"`, for its tool configs. `frontend-vue` is ESM source and keeps its own `"type": "module"`.
 
 ## What `pnpm run checks` does not run
 
-`pnpm test` runs only the `frontend-vue` unit tests. Run the rest when your change touches them. CI runs all of them except `knip:all`:
-
-- `pnpm --dir packages/dms-media test`: the unit and integration suites, in one boot of the DMS stack against an in-memory MongoDB. `test:unit` and `test:integration` run one folder.
-- `pnpm --dir packages/dms-media test:exports` (after a build) and `test:reload`: the exports map, and hot reload of a consumer and of the module in a real project.
-- `pnpm test:frontend`: typechecks the Vue layer against the DMS layer (`ajs dms verify-source`).
-- `pnpm build`: the module and the interface. `typecheck` only builds the interface.
-- `pnpm --dir packages/interface-dms-media check:exports`, after a build of the interface (`pnpm typecheck` builds it).
-- `pnpm --dir packages/dms-media knip:all` and `pnpm --dir packages/interface-dms-media knip:all`. `pnpm knip` checks dependencies only; `knip:all` also reports unused files and exports. Confirm each finding before you remove the code.
+`pnpm test` runs only the `frontend-vue` unit tests. CI runs the other suites (`test`, `test:exports`, `test:reload`, `test:frontend`, `build`, `check:exports` of the interface) and everything but `knip:all`: run the ones your change touches. `pnpm knip` checks dependencies only; `knip:all` also reports unused files and exports, so confirm each finding before you remove the code.
 
 The documentation check runs in CI only. Its TypeScript project, `packages/interface-dms-media/docs/tsconfig.json`, maps the interface onto `src`, so it needs no build.
 
