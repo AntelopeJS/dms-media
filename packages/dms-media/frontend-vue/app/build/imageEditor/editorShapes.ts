@@ -8,7 +8,7 @@ export interface CropCoordinates {
   height: number;
 }
 
-export interface CropperImage {
+interface CropperImage {
   src: string;
   width: number;
   height: number;
@@ -27,7 +27,7 @@ export interface ImageSize {
   imageSize: PixelSize;
 }
 
-export interface RotateOptions {
+interface RotateOptions {
   transitions?: boolean;
 }
 
@@ -73,9 +73,9 @@ export const FULL_TURN = 360;
 export const QUARTER_TURN = 90;
 export const ZOOM_STEP = 1.2;
 export const PRESET_PREVIEW_SIZE = 128;
-export const EDITING_PRESET = "preview";
-export const EDITING_MAX_SIDE = 2048;
-export const SAME_ASPECT_TOLERANCE = 0.02;
+const EDITING_PRESET = "preview";
+const EDITING_MAX_SIDE = 2048;
+const SAME_ASPECT_TOLERANCE = 0.02;
 export const NUDGE_RATIO = 0.01;
 export const VECTOR_MIMETYPE = "image/svg+xml";
 /** The crop step of each arrow key, read by the key a keyboard event names. */
@@ -100,7 +100,7 @@ export function centeredRegion(
   };
 }
 
-export function naturalSize(url: string): Promise<PixelSize> {
+function naturalSize(url: string): Promise<PixelSize> {
   return new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () =>
@@ -110,7 +110,7 @@ export function naturalSize(url: string): Promise<PixelSize> {
   });
 }
 
-export function hasSameAspect(size: PixelSize, target: MediaAsset): boolean {
+function hasSameAspect(size: PixelSize, target: MediaAsset): boolean {
   if (!target.width || !target.height) return false;
   const ratio = size.width / size.height;
   const targetRatio = target.width / target.height;

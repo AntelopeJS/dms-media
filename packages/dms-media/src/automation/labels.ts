@@ -3,7 +3,7 @@ import type { JsonSchema } from "@antelopejs/interface-dms-automation";
 const LABEL_PREFIX = "$dms_media.automation.labels.";
 
 /** The `$dms_media.automation.labels.*` key that labels a field, `folderId` under `folder_id`. */
-export function fieldLabelKey(field: string): string {
+function fieldLabelKey(field: string): string {
   return `${LABEL_PREFIX}${field.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase()}`;
 }
 
