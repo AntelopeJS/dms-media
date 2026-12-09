@@ -30,3 +30,4 @@ i18n-registry.generated.ts
 
 # Types written by ajs dms prepare-types for type-aware lint
 .dms-types
+.dms-types.next
