@@ -13,12 +13,12 @@ export type FolderVisibility = "private" | "public";
 
 export type AssetVisibility = "inherit" | FolderVisibility;
 
-export type MediaRight = "read" | "write" | "manage";
+type MediaRight = "read" | "write" | "manage";
 
-export type MediaRights = Record<MediaRight, boolean>;
+type MediaRights = Record<MediaRight, boolean>;
 
 /** What a linked folder is linked to; `pageTitle` may be a DMS `$key`. */
-export interface FolderLink {
+interface FolderLink {
   isContentRoot: boolean;
   pageTitle: string | null;
   pageUrl: string | null;
@@ -46,7 +46,7 @@ export interface MediaFolder {
   starred: boolean;
 }
 
-export type SearchMatch = "name" | "alt";
+type SearchMatch = "name" | "alt";
 
 export interface MediaAsset {
   id: string;
@@ -68,14 +68,14 @@ export interface MediaAsset {
   matchedOn?: SearchMatch;
 }
 
-export interface MediaRootInfo {
+interface MediaRootInfo {
   write: boolean;
   manage: boolean;
   fileCount: number;
   size: number;
 }
 
-export interface MediaViewCounts {
+interface MediaViewCounts {
   starred: number;
   missingAlt: number;
 }
@@ -191,7 +191,7 @@ export interface DeliveryPreset {
   urlPattern: string;
 }
 
-export interface PresetCacheInfo {
+interface PresetCacheInfo {
   schedule: string;
   lastSweepAt: string | null;
   lastSweepRemoved: number | null;

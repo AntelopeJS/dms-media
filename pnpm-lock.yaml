@@ -166,12 +166,6 @@ importers:
       '@vueuse/core':
         specifier: ^14.3.0
         version: 14.4.0(vue@3.5.40(typescript@6.0.3))
-      hookable:
-        specifier: ^5.5.3
-        version: 5.5.3
-      tailwind-variants:
-        specifier: ^3.1.1
-        version: 3.2.2(tailwind-merge@3.7.1)(tailwindcss@4.3.5)
       vue:
         specifier: ^3.5.18
         version: 3.5.40(typescript@6.0.3)
@@ -10119,7 +10113,8 @@ snapshots:
 
   hey-listen@1.0.8: {}
 
-  hookable@5.5.3: {}
+  hookable@5.5.3:
+    optional: true
 
   hookable@6.1.2: {}
 

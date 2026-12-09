@@ -11,12 +11,6 @@ importers:
       '@vueuse/core':
         specifier: ^14.3.0
         version: 14.4.0(vue@3.5.47(typescript@6.0.3))
-      hookable:
-        specifier: ^5.5.3
-        version: 5.5.3
-      tailwind-variants:
-        specifier: ^3.1.1
-        version: 3.3.1(tailwind-merge@3.7.1)(tailwindcss@4.3.5)
       vue:
         specifier: ^3.5.18
         version: 3.5.47(typescript@6.0.3)
@@ -3191,18 +3185,6 @@ packages:
       tailwind-merge:
         optional: true
 
-  tailwind-variants@3.3.1:
-    resolution: {integrity: sha512-4pAvwUtM4HKBiRZftncAbpn6V9Hhwoa5Fl7O2u5zbp7Z5Cvu+/o/6+176WY3WCEES209543quG8zFIcXCsc5Jw==}
-    engines: {node: '>=16.9.x', pnpm: '>=7.x'}
-    peerDependencies:
-      tailwind-merge: '>=3.0.0'
-      tailwindcss: '*'
-    peerDependenciesMeta:
-      tailwind-merge:
-        optional: true
-      tailwindcss:
-        optional: true
-
   tailwindcss@4.3.5:
     resolution: {integrity: sha512-FcQk9BuffmEHJP2G0XmB2SplU1aLTI7j07Kunk+U74Ny+XiWOtzXz9aujFZ/avntw1e2cOv/3PkgzflQ7gX2vQ==}
 
@@ -6043,7 +6025,8 @@ snapshots:
 
   hey-listen@1.0.8: {}
 
-  hookable@5.5.3: {}
+  hookable@5.5.3:
+    optional: true
 
   hookable@6.1.2: {}
 
@@ -6725,11 +6708,6 @@ snapshots:
       tailwindcss: 4.3.5
     optionalDependencies:
       tailwind-merge: 3.7.1
-
-  tailwind-variants@3.3.1(tailwind-merge@3.7.1)(tailwindcss@4.3.5):
-    optionalDependencies:
-      tailwind-merge: 3.7.1
-      tailwindcss: 4.3.5
 
   tailwindcss@4.3.5: {}
 
