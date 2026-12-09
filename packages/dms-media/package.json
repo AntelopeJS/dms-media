@@ -82,7 +82,7 @@
     "@antelopejs/dms": "~0.26.0",
     "@antelopejs/dms-frontend": "~0.11.19",
     "@antelopejs/interface-data-api": "~0.8.4",
-    "@antelopejs/tooling-configs": "0.11.1-next.573.ge594638",
+    "@antelopejs/tooling-configs": "0.11.1-next.574.gecdfd13",
     "@types/chai": "^5.0.0",
     "@types/mocha": "^10",
     "@types/node": "^24.19.4",
