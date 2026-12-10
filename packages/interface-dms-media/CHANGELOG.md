@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.6.1
+
+[compare changes](https://github.com/AntelopeJS/dms-media/compare/interface-v0.6.0...interface-v0.6.1)
+
+### 💅 Refactors
+
+- **frontend-vue:** Check the front end with Knip and remove its dead exports ([#300](https://github.com/AntelopeJS/dms-media/pull/300))
+
+### 📖 Documentation
+
+- Drop AGENTS.md lines that restate a check or a script ([#301](https://github.com/AntelopeJS/dms-media/pull/301))
+
+### 📦 Build
+
+- **deps:** Depend on the stable tooling-configs 0.11.1 ([#302](https://github.com/AntelopeJS/dms-media/pull/302))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.6.0
 
 [compare changes](https://github.com/AntelopeJS/dms-media/compare/interface-v0.5.3...interface-v0.6.0)
