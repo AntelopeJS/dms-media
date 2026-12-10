@@ -41,14 +41,14 @@ const items = computed<RadioGroupItem[]>(() =>
       :aria-label="t('dms_media.editor.aspect_ratio')"
       variant="card"
       orientation="horizontal"
-      indicator="start"
+      indicator="hidden"
       size="xs"
       :ui="{
         fieldset: 'grid grid-cols-3 gap-1.5',
         item: 'border-default text-muted has-data-[state=checked]:text-highlighted has-data-[state=checked]:border-(--ui-primary) has-data-[state=checked]:bg-(--dms-accent-tint) relative flex-col items-center rounded-md px-1 py-2 outline-offset-2 hover:bg-(--dms-bg-muted) has-focus-visible:outline-2 has-focus-visible:outline-(--ui-primary)',
         container: 'absolute inset-0 h-auto',
-        base: 'size-full rounded-md opacity-0',
-        wrapper: 'ms-0 flex flex-col items-center gap-1 text-center',
+        base: 'not-sr-only size-auto flex-1 self-stretch rounded-md opacity-0',
+        wrapper: 'gap-1',
         icon: 'size-4',
         label: 'font-mono font-normal text-inherit',
         description: 'text-dimmed text-3xs',
