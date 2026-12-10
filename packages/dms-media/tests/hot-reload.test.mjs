@@ -43,7 +43,7 @@ function findFreePort() {
 
 const API_PORT = await findFreePort();
 const BASE_URL = `http://127.0.0.1:${API_PORT}`;
-const JWT_SECRET = "reload-test-secret";
+const JWT_SECRET = "reload-test-secret-of-at-least-32-bytes";
 const HTML_RENDER_SECRET = "test-html-render-secret";
 const MONGO_BINARY_VERSION = "8.0.8";
 const RELOAD_TIMEOUT_MS = 30_000;

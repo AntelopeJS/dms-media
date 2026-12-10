@@ -10,7 +10,7 @@ import { SETUP_TOKEN } from "./helpers/setup-token";
 import STACK_MODULES from "./stack-modules.json";
 
 const LOCAL_BUILD_COMMAND = process.env.DMS_PREBUILT ? [] : ["pnpm build"];
-const JWT_SECRET = "test-jwt-secret";
+const JWT_SECRET = "test-jwt-secret-of-at-least-32-bytes";
 const HTML_RENDER_SECRET = "test-html-render-secret";
 const MONGO_BINARY_VERSION = "8.0.8";
 const SMTP_HOST = "127.0.0.1";
