@@ -141,7 +141,7 @@ const eachRatioSetsTheFrameProportions = {
       await tab.page
         .getByRole("radio", { name })
         .first()
-        .click({ force: true, timeout: 10_000 })
+        .click({ timeout: 10_000 })
         .catch(() => undefined);
       await tab.page.waitForTimeout(700);
       const { w } = await frameOf(tab);
