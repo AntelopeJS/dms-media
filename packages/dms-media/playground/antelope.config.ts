@@ -43,7 +43,7 @@ export default defineConfig({
         apiBaseUrl: "${@api.API_PUBLIC_BASE_URL}",
         homepage: "/welcome",
         auth: {
-          jwtSecret: "dev",
+          jwtSecret: "dev-secret-of-at-least-32-bytes-long",
         },
         meta: {
           title: "AntelopeJS Media",
@@ -71,7 +71,7 @@ export default defineConfig({
         version: "~1.2.0",
       },
       config: {
-        secret: "dev",
+        secret: "dev-secret-of-at-least-32-bytes-long",
       },
     },
     "file-storage-local": {

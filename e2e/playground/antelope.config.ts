@@ -135,11 +135,15 @@ export default defineConfig({
         homepage: "/modules",
         meta: { title: "AntelopeJS Media", description: "Media verification" },
         auth: {
-          jwtSecret: process.env.DMS_JWT_SECRET ?? "dev",
+          jwtSecret:
+            process.env.DMS_JWT_SECRET ??
+            "dev-secret-of-at-least-32-bytes-long",
           signInCountry: { database: false },
         },
         htmlRender: {
-          serviceSecret: process.env.DMS_HTML_RENDER_SECRET ?? "dev",
+          serviceSecret:
+            process.env.DMS_HTML_RENDER_SECRET ??
+            "dev-secret-of-at-least-32-bytes-long",
           renderEndpoint: dmsClientUrl && `${dmsClientUrl}/api/html/render`,
         },
         apiBaseUrl: "${@api.API_PUBLIC_BASE_URL}",
@@ -167,7 +171,10 @@ export default defineConfig({
         package: "@antelopejs/auth-jwt",
         version: "^1.0.3",
       },
-      config: { secret: process.env.AUTH_JWT_SECRET ?? "dev" },
+      config: {
+        secret:
+          process.env.AUTH_JWT_SECRET ?? "dev-secret-of-at-least-32-bytes-long",
+      },
     },
     "file-storage-local": {
       source: {
