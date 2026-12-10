@@ -1,5 +1,34 @@
 # Changelog
 
+## v0.10.1
+
+[compare changes](https://github.com/AntelopeJS/dms-media/compare/v0.10.0...v0.10.1)
+
+### 🩹 Fixes
+
+- **frontend-vue:** Make each ratio card its radio's hit target ([#304](https://github.com/AntelopeJS/dms-media/pull/304))
+
+### 💅 Refactors
+
+- **frontend-vue:** Check the front end with Knip and remove its dead exports ([#300](https://github.com/AntelopeJS/dms-media/pull/300))
+
+### 📖 Documentation
+
+- Drop AGENTS.md lines that restate a check or a script ([#301](https://github.com/AntelopeJS/dms-media/pull/301))
+
+### 📦 Build
+
+- **deps:** Update the AntelopeJS module locks ([#299](https://github.com/AntelopeJS/dms-media/pull/299))
+- **deps:** Depend on the stable tooling-configs 0.11.1 ([#302](https://github.com/AntelopeJS/dms-media/pull/302))
+
+### 🏡 Chore
+
+- **playground:** Move mongodb and auth-jwt to the latest minors ([#298](https://github.com/AntelopeJS/dms-media/pull/298))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.10.0
 
 [compare changes](https://github.com/AntelopeJS/dms-media/compare/v0.9.4...v0.10.0)
