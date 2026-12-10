@@ -23,7 +23,7 @@ Run a package script from its own directory: `pnpm --dir packages/dms-media <scr
 
 ## What `pnpm run checks` does not run
 
-`pnpm test` runs only the `frontend-vue` unit tests. CI runs the other suites (`test`, `test:exports`, `test:reload`, `test:frontend`, `build`, `check:exports` of the interface) and everything but `knip:all`: run the ones your change touches. `pnpm knip` checks dependencies only; `knip:all` also reports unused files and exports, so confirm each finding before you remove the code.
+`pnpm test` runs only the `frontend-vue` unit tests. CI runs the other suites (`test`, `test:exports`, `test:reload`, `test:frontend`, `build`, `check:exports` of the interface): run the ones your change touches. `pnpm knip` reports unused dependencies, files and exports; confirm each finding before you remove the code.
 
 The documentation check runs in CI only. Its TypeScript project, `packages/interface-dms-media/docs/tsconfig.json`, maps the interface onto `src`, so it needs no build.
 
