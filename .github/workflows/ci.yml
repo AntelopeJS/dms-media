@@ -252,8 +252,22 @@ jobs:
     secrets:
       RELEASE_APP_ID: ${{ secrets.RELEASE_APP_ID }}
       RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+  interface-dms-media-consumers:
+    permissions:
+      contents: read
+    uses: AntelopeJS/.github/.github/workflows/interface-consumers.yml@v2
+    with:
+      interface-directory: packages/interface-dms-media
   verdict:
-    needs: [ci, select, e2e, e2e-report, ubuntu, renovate-sync, module-locks]
+    needs:
+      - ci
+      - select
+      - e2e
+      - e2e-report
+      - ubuntu
+      - renovate-sync
+      - module-locks
+      - interface-dms-media-consumers
     if: ${{ !cancelled() }}
     permissions: {}
     uses: AntelopeJS/.github/.github/workflows/ci-verdict.yml@v2
