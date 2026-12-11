@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.7.0
+
+[compare changes](https://github.com/AntelopeJS/dms-media/compare/interface-v0.6.1...interface-v0.7.0)
+
+### 🩹 Fixes
+
+- **deps:** Bump interface-dms to ~0.19.0 and dms to ~0.28.0 ([#314](https://github.com/AntelopeJS/dms-media/pull/314))
+
+### 🏡 Chore
+
+- **deps:** Update antelopejs packages ([#303](https://github.com/AntelopeJS/dms-media/pull/303))
+- Bump tooling-configs to 0.11.4 and run knip in full ([#309](https://github.com/AntelopeJS/dms-media/pull/309))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.6.1
 
 [compare changes](https://github.com/AntelopeJS/dms-media/compare/interface-v0.6.0...interface-v0.6.1)
