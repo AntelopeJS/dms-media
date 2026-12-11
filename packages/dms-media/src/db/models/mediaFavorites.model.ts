@@ -24,6 +24,14 @@ export class MediaFavoriteModel extends BasicDataModel(
     );
   }
 
+  /** Deletes every favourite the user starred; returns how many. */
+  async deleteForUser(userId: string): Promise<number> {
+    return this.table
+      .filter((row) => row.key("userId").eq(userId))
+      .delete()
+      .run();
+  }
+
   async removeTargets(targetIds: string[]): Promise<void> {
     if (targetIds.length === 0) return;
     const favorites = await this.getBy("targetId", ...targetIds);
