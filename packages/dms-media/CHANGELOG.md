@@ -1,5 +1,35 @@
 # Changelog
 
+## v0.11.0
+
+[compare changes](https://github.com/AntelopeJS/dms-media/compare/v0.10.1...v0.11.0)
+
+### 🩹 Fixes
+
+- **deps:** Update antelopejs packages ([#311](https://github.com/AntelopeJS/dms-media/pull/311))
+- **media:** Erase a deleted user's rows on USER_DELETED ([#312](https://github.com/AntelopeJS/dms-media/pull/312))
+- **deps:** Bump interface-dms to ~0.19.0 and dms to ~0.28.0 ([#314](https://github.com/AntelopeJS/dms-media/pull/314))
+
+### 📦 Build
+
+- **deps:** Update the AntelopeJS module locks ([#307](https://github.com/AntelopeJS/dms-media/pull/307))
+- **deps:** Update the AntelopeJS module locks ([#308](https://github.com/AntelopeJS/dms-media/pull/308))
+- **deps:** Update the AntelopeJS module locks ([#313](https://github.com/AntelopeJS/dms-media/pull/313))
+
+### 🏡 Chore
+
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.11.2 ([#305](https://github.com/AntelopeJS/dms-media/pull/305))
+- **deps:** Update antelopejs packages ([#303](https://github.com/AntelopeJS/dms-media/pull/303))
+- Bump tooling-configs to 0.11.4 and run knip in full ([#309](https://github.com/AntelopeJS/dms-media/pull/309))
+
+### ✅ Tests
+
+- Use JWT secrets of at least 32 bytes for auth-jwt 1.2.0 ([#306](https://github.com/AntelopeJS/dms-media/pull/306))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.10.1
 
 [compare changes](https://github.com/AntelopeJS/dms-media/compare/v0.10.0...v0.10.1)
