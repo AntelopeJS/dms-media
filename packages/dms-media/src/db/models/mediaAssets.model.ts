@@ -79,6 +79,18 @@ export class MediaAssetModel extends BasicDataModel(
     return mutationApplied(outcome);
   }
 
+  /**
+   * Clears `createdBy` on every asset the user uploaded, tombstones included;
+   * returns how many. A bookkeeping write: it moves neither `updatedAt` nor
+   * `mediaRevision`.
+   */
+  async clearCreator(userId: string): Promise<number> {
+    return this.table
+      .filter((row) => row.key("createdBy").eq(userId))
+      .update({ createdBy: "" })
+      .run();
+  }
+
   /** Returns a bounded prefix of assets belonging to the selected folders. */
   async listByFolders(
     folderIds: string[],

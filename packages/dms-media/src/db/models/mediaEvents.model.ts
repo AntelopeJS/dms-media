@@ -23,6 +23,14 @@ export class MediaEventModel extends BasicDataModel(
     );
   }
 
+  /** Detaches the user's activity entries from them; returns how many. */
+  async anonymizeActor(userId: string, actorName: string): Promise<number> {
+    return this.table
+      .filter((row) => row.key("actorId").eq(userId))
+      .update({ actorId: "", actorName })
+      .run();
+  }
+
   async deleteOlderThan(cutoff: Date): Promise<number> {
     const rows = await this.table
       .filter((row) => row.key("createdAt").lt(cutoff))
