@@ -11,6 +11,7 @@ import { type DmsMediaConfig, configureMediaModule } from "./config";
 import { registerMediaCrons } from "./crons";
 import { frontendModule } from "./frontend-module";
 import { cancelLibraryChange } from "./library/realtime";
+import { startTenantExport, stopTenantExport } from "./tenant-export";
 import { startUserErasure, stopUserErasure } from "./user-erasure";
 
 export * from "./acl";
@@ -42,10 +43,12 @@ export async function start(): Promise<void> {
   cronTasks = registerMediaCrons();
   await registerAutomationNodes();
   startUserErasure();
+  startTenantExport();
 }
 
 export async function stop(): Promise<void> {
   stopUserErasure();
+  stopTenantExport();
   await unregisterAutomationNodes().catch((error: unknown) =>
     Logging.Error("The media automation nodes failed to unregister", error),
   );
