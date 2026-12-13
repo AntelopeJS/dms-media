@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.11.1
+
+[compare changes](https://github.com/AntelopeJS/dms-media/compare/v0.11.0...v0.11.1)
+
+### 🚀 Enhancements
+
+- Add the media rows to the tenant data export ([#316](https://github.com/AntelopeJS/dms-media/pull/316))
+
+### 🏡 Chore
+
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.11.7 ([#310](https://github.com/AntelopeJS/dms-media/pull/310))
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.11.8 ([#317](https://github.com/AntelopeJS/dms-media/pull/317))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.11.0
 
 [compare changes](https://github.com/AntelopeJS/dms-media/compare/v0.10.1...v0.11.0)
