@@ -70,15 +70,15 @@ new AssetType({
 
 | Package                                     | Supported | Tested with |
 | ------------------------------------------- | --------- | ----------- |
-| `@antelopejs/interface-api`                 | `~0.3.6`  | `0.3.6`     |
-| `@antelopejs/interface-api-util`            | `~0.3.3`  | `0.3.3`     |
+| `@antelopejs/interface-api`                 | `~0.4.0`  | `0.4.0`     |
+| `@antelopejs/interface-api-util`            | `~0.4.0`  | `0.4.0`     |
 | `@antelopejs/interface-core`                | `~0.5.2`  | `0.5.4`     |
 | `@antelopejs/interface-database`            | `~0.4.6`  | `0.4.6`     |
-| `@antelopejs/interface-database-decorators` | `~0.5.5`  | `0.5.5`     |
-| `@antelopejs/interface-dms`                 | `~0.19.0` | `0.19.0`    |
+| `@antelopejs/interface-database-decorators` | `~0.6.0`  | `0.6.0`     |
+| `@antelopejs/interface-dms`                 | `~0.20.0` | `0.20.0`    |
 | `@antelopejs/interface-dms-automation`      | `~0.7.5`  | `0.7.5`     |
 | `@antelopejs/interface-dms-media`           | `~0.7.0`  | `0.7.0`     |
-| `@antelopejs/interface-file-storage`        | `~0.1.8`  | `0.1.10`    |
+| `@antelopejs/interface-file-storage`        | `~0.1.10` | `0.1.10`    |
 
 <!-- antelopejs-docs-compat:end -->
 
