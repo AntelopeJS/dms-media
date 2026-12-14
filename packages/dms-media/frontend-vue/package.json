@@ -24,7 +24,7 @@
     "@antelopejs/dms-eslint-plugin": "~0.0.1",
     "@antelopejs/tooling-configs": "~0.11.4",
     "@nuxt/eslint-config": "^1.17.0",
-    "@nuxt/ui": "4.13.1",
+    "@nuxt/ui": "4.13.2",
     "@vitejs/plugin-vue": "^6.0.10",
     "eslint": "^10.9.1",
     "typescript": "^6.0.3",

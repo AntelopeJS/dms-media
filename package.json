@@ -36,7 +36,7 @@
     "@antelopejs/interface-database-decorators": "~0.6.0",
     "@antelopejs/interface-dms": "~0.21.0",
     "@antelopejs/tooling-configs": "~0.11.4",
-    "@playwright/test": "~1.65.0",
+    "@playwright/test": "~1.66.0",
     "knip": "^6.34.0",
     "lefthook": "^2.2.2",
     "mongodb-memory-server": "^11.3.0",
