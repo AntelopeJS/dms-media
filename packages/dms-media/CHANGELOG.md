@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.12.1
+
+[compare changes](https://github.com/AntelopeJS/dms-media/compare/v0.12.0...v0.12.1)
+
+### 🚀 Enhancements
+
+- **export:** Mockup UX rework in dms: side panels with a rail that… ([#327](https://github.com/AntelopeJS/dms-media/pull/327))
+
+### 📦 Build
+
+- **deps:** Update the AntelopeJS module locks ([#326](https://github.com/AntelopeJS/dms-media/pull/326))
+
+### 🏡 Chore
+
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.11.9 ([#321](https://github.com/AntelopeJS/dms-media/pull/321))
+- **deps:** Update antelopejs packages ([#320](https://github.com/AntelopeJS/dms-media/pull/320))
+- **deps:** Update node.js types ([#323](https://github.com/AntelopeJS/dms-media/pull/323))
+- **deps:** Update pnpm to v10.34.10 ([#325](https://github.com/AntelopeJS/dms-media/pull/325))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.12.0
 
 [compare changes](https://github.com/AntelopeJS/dms-media/compare/v0.11.1...v0.12.0)
