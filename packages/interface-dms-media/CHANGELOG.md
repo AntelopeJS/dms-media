@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.9.0
+
+[compare changes](https://github.com/AntelopeJS/dms-media/compare/interface-v0.8.0...interface-v0.9.0)
+
+### 🩹 Fixes
+
+- **deps:** Accept interface-dms 0.21.0 and dms 0.31.0 ([#329](https://github.com/AntelopeJS/dms-media/pull/329))
+
+### 🏡 Chore
+
+- **deps:** Update antelopejs packages ([#320](https://github.com/AntelopeJS/dms-media/pull/320))
+- **deps:** Update node.js types ([#323](https://github.com/AntelopeJS/dms-media/pull/323))
+- **deps:** Update pnpm to v10.34.10 ([#325](https://github.com/AntelopeJS/dms-media/pull/325))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.8.0
 
 [compare changes](https://github.com/AntelopeJS/dms-media/compare/interface-v0.7.0...interface-v0.8.0)
