@@ -6,10 +6,7 @@ import {
   UnregisterHook,
 } from "@antelopejs/interface-dms/hooks";
 import type { TenantExportArchive } from "@antelopejs/interface-dms/tenant-export";
-import {
-  ReadFile,
-  type ReadFileResponse,
-} from "@antelopejs/interface-file-storage";
+import { ReadFile } from "@antelopejs/interface-file-storage";
 import { MEDIA_ASSETS_TABLE_NAME, MEDIA_TABLES, type MediaAsset } from "./db";
 
 const MEDIA_EXPORT_MODULE_ID = "dms-media";
@@ -80,14 +77,9 @@ async function exportAssetFiles(
     signal,
   )) {
     for (const { key, storage } of assets.flatMap(assetExportFiles)) {
-      let stored: ReadFileResponse;
-      try {
-        stored = await ReadFile(key, storage);
-      } catch {
-        unreadable.push(key);
-        continue;
-      }
-      await archive.addStream(`files/${key}`, stored.body);
+      const stored = await ReadFile(key, storage).catch(() => undefined);
+      if (stored) await archive.addStream(`files/${key}`, stored.body);
+      else unreadable.push(key);
     }
   }
   return unreadable;

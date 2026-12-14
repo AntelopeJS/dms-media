@@ -37,14 +37,6 @@ interface Exported {
 
 let workDir: string;
 
-before(async () => {
-  workDir = await mkdtemp(join(tmpdir(), "dms-media-export-"));
-});
-
-after(async () => {
-  await rm(workDir, { recursive: true, force: true });
-});
-
 function store(bytes: string): Promise<string> {
   return uploadStorageBytes(
     Buffer.from(bytes),
@@ -105,6 +97,14 @@ function entryText(entries: ZipEntry[], name: string): string | undefined {
 }
 
 describe("[integration] tenant data export of asset files", () => {
+  before(async () => {
+    workDir = await mkdtemp(join(tmpdir(), "dms-media-export-"));
+  });
+
+  after(async () => {
+    await rm(workDir, { recursive: true, force: true });
+  });
+
   it("holds the current file and the original, and leaves out image sizes and unconfirmed uploads", async () => {
     const tenantId = await newTenant();
     const storageKey = await store("current bytes");
