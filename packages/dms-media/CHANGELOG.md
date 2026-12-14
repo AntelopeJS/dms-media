@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.13.0
+
+[compare changes](https://github.com/AntelopeJS/dms-media/compare/v0.12.1...v0.13.0)
+
+### 🩹 Fixes
+
+- **deps:** Accept interface-dms 0.21.0 and dms 0.31.0 ([#329](https://github.com/AntelopeJS/dms-media/pull/329))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.12.1
 
 [compare changes](https://github.com/AntelopeJS/dms-media/compare/v0.12.0...v0.12.1)
