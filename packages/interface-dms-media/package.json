@@ -63,7 +63,7 @@
     "@antelopejs/interface-database-decorators": "~0.6.0",
     "@antelopejs/interface-dms": "~0.20.0",
     "@antelopejs/tooling-configs": "~0.11.4",
-    "@types/node": "^24.19.4",
+    "@types/node": "^24.19.5",
     "knip": "^6.34.0",
     "release-it": "^21.0.0",
     "release-it-changelogen": "^0.1.0",
