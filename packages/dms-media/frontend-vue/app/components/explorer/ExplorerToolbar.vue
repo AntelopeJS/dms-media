@@ -132,7 +132,7 @@ defineExpose({ focusSearch: () => searchInput.value?.inputRef?.focus() });
 
 <template>
   <div
-    class="border-default flex flex-wrap items-center gap-2 border-b px-3 py-2"
+    class="border-default flex flex-wrap items-center gap-2 border-b-thin px-3 py-2"
   >
     <UButton
       v-if="!layout.hasInlineSidebar.value"
@@ -264,7 +264,7 @@ defineExpose({ focusSearch: () => searchInput.value?.inputRef?.focus() });
       </template>
     </UInput>
     <div
-      class="border-default flex items-center rounded-md border p-0.5"
+      class="border-default flex items-center rounded-md border-thin p-0.5"
       role="radiogroup"
       :aria-label="t('dms_media.views.label')"
     >

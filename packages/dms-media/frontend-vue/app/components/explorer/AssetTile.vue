@@ -72,7 +72,7 @@ const label = computed(() =>
         <div class="relative aspect-square overflow-hidden rounded-md">
           <AssetThumb :asset="asset" size="fill" />
           <span
-            class="border-default absolute start-2 top-2 flex size-5 items-center justify-center rounded-sm border transition-opacity"
+            class="border-default absolute start-2 top-2 flex size-5 items-center justify-center rounded-sm border-thin transition-opacity"
             :class="[
               isSelected
                 ? 'border-primary bg-(--ui-primary) text-(--ui-bg)'
@@ -90,20 +90,20 @@ const label = computed(() =>
           </span>
           <span
             v-if="asset.effectiveVisibility === 'public'"
-            class="absolute end-2 top-2 flex size-6 items-center justify-center rounded-full bg-(--dms-surface-card)/90"
+            class="absolute end-2 top-2 flex size-6 items-center justify-center rounded-pill bg-(--dms-surface-card)/90"
             :title="t('dms_media.visibility.public')"
           >
             <UIcon name="i-ph-globe" class="text-success size-3.5" />
           </span>
           <span
             v-if="asset.starred"
-            class="absolute end-2 bottom-2 flex size-6 items-center justify-center rounded-full bg-(--dms-surface-card)/90"
+            class="absolute end-2 bottom-2 flex size-6 items-center justify-center rounded-pill bg-(--dms-surface-card)/90"
           >
             <UIcon name="i-ph-star-fill" class="text-warning size-3.5" />
           </span>
           <span
             v-if="asset.typeGroup === 'video'"
-            class="absolute start-2 bottom-2 flex size-7 items-center justify-center rounded-full bg-media-overlay/55 text-on-media-overlay"
+            class="absolute start-2 bottom-2 flex size-7 items-center justify-center rounded-pill bg-media-overlay/55 text-on-media-overlay"
           >
             <UIcon name="i-ph-play-fill" class="size-3.5" />
           </span>
@@ -125,7 +125,7 @@ const label = computed(() =>
             <span class="truncate">{{ folderPath }}</span>
           </p>
           <p class="text-dimmed flex flex-wrap items-center gap-x-1.5 text-xs">
-            <span class="font-mono">{{ format.formatBytes(asset.size) }}</span>
+            <span class="font-label">{{ format.formatBytes(asset.size) }}</span>
             <span
               v-if="needsAltText(asset)"
               class="text-warning flex items-center gap-0.5"

@@ -50,7 +50,7 @@ const tileSize = computed({
 
 <template>
   <footer
-    class="border-default text-muted flex flex-wrap items-center gap-x-4 gap-y-1 border-t px-3 py-1.5 text-xs"
+    class="border-default text-muted flex flex-wrap items-center gap-x-4 gap-y-1 border-t-thin px-3 py-1.5 text-xs"
   >
     <span>
       <template v-if="isPartial">
@@ -68,7 +68,7 @@ const tileSize = computed({
       <template v-else>{{
         t("dms_media.status.items", { count: itemCount }, itemCount)
       }}</template>
-      <span v-if="listedSize !== undefined" class="font-mono"
+      <span v-if="listedSize !== undefined" class="font-label"
         >· {{ format.formatBytes(listedSize) }}</span
       >
     </span>

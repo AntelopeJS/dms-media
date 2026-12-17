@@ -167,7 +167,7 @@ const stopFocusing = watch(pickerRoot, (root) => {
         />
         <span
           v-if="remaining !== null"
-          class="text-dimmed ms-auto font-mono text-2xs"
+          class="text-dimmed ms-auto font-label text-2xs"
         >
           {{
             t("dms_media.dialogs.destination.space_left", {

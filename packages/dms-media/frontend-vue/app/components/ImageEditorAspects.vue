@@ -29,7 +29,7 @@ const items = computed<RadioGroupItem[]>(() =>
 </script>
 
 <template>
-  <section class="border-default border-b p-4">
+  <section class="border-default border-b-thin p-4">
     <DmsEyebrowLabel
       :label="t('dms_media.editor.aspect_ratio')"
       tone="muted"
@@ -50,7 +50,7 @@ const items = computed<RadioGroupItem[]>(() =>
         base: 'not-sr-only size-auto flex-1 self-stretch rounded-md opacity-0',
         wrapper: 'gap-1',
         icon: 'size-4',
-        label: 'font-mono font-normal text-inherit',
+        label: 'font-label font-normal text-inherit',
         description: 'text-dimmed text-3xs',
       }"
     />

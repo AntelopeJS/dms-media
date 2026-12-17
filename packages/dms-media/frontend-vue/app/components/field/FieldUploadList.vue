@@ -38,7 +38,7 @@ function statusText(item: UploadItem): string {
     <li
       v-for="item in items"
       :key="item.id"
-      class="flex items-center gap-2.5 rounded-md border px-2.5 py-2"
+      class="flex items-center gap-2.5 rounded-md border-thin px-2.5 py-2"
       :class="
         isFailed(item)
           ? 'border-(--ui-error)/40 bg-(--ui-error)/5'

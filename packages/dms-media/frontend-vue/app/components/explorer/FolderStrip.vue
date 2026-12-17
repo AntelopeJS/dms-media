@@ -72,7 +72,7 @@ function onKeydown(event: KeyboardEvent): void {
         :items="commands.folderMenu(folder)"
       >
         <div
-          class="border-default group relative flex items-center rounded-md border text-sm transition-colors"
+          class="border-default group relative flex items-center rounded-md border-thin text-sm transition-colors"
           :class="[
             isFocused(folder)
               ? 'bg-(--dms-accent-tint) border-primary'
@@ -106,7 +106,7 @@ function onKeydown(event: KeyboardEvent): void {
             <FolderMarkers :folder="folder" />
             <span
               v-if="!folder.shell"
-              class="text-dimmed font-mono text-xs"
+              class="text-dimmed font-label text-xs"
               :title="
                 t(
                   'dms_media.explorer.count_with_subfolders',

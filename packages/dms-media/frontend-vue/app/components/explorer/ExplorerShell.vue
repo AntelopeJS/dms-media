@@ -290,7 +290,7 @@ defineExpose({
     <div class="flex min-h-0 flex-1">
       <ExplorerSidebar
         v-if="layout.hasInlineSidebar.value"
-        class="border-default w-60 shrink-0 border-e"
+        class="border-default w-60 shrink-0 border-e-thin"
       />
       <main class="flex min-w-0 flex-1 flex-col">
         <BulkBar v-if="isBrowse && selected.length > 1" />
@@ -304,7 +304,7 @@ defineExpose({
       </main>
       <ExplorerInspector
         v-if="layout.hasInlineDetails.value && prefs.showDetails"
-        class="border-default w-80 shrink-0 border-s"
+        class="border-default w-80 shrink-0 border-s-thin"
       />
     </div>
     <USlideover
@@ -330,7 +330,7 @@ defineExpose({
     />
     <div
       v-if="drop.isDraggingFiles.value && !drop.hoverFolderId.value"
-      class="pointer-events-none absolute inset-3 z-20 flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-(--ui-primary) bg-(--dms-surface-card)/85 backdrop-blur-sm"
+      class="pointer-events-none absolute inset-3 z-20 flex flex-col items-center justify-center gap-2 rounded-lg border-thick border-dashed border-(--ui-primary) bg-(--dms-surface-card)/85 backdrop-blur-sm"
     >
       <DmsIconWell icon="i-ph-cloud-arrow-up" tone="primary" size="lg" />
       <p class="text-highlighted text-base font-semibold">
@@ -348,7 +348,7 @@ defineExpose({
         {{ folderPathLabel(uploadFolder, library.tree.foldersById.value) }} ·
         {{ t(`dms_media.visibility.${uploadFolder.visibility}`) }}
       </p>
-      <p class="text-dimmed font-mono text-xs">
+      <p class="text-dimmed font-label text-xs">
         {{ t("dms_media.drop.limit", { size: uploadLimit }) }}
       </p>
     </div>

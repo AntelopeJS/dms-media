@@ -177,7 +177,7 @@ const facetLabel = computed(() =>
 </script>
 
 <template>
-  <div class="border-default flex flex-col gap-2 border-b px-4 py-3">
+  <div class="border-default flex flex-col gap-2 border-b-thin px-4 py-3">
     <div class="flex flex-wrap items-start gap-3">
       <div class="min-w-0 flex-1 basis-60">
         <USkeleton v-if="isSummaryPending && !title" class="h-6 w-40" />
@@ -195,12 +195,12 @@ const facetLabel = computed(() =>
             class="h-3.5 w-44"
             :aria-label="t('dms_media.explorer.loading_counts')"
           />
-          <span v-else class="font-mono text-xs">{{ summary }}</span>
+          <span v-else class="font-label text-xs">{{ summary }}</span>
           <UTooltip
             v-if="subtreeSummary"
             :text="t('dms_media.explorer.with_subfolders_hint')"
           >
-            <span class="text-dimmed font-mono text-xs"
+            <span class="text-dimmed font-label text-xs"
               >({{ subtreeSummary }})</span
             >
           </UTooltip>
@@ -373,7 +373,7 @@ const facetLabel = computed(() =>
           @click="menus.setType(undefined)"
         >
           <template #trailing>
-            <span class="font-mono text-2xs">{{ facets.all ?? 0 }}</span>
+            <span class="font-label text-2xs">{{ facets.all ?? 0 }}</span>
           </template>
         </UButton>
         <UButton
@@ -387,7 +387,7 @@ const facetLabel = computed(() =>
           @click="menus.setType(entry.group)"
         >
           <template #trailing>
-            <span class="font-mono text-2xs">{{ entry.count }}</span>
+            <span class="font-label text-2xs">{{ entry.count }}</span>
           </template>
         </UButton>
       </template>
