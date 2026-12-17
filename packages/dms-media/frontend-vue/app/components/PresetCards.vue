@@ -166,7 +166,7 @@ function markBroken(presetId: string): void {
               class="relative flex h-48 items-center justify-center bg-[radial-gradient(var(--ui-border)_1px,transparent_1px)] [background-size:14px_14px]"
             >
               <div
-                class="relative flex items-center justify-center overflow-hidden border border-dashed border-(--ui-primary) bg-(--dms-accent-tint)"
+                class="relative flex items-center justify-center overflow-hidden border-thin border-dashed border-(--ui-primary) bg-(--dms-accent-tint)"
                 :style="frame(preset)"
               >
                 <img
@@ -194,13 +194,13 @@ function markBroken(presetId: string): void {
                 />
               </div>
               <span
-                class="text-primary bg-(--dms-surface-card)/90 absolute start-2 top-2 rounded px-1.5 font-mono text-2xs"
+                class="text-primary bg-(--dms-surface-card)/90 absolute start-2 top-2 rounded px-1.5 font-label text-2xs"
                 >{{ boxLabel(preset) }}</span
               >
             </div>
-            <div class="border-default flex flex-col gap-3 border-t p-4">
+            <div class="border-default flex flex-col gap-3 border-t-thin p-4">
               <div class="flex items-center gap-2">
-                <h3 class="text-highlighted font-mono text-base font-semibold">
+                <h3 class="text-highlighted font-label text-base font-semibold">
                   {{ preset.id }}
                 </h3>
                 <UBadge
@@ -223,7 +223,7 @@ function markBroken(presetId: string): void {
                 <div
                   v-for="item in facts(preset)"
                   :key="item.key"
-                  class="border-default min-w-0 rounded-md border px-2 py-1.5"
+                  class="border-default min-w-0 rounded-md border-thin px-2 py-1.5"
                 >
                   <dt class="text-dimmed truncate text-3xs uppercase">
                     {{ t(`dms_media.presets.${item.key}`) }}
@@ -246,13 +246,13 @@ function markBroken(presetId: string): void {
                   }}
                 </p>
                 <div
-                  class="border-default flex items-center gap-2 rounded-md border px-2.5 py-1.5"
+                  class="border-default flex items-center gap-2 rounded-md border-thin px-2.5 py-1.5"
                 >
                   <ULink
                     :to="preset.exampleUrl"
                     target="_blank"
                     external
-                    class="text-default min-w-0 flex-1 truncate font-mono text-xs hover:underline"
+                    class="text-default min-w-0 flex-1 truncate font-label text-xs hover:underline"
                     >{{ preset.exampleUrl }}</ULink
                   >
                   <DmsCopyButton :value="preset.exampleUrl" />
@@ -267,7 +267,7 @@ function markBroken(presetId: string): void {
                   )
                 }}
               </p>
-              <UCollapsible class="border-default rounded-md border">
+              <UCollapsible class="border-default rounded-md border-thin">
                 <UButton
                   color="neutral"
                   variant="link"
@@ -281,7 +281,7 @@ function markBroken(presetId: string): void {
                 </UButton>
                 <template #content>
                   <div
-                    class="border-default flex flex-col gap-2 border-t p-2.5"
+                    class="border-default flex flex-col gap-2 border-t-thin p-2.5"
                   >
                     <dl class="grid grid-cols-2 gap-1.5">
                       <UTooltip
@@ -291,7 +291,7 @@ function markBroken(presetId: string): void {
                         :disabled="!item.hint"
                       >
                         <div
-                          class="border-default min-w-0 rounded-md border px-2 py-1.5"
+                          class="border-default min-w-0 rounded-md border-thin px-2 py-1.5"
                         >
                           <dt class="text-dimmed truncate text-3xs uppercase">
                             {{ t(`dms_media.presets.${item.key}`) }}
@@ -308,7 +308,7 @@ function markBroken(presetId: string): void {
                       {{ t("dms_media.presets.pattern_hint") }}
                     </p>
                     <div
-                      class="border-default flex items-center gap-2 rounded-md border px-2.5 py-1.5"
+                      class="border-default flex items-center gap-2 rounded-md border-thin px-2.5 py-1.5"
                     >
                       <code
                         class="text-default min-w-0 flex-1 truncate font-mono text-xs"
@@ -317,7 +317,7 @@ function markBroken(presetId: string): void {
                       <DmsCopyButton :value="preset.urlPattern" />
                     </div>
                     <UTooltip :text="t('dms_media.presets.key_hint')">
-                      <span class="text-dimmed font-mono text-2xs">{{
+                      <span class="text-dimmed font-label text-2xs">{{
                         t("dms_media.presets.key", { key: preset.cacheKey })
                       }}</span>
                     </UTooltip>
@@ -338,7 +338,7 @@ function markBroken(presetId: string): void {
             <div class="flex h-48 items-center justify-center">
               <USkeleton class="size-28 rounded-md" />
             </div>
-            <div class="border-default flex flex-col gap-3 border-t p-4">
+            <div class="border-default flex flex-col gap-3 border-t-thin p-4">
               <USkeleton class="h-6 w-24" />
               <USkeleton class="h-9.75 w-full" />
               <div class="grid grid-cols-2 gap-1.5">

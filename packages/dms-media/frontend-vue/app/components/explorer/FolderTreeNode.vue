@@ -83,7 +83,7 @@ const countLabel = computed(() =>
         </span>
         <span
           v-if="!folder.shell"
-          class="text-dimmed font-mono text-xs"
+          class="text-dimmed font-label text-xs"
           :title="countLabel"
         >
           {{ format.formatNumber(folder.fileCount) }}

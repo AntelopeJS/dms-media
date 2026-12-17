@@ -43,11 +43,11 @@ watch(
         v-else-if="content.kind === 'frame' && content.url"
         :src="content.url"
         :title="asset.name"
-        class="border-default h-[60vh] w-full rounded-md border bg-default"
+        class="border-default h-[60vh] w-full rounded-md border-thin bg-default"
       />
       <pre
         v-else-if="content.kind === 'text' && content.text !== undefined"
-        class="border-default text-default h-[60vh] w-full overflow-auto rounded-md border bg-(--dms-surface-card) p-4 font-mono text-xs whitespace-pre-wrap">{{ content.text }}<template v-if="content.isTruncated">…</template></pre>
+        class="border-default text-default h-[60vh] w-full overflow-auto rounded-md border-thin bg-(--dms-surface-card) p-4 font-mono text-xs whitespace-pre-wrap">{{ content.text }}<template v-if="content.isTruncated">…</template></pre>
       <AssetThumb v-else :asset="asset" size="lg" />
       <div class="absolute end-3 top-3 flex gap-2">
         <UButton
@@ -71,9 +71,9 @@ watch(
       </div>
     </div>
     <div
-      class="border-default text-muted flex flex-wrap items-center gap-3 border-t px-4 py-2 text-xs"
+      class="border-default text-muted flex flex-wrap items-center gap-3 border-t-thin px-4 py-2 text-xs"
     >
-      <span class="font-mono">
+      <span class="font-label">
         <template v-if="asset.width"
           >{{ format.formatDimensions(asset.width, asset.height) }} ·
         </template>
@@ -93,7 +93,7 @@ watch(
     <div
       v-if="siblings.length > 1"
       ref="filmstrip"
-      class="border-default flex gap-2 overflow-x-auto border-t p-2"
+      class="border-default flex gap-2 overflow-x-auto border-t-thin p-2"
     >
       <UButton
         v-for="sibling in siblings"

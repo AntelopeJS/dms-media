@@ -100,7 +100,7 @@ async function commit(): Promise<void> {
               canEdit ? t("dms_media.alt.hint") : t("dms_media.alt.read_only")
             }}
           </span>
-          <span class="font-mono">{{ draft.length }}/{{ MAX_LENGTH }}</span>
+          <span class="font-label">{{ draft.length }}/{{ MAX_LENGTH }}</span>
         </span>
       </template>
     </UFormField>

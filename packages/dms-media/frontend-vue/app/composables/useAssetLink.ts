@@ -111,7 +111,7 @@ export function useAssetLink() {
         color: "warning",
         icon: "i-ph-warning",
         duration: MANUAL_COPY_TOAST_MS,
-        ui: { description: "select-all break-all font-mono" },
+        ui: { description: "select-all break-all font-label" },
       });
       return;
     }

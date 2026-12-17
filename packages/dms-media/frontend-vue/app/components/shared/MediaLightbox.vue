@@ -123,7 +123,7 @@ defineShortcuts({
             {{ asset.name }}
           </p>
           <p class="text-muted truncate text-xs">
-            <span class="font-mono">{{ position }}</span>
+            <span class="font-label">{{ position }}</span>
             · {{ format.formatBytes(asset.size) }}
             <template v-if="asset.width"
               >·
@@ -176,7 +176,7 @@ defineShortcuts({
         icon="i-ph-caret-left"
         color="neutral"
         variant="outline"
-        class="absolute start-4 top-1/2 z-10 -translate-y-1/2 rounded-full"
+        class="absolute start-4 top-1/2 z-10 -translate-y-1/2 rounded-pill"
         :disabled="index === 0"
         :aria-label="t('dms_media.lightbox.previous')"
         @click="step(-1)"
@@ -201,11 +201,11 @@ defineShortcuts({
           v-else-if="content?.kind === 'frame' && content.url"
           :src="content.url"
           :title="asset.name"
-          class="border-default h-[75vh] w-full max-w-5xl rounded-md border bg-default"
+          class="border-default h-[75vh] w-full max-w-5xl rounded-md border-thin bg-default"
         />
         <pre
           v-else-if="content?.kind === 'text' && content.text !== undefined"
-          class="border-default text-default h-[75vh] w-full max-w-5xl overflow-auto rounded-md border p-4 font-mono text-xs whitespace-pre-wrap">{{ content.text }}<template v-if="content.isTruncated">…</template></pre>
+          class="border-default text-default h-[75vh] w-full max-w-5xl overflow-auto rounded-md border-thin p-4 font-mono text-xs whitespace-pre-wrap">{{ content.text }}<template v-if="content.isTruncated">…</template></pre>
         <AssetThumb v-else :asset="asset" size="lg" />
         <figcaption class="text-muted max-w-xl text-center text-md">
           <template v-if="asset.alt">{{ asset.alt }}</template>
@@ -218,7 +218,7 @@ defineShortcuts({
         icon="i-ph-caret-right"
         color="neutral"
         variant="outline"
-        class="absolute end-4 top-1/2 z-10 -translate-y-1/2 rounded-full"
+        class="absolute end-4 top-1/2 z-10 -translate-y-1/2 rounded-pill"
         :disabled="index >= assets.length - 1"
         :aria-label="t('dms_media.lightbox.next')"
         @click="step(1)"

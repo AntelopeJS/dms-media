@@ -355,7 +355,7 @@ const dropText = computed(() => {
       @alt-saved="onAltSaved"
     />
     <template v-else-if="multiple && entries.length">
-      <p v-if="max !== undefined" class="text-dimmed font-mono text-2xs">
+      <p v-if="max !== undefined" class="text-dimmed font-label text-2xs">
         {{ t("dms_media.field_widget.count", { count: entries.length, max }) }}
       </p>
       <FieldEntries
@@ -377,7 +377,7 @@ const dropText = computed(() => {
               color="neutral"
               variant="link"
               :disabled="disabled || isFull"
-              class="enabled:hover:text-highlighted border-(--ui-border-accented) flex w-full items-center justify-center gap-1.5 rounded-md border border-dashed text-xs font-normal hover:decoration-transparent disabled:opacity-60"
+              class="enabled:hover:text-highlighted border-(--ui-border-accented) flex w-full items-center justify-center gap-1.5 rounded-md border-thin border-dashed text-xs font-normal hover:decoration-transparent disabled:opacity-60"
               :class="
                 kind === 'image' ? 'aspect-square flex-col p-0' : 'px-3 py-2'
               "
@@ -394,7 +394,7 @@ const dropText = computed(() => {
               }}
               <span
                 v-if="room !== undefined && !isFull"
-                class="text-dimmed font-mono text-2xs"
+                class="text-dimmed font-label text-2xs"
               >
                 {{ t("dms_media.field_widget.left", { count: room }) }}
               </span>
@@ -427,7 +427,7 @@ const dropText = computed(() => {
       color="neutral"
       variant="link"
       :disabled="disabled"
-      class="flex flex-wrap items-center gap-3 rounded-md border border-dashed p-3 text-start font-normal hover:decoration-transparent disabled:opacity-60"
+      class="flex flex-wrap items-center gap-3 rounded-md border-thin border-dashed p-3 text-start font-normal hover:decoration-transparent disabled:opacity-60"
       :class="
         isError
           ? 'border-(--ui-error)'
@@ -443,7 +443,7 @@ const dropText = computed(() => {
         <span class="text-muted block text-xs">{{ chooseHint }}</span>
       </span>
       <span
-        class="text-highlighted border-default flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-md font-medium"
+        class="text-highlighted border-default flex items-center gap-1.5 rounded-md border-thin px-2.5 py-1 text-md font-medium"
       >
         <UIcon name="i-ph-folder-open" class="size-4" />
         {{ t("dms_media.field_widget.browse") }}
@@ -480,7 +480,7 @@ const dropText = computed(() => {
     />
     <div
       v-if="isDragging"
-      class="pointer-events-none absolute -inset-1 z-10 flex items-center justify-center gap-2 rounded-lg border-2 border-dashed p-3 text-center text-sm font-medium backdrop-blur-[2px]"
+      class="pointer-events-none absolute -inset-1 z-10 flex items-center justify-center gap-2 rounded-lg border-thick border-dashed p-3 text-center text-sm font-medium backdrop-blur-xs"
       :class="
         dropMode && ACCEPTED_DROPS.has(dropMode)
           ? 'border-(--ui-primary) bg-(--dms-accent-tint)/90 text-highlighted'

@@ -38,7 +38,7 @@ const size = computed(() =>
   >
     <div class="flex flex-col gap-3">
       <ul
-        class="border-default divide-default divide-y overflow-hidden rounded-md border"
+        class="border-default divide-default divide-y-thin overflow-hidden rounded-md border-thin"
       >
         <li
           v-for="asset in assets.slice(0, SHOWN)"
@@ -54,7 +54,7 @@ const size = computed(() =>
             visibility="public"
             size="sm"
           />
-          <span class="text-muted font-mono text-xs">{{
+          <span class="text-muted font-label text-xs">{{
             format.formatBytes(asset.size)
           }}</span>
         </li>

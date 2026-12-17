@@ -155,7 +155,7 @@ defineShortcuts({ meta_enter: confirm });
     <template #body>
       <p
         v-if="acceptedTypes"
-        class="text-muted border-default flex items-center gap-1.5 border-b px-4 py-2 text-xs"
+        class="text-muted border-default flex items-center gap-1.5 border-b-thin px-4 py-2 text-xs"
       >
         <UIcon name="i-ph-funnel-simple" class="size-3.5" />
         {{ t("dms_media.picker.accepts", { types: acceptedTypes }) }}
@@ -173,7 +173,7 @@ defineShortcuts({ meta_enter: confirm });
       >
         <template #footer>
           <div
-            class="border-default flex flex-wrap items-center gap-3 border-t px-4 py-3"
+            class="border-default flex flex-wrap items-center gap-3 border-t-thin px-4 py-3"
           >
             <UButton
               v-if="canUpload"

@@ -142,7 +142,7 @@ async function changeVisibility(visibility: AssetVisibility): Promise<void> {
           @keydown.enter.prevent="saveName"
         >
           <template v-if="hasExtension" #trailing>
-            <span class="text-muted font-mono text-xs">.{{ extension }}</span>
+            <span class="text-muted font-label text-xs">.{{ extension }}</span>
           </template>
         </UInput>
       </UFormField>
@@ -161,13 +161,13 @@ async function changeVisibility(visibility: AssetVisibility): Promise<void> {
     >
       <div class="flex gap-2">
         <div
-          class="border-default flex min-w-0 flex-1 items-center gap-2 rounded-md border px-3 py-1.5 text-sm"
+          class="border-default flex min-w-0 flex-1 items-center gap-2 rounded-md border-thin px-3 py-1.5 text-sm"
         >
           <UIcon name="i-ph-folder-simple" class="text-muted size-4" />
           <span class="text-highlighted truncate">{{
             details.folder.name
           }}</span>
-          <span class="text-dimmed truncate font-mono text-2xs">{{
+          <span class="text-dimmed truncate font-label text-2xs">{{
             pathLabel(details.path.slice(0, -1))
           }}</span>
         </div>
@@ -195,7 +195,7 @@ async function changeVisibility(visibility: AssetVisibility): Promise<void> {
     </DmsFieldRow>
     <div
       v-if="file.canWrite.value"
-      class="border-default flex items-center justify-between gap-2 border-t pt-3"
+      class="border-default flex items-center justify-between gap-2 border-t-thin pt-3"
     >
       <UButton
         icon="i-ph-trash"

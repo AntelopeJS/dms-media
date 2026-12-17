@@ -112,7 +112,7 @@ function metaOf(asset: MediaAsset): string {
           draggedIndex === index && 'opacity-50',
           layout === 'grid'
             ? 'overflow-hidden'
-            : 'border-default flex items-center gap-2.5 border p-2',
+            : 'border-default flex items-center gap-2.5 border-thin p-2',
           entry.missing && 'border-(--ui-error)/40 border-dashed',
         ]"
         :draggable="!disabled"
@@ -145,14 +145,14 @@ function metaOf(asset: MediaAsset): string {
           />
           <div
             v-else
-            class="text-error border-(--ui-error)/40 flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-md border border-dashed p-2 text-center text-xs"
+            class="text-error border-(--ui-error)/40 flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-md border-thin border-dashed p-2 text-center text-xs"
           >
             <UIcon name="i-ph-file-x" class="size-6" />
             {{ nameOf(entry) }}
           </div>
           <span
             v-if="entry.asset"
-            class="pointer-events-none absolute start-1.5 top-1.5 rounded-sm bg-media-overlay/65 px-1.5 py-0.5 font-mono text-3xs font-semibold text-on-media-overlay"
+            class="pointer-events-none absolute start-1.5 top-1.5 rounded-sm bg-media-overlay/65 px-1.5 py-0.5 font-label text-3xs font-semibold text-on-media-overlay"
           >
             {{
               hasCover && index === 0
@@ -196,7 +196,9 @@ function metaOf(asset: MediaAsset): string {
           </div>
         </template>
         <template v-else>
-          <span class="text-dimmed w-4 shrink-0 text-center font-mono text-2xs">
+          <span
+            class="text-dimmed w-4 shrink-0 text-center font-label text-2xs"
+          >
             {{ index + 1 }}
           </span>
           <AssetThumb v-if="entry.asset" :asset="entry.asset" size="sm" />
@@ -217,7 +219,7 @@ function metaOf(asset: MediaAsset): string {
             </p>
             <p
               v-if="entry.asset"
-              class="text-dimmed flex flex-wrap items-center gap-1.5 font-mono text-2xs"
+              class="text-dimmed flex flex-wrap items-center gap-1.5 font-label text-2xs"
             >
               {{ metaOf(entry.asset) }}
               <FieldAltPopover

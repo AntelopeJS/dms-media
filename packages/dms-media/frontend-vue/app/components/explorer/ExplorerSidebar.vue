@@ -194,7 +194,7 @@ function onTreeFocus(event: FocusEvent): void {
               :color="entry.tone ?? 'neutral'"
               variant="subtle"
               size="sm"
-              class="font-mono"
+              class="font-label"
             />
           </UButton>
           <ul
@@ -278,7 +278,7 @@ function onTreeFocus(event: FocusEvent): void {
             <span class="flex-1 text-start">{{
               t("dms_media.library.root")
             }}</span>
-            <span class="text-dimmed font-mono text-xs">
+            <span class="text-dimmed font-label text-xs">
               {{ format.formatNumber(tree?.root.fileCount ?? 0) }}
             </span>
           </div>
@@ -303,7 +303,7 @@ function onTreeFocus(event: FocusEvent): void {
     </div>
     <div
       v-if="tree && !layout.scopeFolderId"
-      class="border-default border-t p-3"
+      class="border-default border-t-thin p-3"
     >
       <DmsMeterBar
         v-if="tree.quotaBytes"
@@ -322,7 +322,7 @@ function onTreeFocus(event: FocusEvent): void {
       />
       <div v-else class="flex items-baseline justify-between gap-2 text-md">
         <span class="text-muted">{{ t("dms_media.explorer.storage") }}</span>
-        <span class="text-highlighted font-mono">{{
+        <span class="text-highlighted font-label">{{
           format.formatBytes(tree.root.size)
         }}</span>
       </div>

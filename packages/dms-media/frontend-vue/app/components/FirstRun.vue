@@ -73,7 +73,7 @@ async function createStarters(): Promise<void> {
       <div
         v-for="starter in STARTERS"
         :key="starter.key"
-        class="border-default flex items-center gap-3 rounded-md border p-3 text-start"
+        class="border-default flex items-center gap-3 rounded-md border-thin p-3 text-start"
       >
         <DmsIconWell :icon="starter.icon" tone="muted" size="sm" />
         <div class="min-w-0">
@@ -94,7 +94,7 @@ async function createStarters(): Promise<void> {
       :label="t('dms_media.first_run.create', { count: STARTERS.length })"
       @click="createStarters"
     />
-    <p v-if="canCreate" class="text-dimmed font-mono text-2xs">
+    <p v-if="canCreate" class="text-dimmed font-label text-2xs">
       {{ t("dms_media.first_run.hint") }}
     </p>
   </section>

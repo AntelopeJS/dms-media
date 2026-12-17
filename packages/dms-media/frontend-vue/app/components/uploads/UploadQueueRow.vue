@@ -119,7 +119,7 @@ const canRemove = computed(
       </p>
       <p
         class="text-xs sm:truncate"
-        :class="isFailed ? 'text-error' : 'text-dimmed font-mono'"
+        :class="isFailed ? 'text-error' : 'text-dimmed font-label'"
       >
         {{ detail }}
       </p>
@@ -136,7 +136,7 @@ const canRemove = computed(
             `${t('dms_media.queue.progress_of', { name: item.name })}: ${value ?? 0}%`
         "
       />
-      <span class="text-dimmed font-mono text-2xs max-sm:hidden">{{
+      <span class="text-dimmed font-label text-2xs max-sm:hidden">{{
         sizeLabel
       }}</span>
     </div>
