@@ -480,7 +480,7 @@ const dropText = computed(() => {
     />
     <div
       v-if="isDragging"
-      class="pointer-events-none absolute -inset-1 z-10 flex items-center justify-center gap-2 rounded-lg border-thick border-dashed p-3 text-center text-sm font-medium backdrop-blur-xs"
+      class="pointer-events-none absolute -inset-1 z-10 flex items-center justify-center gap-2 rounded-lg border-thick border-dashed p-3 text-center text-sm font-medium backdrop-blur-(--dms-blur-veil)"
       :class="
         dropMode && ACCEPTED_DROPS.has(dropMode)
           ? 'border-(--ui-primary) bg-(--dms-accent-tint)/90 text-highlighted'

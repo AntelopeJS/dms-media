@@ -198,7 +198,7 @@ onBeforeUnmount(() => {
   <div class="relative flex flex-col gap-4">
     <div
       v-if="isDragging"
-      class="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-[var(--dms-radius-card)] border-thick border-dashed border-(--ui-primary) bg-(--dms-accent-tint)"
+      class="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-[var(--dms-radius-card)] border-(length:--dms-card-border-width) border-dashed border-(--ui-primary) bg-(--dms-accent-tint)"
     >
       <p class="text-highlighted flex items-center gap-2 text-sm font-semibold">
         <UIcon name="i-ph-cloud-arrow-up" class="size-5" />

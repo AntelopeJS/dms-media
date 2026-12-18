@@ -163,7 +163,7 @@ function markBroken(presetId: string): void {
             class="dms-card flex flex-col overflow-hidden"
           >
             <div
-              class="relative flex h-48 items-center justify-center bg-[radial-gradient(var(--ui-border)_1px,transparent_1px)] [background-size:14px_14px]"
+              class="relative flex h-48 items-center justify-center bg-(image:--dms-dot-grid-image) [background-size:14px_14px]"
             >
               <div
                 class="relative flex items-center justify-center overflow-hidden border-thin border-dashed border-(--ui-primary) bg-(--dms-accent-tint)"

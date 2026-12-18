@@ -25,7 +25,7 @@ watch(
 <template>
   <div class="dms-card flex min-h-0 flex-col overflow-hidden">
     <div
-      class="relative flex min-h-105 flex-1 items-center justify-center bg-[radial-gradient(var(--ui-border)_1px,transparent_1px)] [background-size:16px_16px] p-6"
+      class="relative flex min-h-105 flex-1 items-center justify-center bg-(image:--dms-dot-grid-image) [background-size:16px_16px] p-6"
     >
       <video
         v-if="content.kind === 'video' && content.url"
@@ -47,7 +47,7 @@ watch(
       />
       <pre
         v-else-if="content.kind === 'text' && content.text !== undefined"
-        class="border-default text-default h-[60vh] w-full overflow-auto rounded-md border-thin bg-(--dms-surface-card) p-4 font-mono text-xs whitespace-pre-wrap">{{ content.text }}<template v-if="content.isTruncated">…</template></pre>
+        class="border-default text-default h-[60vh] w-full overflow-auto rounded-(--dms-radius-card) border-(length:--dms-card-border-width) bg-(--dms-surface-card) p-4 font-mono text-xs whitespace-pre-wrap">{{ content.text }}<template v-if="content.isTruncated">…</template></pre>
       <AssetThumb v-else :asset="asset" size="lg" />
       <div class="absolute end-3 top-3 flex gap-2">
         <UButton
