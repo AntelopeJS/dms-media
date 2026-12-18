@@ -16,6 +16,7 @@ it("registers every block under the DmsMedia prefix by its file name", async () 
     registerLayout: vi.fn(),
     registerErrorPage: vi.fn(),
     registerPlugin: vi.fn(),
+    registerAppWrapper: vi.fn(),
     registerAccessRedirect: vi.fn(),
     registerMiddleware: vi.fn(),
     provide: vi.fn(),
