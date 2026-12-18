@@ -114,7 +114,7 @@ async function save(): Promise<void> {
             :ui="{ trailing: 'pe-1' }"
           >
             <template v-if="suffix" #trailing>
-              <span class="text-muted font-mono text-xs">{{ suffix }}</span>
+              <span class="text-muted font-label text-xs">{{ suffix }}</span>
             </template>
           </UInput>
           <template #error="{ error: message }">

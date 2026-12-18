@@ -70,7 +70,7 @@ const foldersById = computed(
             />
             <span
               v-if="asset.effectiveVisibility === 'public'"
-              class="absolute end-1.5 top-1.5 flex size-5 items-center justify-center rounded-full bg-(--dms-surface-card)/90"
+              class="absolute end-1.5 top-1.5 flex size-5 items-center justify-center rounded-pill bg-(--dms-surface-card)/90"
             >
               <UIcon name="i-ph-globe" class="text-success size-3" />
             </span>
@@ -78,7 +78,7 @@ const foldersById = computed(
           <p class="text-highlighted truncate text-md font-medium">
             {{ asset.name }}
           </p>
-          <p class="text-dimmed truncate font-mono text-2xs">
+          <p class="text-dimmed truncate font-label text-2xs">
             {{ foldersById.get(asset.folderId)?.name }} ·
             {{ format.formatBytes(asset.size) }}
           </p>

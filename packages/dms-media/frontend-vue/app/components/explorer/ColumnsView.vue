@@ -67,12 +67,12 @@ watch(
 <template>
   <div
     ref="scroller"
-    class="border-default flex h-full min-h-80 overflow-x-auto rounded-md border"
+    class="border-default flex h-full min-h-80 overflow-x-auto rounded-md border-thin"
   >
     <div
       v-for="column in columns"
       :key="column.key"
-      class="border-default flex shrink-0 flex-col overflow-y-auto border-e p-1 last:border-e-0"
+      class="border-default flex shrink-0 flex-col overflow-y-auto border-e-thin p-1 last:border-e-0"
       :class="column.isCurrent && showFiles ? 'w-72' : 'w-60'"
     >
       <ul :aria-label="t('dms_media.explorer.folders')">
@@ -107,7 +107,7 @@ watch(
               <FolderMarkers :folder="folder" />
               <span
                 v-if="!folder.shell"
-                class="text-dimmed font-mono text-xs"
+                class="text-dimmed font-label text-xs"
                 >{{ format.formatNumber(folder.fileCount) }}</span
               >
               <UIcon name="i-ph-caret-right" class="text-dimmed size-3" />
@@ -122,7 +122,7 @@ watch(
         :aria-label="t('dms_media.explorer.files')"
         :class="
           column.folders.length && props.assets.length
-            ? 'border-default mt-1 border-t pt-1'
+            ? 'border-default mt-1 border-t-thin pt-1'
             : undefined
         "
         @keydown="navigation.onKeydown"

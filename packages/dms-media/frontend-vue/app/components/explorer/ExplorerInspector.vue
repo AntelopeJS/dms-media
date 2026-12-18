@@ -79,7 +79,7 @@ function saveAlt(alt: string): Promise<boolean> {
     :aria-label="t('dms_media.explorer.details')"
   >
     <template v-if="asset">
-      <div class="border-default border-b p-3">
+      <div class="border-default border-b-thin p-3">
         <div class="relative overflow-hidden rounded-md">
           <div
             class="flex h-56 items-center justify-center bg-(--dms-bg-muted)"
@@ -169,7 +169,7 @@ function saveAlt(alt: string): Promise<boolean> {
           </UDropdownMenu>
         </div>
       </div>
-      <div v-if="isImageAsset(asset)" class="border-default border-b p-3">
+      <div v-if="isImageAsset(asset)" class="border-default border-b-thin p-3">
         <AltTextField
           :asset="asset"
           :can-edit="canEdit"
@@ -188,12 +188,12 @@ function saveAlt(alt: string): Promise<boolean> {
         <dt class="text-muted">{{ t("dms_media.columns.type") }}</dt>
         <dd class="text-highlighted">{{ typeLabel }}</dd>
         <dt class="text-muted">{{ t("dms_media.columns.size") }}</dt>
-        <dd class="text-highlighted font-mono">
+        <dd class="text-highlighted font-label">
           {{ format.formatBytes(asset.size) }}
         </dd>
         <template v-if="asset.width && asset.height">
           <dt class="text-muted">{{ t("dms_media.columns.dimensions") }}</dt>
-          <dd class="text-highlighted font-mono">
+          <dd class="text-highlighted font-label">
             {{ format.formatDimensions(asset.width, asset.height) }}
           </dd>
         </template>
@@ -273,11 +273,11 @@ function saveAlt(alt: string): Promise<boolean> {
         <dt class="text-muted">
           {{ t("dms_media.inspector.files_with_subfolders") }}
         </dt>
-        <dd class="text-highlighted font-mono">
+        <dd class="text-highlighted font-label">
           {{ format.formatNumber(folder.fileCount) }}
         </dd>
         <dt class="text-muted">{{ t("dms_media.columns.size") }}</dt>
-        <dd class="text-highlighted font-mono">
+        <dd class="text-highlighted font-label">
           {{ format.formatBytes(folder.size) }}
         </dd>
         <dt class="text-muted">{{ t("dms_media.columns.visibility") }}</dt>

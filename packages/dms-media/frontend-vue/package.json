@@ -21,7 +21,7 @@
     "zod": "^4.5.0"
   },
   "devDependencies": {
-    "@antelopejs/dms-eslint-plugin": "~0.0.1",
+    "@antelopejs/dms-eslint-plugin": "0.0.4-next.1427.gb94e557",
     "@antelopejs/tooling-configs": "~0.11.4",
     "@nuxt/eslint-config": "^1.17.0",
     "@nuxt/ui": "4.13.2",

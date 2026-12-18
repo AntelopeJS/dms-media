@@ -286,7 +286,7 @@ function openStart(): void {
       </DmsEmptyState>
       <p
         v-if="isEmpty && location.kind === 'folder' && folder?.rights.write"
-        class="text-dimmed text-center font-mono text-xs"
+        class="text-dimmed text-center font-label text-xs"
       >
         {{ limits }}
       </p>

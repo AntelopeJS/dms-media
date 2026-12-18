@@ -142,7 +142,7 @@ function onFilesChosen(files: File[]): void {
 <template>
   <div
     v-if="writable.length"
-    class="flex flex-col gap-3 rounded-[var(--dms-radius-card)] border border-dashed p-4 transition-colors"
+    class="flex flex-col gap-3 rounded-[var(--dms-radius-card)] border-(length:--dms-card-border-width) border-dashed p-4 transition-colors"
     :class="
       isDragging
         ? 'border-(--ui-primary) bg-(--dms-accent-tint)'
@@ -195,7 +195,7 @@ function onFilesChosen(files: File[]): void {
         }}</span>
         <span
           v-if="parentPath"
-          class="text-dimmed truncate font-mono text-2xs"
+          class="text-dimmed truncate font-label text-2xs"
           >{{ parentPath }}</span
         >
       </UButton>
@@ -215,7 +215,7 @@ function onFilesChosen(files: File[]): void {
     </div>
     <div
       v-if="uploads.activeCount.value"
-      class="border-default flex flex-wrap items-center gap-3 border-t pt-3 text-md"
+      class="border-default flex flex-wrap items-center gap-3 border-t-thin pt-3 text-md"
       role="status"
     >
       <UIcon

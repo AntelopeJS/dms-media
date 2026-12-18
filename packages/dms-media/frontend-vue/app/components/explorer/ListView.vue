@@ -250,7 +250,7 @@ function toggleAll(): void {
           >
             <td class="py-1.5 ps-2">
               <span
-                class="border-default flex size-4 items-center justify-center rounded-sm border"
+                class="border-default flex size-4 items-center justify-center rounded-sm border-thin"
                 :class="
                   interactions.isSelected(asset)
                     ? 'border-primary bg-(--ui-primary) text-(--ui-bg)'
@@ -309,12 +309,12 @@ function toggleAll(): void {
               }}</span>
               <span
                 v-else-if="column.id === 'size'"
-                class="text-muted font-mono text-xs"
+                class="text-muted font-label text-xs"
                 >{{ format.formatBytes(asset.size) }}</span
               >
               <span
                 v-else-if="column.id === 'dimensions'"
-                class="text-muted font-mono text-xs"
+                class="text-muted font-label text-xs"
                 >{{
                   format.formatDimensions(asset.width, asset.height) || "—"
                 }}</span

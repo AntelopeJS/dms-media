@@ -24,7 +24,7 @@ const format = useMediaFormat();
 
 <template>
   <div
-    class="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border p-2.5"
+    class="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border-thin p-2.5"
     :aria-busy="entry.loading"
     :class="[
       disabled && 'opacity-60',
@@ -56,7 +56,7 @@ const format = useMediaFormat();
           {{ entry.asset.name }}
         </p>
         <p
-          class="text-dimmed flex flex-wrap items-center gap-x-1.5 font-mono text-2xs"
+          class="text-dimmed flex flex-wrap items-center gap-x-1.5 font-label text-2xs"
         >
           <span v-if="entry.asset.width">
             {{ format.formatDimensions(entry.asset.width, entry.asset.height) }}

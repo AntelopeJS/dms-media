@@ -25,7 +25,7 @@ async function selectEverything(): Promise<void> {
 
 <template>
   <div
-    class="border-default flex flex-wrap items-center gap-2 border-b bg-(--dms-accent-tint) px-4 py-2.5"
+    class="border-default flex flex-wrap items-center gap-2 border-b-thin bg-(--dms-accent-tint) px-4 py-2.5"
     role="toolbar"
     :aria-label="t('dms_media.bulk.label')"
   >
@@ -52,7 +52,7 @@ async function selectEverything(): Promise<void> {
         )
       }}</template>
     </span>
-    <span class="text-muted font-mono text-xs">{{
+    <span class="text-muted font-label text-xs">{{
       format.formatBytes(library.selection.selectedSize.value)
     }}</span>
     <UButton

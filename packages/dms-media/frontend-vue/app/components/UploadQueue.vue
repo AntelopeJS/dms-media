@@ -198,7 +198,7 @@ onBeforeUnmount(() => {
   <div class="relative flex flex-col gap-4">
     <div
       v-if="isDragging"
-      class="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-[var(--dms-radius-card)] border-2 border-dashed border-(--ui-primary) bg-(--dms-accent-tint)"
+      class="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-[var(--dms-radius-card)] border-(length:--dms-card-border-width) border-dashed border-(--ui-primary) bg-(--dms-accent-tint)"
     >
       <p class="text-highlighted flex items-center gap-2 text-sm font-semibold">
         <UIcon name="i-ph-cloud-arrow-up" class="size-5" />
@@ -313,7 +313,7 @@ onBeforeUnmount(() => {
                 t("dms_media.queue.of_files", { count: counted.length })
               }}</span>
             </p>
-            <p class="text-dimmed font-mono text-2xs">
+            <p class="text-dimmed font-label text-2xs">
               {{ format.formatBytes(sentBytes) }} /
               {{ format.formatBytes(totalBytes) }}
               <template v-if="secondsLeft !== null">
@@ -334,7 +334,7 @@ onBeforeUnmount(() => {
                 `${t('dms_media.queue.overall_progress')}: ${value ?? 0}%`
             "
           />
-          <div class="flex flex-wrap gap-3 font-mono text-2xs">
+          <div class="flex flex-wrap gap-3 font-label text-2xs">
             <span class="text-success"
               ><UIcon
                 name="i-ph-check-circle"
@@ -363,7 +363,9 @@ onBeforeUnmount(() => {
             >
           </div>
         </div>
-        <ul class="border-default divide-default -mx-4 divide-y border-t">
+        <ul
+          class="border-default divide-default -mx-4 divide-y-thin border-t-thin"
+        >
           <UploadQueueRow v-for="item in items" :key="item.id" :item="item" />
         </ul>
       </div>

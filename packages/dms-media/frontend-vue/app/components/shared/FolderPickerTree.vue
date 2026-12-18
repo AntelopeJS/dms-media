@@ -206,7 +206,7 @@ function onKeydown(event: KeyboardEvent): void {
     />
     <div
       ref="tree"
-      class="border-default max-h-80 overflow-y-auto rounded-md border p-1"
+      class="border-default max-h-80 overflow-y-auto rounded-md border-thin p-1"
       role="tree"
       :aria-label="t('dms_media.dialogs.folder_tree')"
       @keydown="onKeydown"

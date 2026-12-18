@@ -426,7 +426,7 @@ definePageShortcuts(() => ({
       class="dms-card grid overflow-hidden lg:grid-cols-[minmax(0,1fr)_300px]"
     >
       <div
-        class="relative flex min-h-120 flex-col bg-[conic-gradient(var(--dms-bg-muted)_90deg,transparent_90deg_180deg,var(--dms-bg-muted)_180deg_270deg,transparent_270deg)] [background-size:20px_20px]"
+        class="relative flex min-h-120 flex-col bg-(image:--dms-checkerboard-image) bg-size-(--dms-checkerboard-size)"
       >
         <div
           ref="stage"
@@ -461,14 +461,14 @@ definePageShortcuts(() => ({
         />
       </div>
       <aside
-        class="border-default flex flex-col border-s max-lg:border-s-0 max-lg:border-t"
+        class="border-default flex flex-col border-s-thin max-lg:border-s-0 max-lg:border-t-thin"
       >
         <ImageEditorAspects
           v-model="aspect"
           :options="aspects"
           :label-of="aspectLabel"
         />
-        <section v-if="change" class="border-default border-b p-4">
+        <section v-if="change" class="border-default border-b-thin p-4">
           <DmsEyebrowLabel
             :label="t('dms_media.editor.crop_area')"
             tone="muted"
@@ -481,7 +481,7 @@ definePageShortcuts(() => ({
               :label="field.label"
               size="xs"
               :ui="{
-                label: 'text-dimmed font-mono text-3xs font-normal',
+                label: 'text-dimmed font-label text-3xs font-normal',
                 container: 'mt-0.5',
               }"
             >
@@ -500,7 +500,7 @@ definePageShortcuts(() => ({
             </UFormField>
           </div>
         </section>
-        <section class="border-default border-b p-4">
+        <section class="border-default border-b-thin p-4">
           <DmsEyebrowLabel
             :label="t('dms_media.editor.pending')"
             tone="muted"
@@ -514,7 +514,7 @@ definePageShortcuts(() => ({
             >
               <UIcon :name="item.icon" class="text-primary size-4" />
               <span class="text-highlighted flex-1">{{ item.label }}</span>
-              <span class="text-dimmed font-mono text-2xs">{{
+              <span class="text-dimmed font-label text-2xs">{{
                 item.detail
               }}</span>
             </li>
@@ -525,7 +525,7 @@ definePageShortcuts(() => ({
         </section>
         <section
           v-if="change && presetPreviews.length"
-          class="border-default border-b p-4"
+          class="border-default border-b-thin p-4"
         >
           <DmsEyebrowLabel
             :label="t('dms_media.editor.sizes')"
@@ -545,13 +545,13 @@ definePageShortcuts(() => ({
                 :coordinates="preview.coordinates"
                 class="rounded-md"
               />
-              <span class="text-dimmed font-mono text-2xs">{{
+              <span class="text-dimmed font-label text-2xs">{{
                 preview.label
               }}</span>
             </div>
           </div>
         </section>
-        <section v-if="asset" class="border-default border-b p-4">
+        <section v-if="asset" class="border-default border-b-thin p-4">
           <DmsEyebrowLabel
             :label="t('dms_media.editor.original')"
             tone="muted"
