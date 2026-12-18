@@ -330,7 +330,7 @@ defineExpose({
     />
     <div
       v-if="drop.isDraggingFiles.value && !drop.hoverFolderId.value"
-      class="pointer-events-none absolute inset-3 z-20 flex flex-col items-center justify-center gap-2 rounded-lg border-thick border-dashed border-(--ui-primary) bg-(--dms-surface-card)/85 backdrop-blur-sm"
+      class="pointer-events-none absolute inset-3 z-20 flex flex-col items-center justify-center gap-2 rounded-lg border-thick border-dashed border-(--ui-primary) bg-(--dms-surface-card)/85 backdrop-blur-(--dms-blur-veil)"
     >
       <DmsIconWell icon="i-ph-cloud-arrow-up" tone="primary" size="lg" />
       <p class="text-highlighted text-base font-semibold">

@@ -142,7 +142,7 @@ function onFilesChosen(files: File[]): void {
 <template>
   <div
     v-if="writable.length"
-    class="flex flex-col gap-3 rounded-[var(--dms-radius-card)] border-thin border-dashed p-4 transition-colors"
+    class="flex flex-col gap-3 rounded-[var(--dms-radius-card)] border-(length:--dms-card-border-width) border-dashed p-4 transition-colors"
     :class="
       isDragging
         ? 'border-(--ui-primary) bg-(--dms-accent-tint)'

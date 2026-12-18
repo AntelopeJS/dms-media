@@ -178,7 +178,7 @@ function metaOf(asset: MediaAsset): string {
           </div>
           <div
             v-if="entry.asset"
-            class="bg-linear-to-t absolute inset-x-0 bottom-0 flex items-end gap-1 from-media-overlay/75 to-transparent px-1.5 pb-1.5 pt-4"
+            class="bg-(image:--dms-media-scrim-image) absolute inset-x-0 bottom-0 flex items-end gap-1 px-1.5 pb-1.5 pt-4"
           >
             <span
               class="min-w-0 flex-1 truncate text-2xs text-on-media-overlay"
