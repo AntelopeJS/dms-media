@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.9.1
+
+[compare changes](https://github.com/AntelopeJS/dms-media/compare/interface-v0.9.0...interface-v0.9.1)
+
+### 🩹 Fixes
+
+- **deps:** Green the antelopejs packages bump (ANT-4117) ([#336](https://github.com/AntelopeJS/dms-media/pull/336))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.9.0
 
 [compare changes](https://github.com/AntelopeJS/dms-media/compare/interface-v0.8.0...interface-v0.9.0)
