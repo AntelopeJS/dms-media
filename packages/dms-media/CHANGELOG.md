@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.13.1
+
+[compare changes](https://github.com/AntelopeJS/dms-media/compare/v0.13.0...v0.13.1)
+
+### 🩹 Fixes
+
+- **deps:** Green the antelopejs packages bump (ANT-4117) ([#336](https://github.com/AntelopeJS/dms-media/pull/336))
+- Design systems that restyle shape, type, shell and charts, with… ([#338](https://github.com/AntelopeJS/dms-media/pull/338))
+
+### 📦 Build
+
+- **deps:** Update the AntelopeJS module locks ([#330](https://github.com/AntelopeJS/dms-media/pull/330))
+
+### 🏡 Chore
+
+- **deps:** Update non-major dependencies ([#324](https://github.com/AntelopeJS/dms-media/pull/324))
+- **frontend-vue:** Design systems that restyle shape, type, shell and… ([#334](https://github.com/AntelopeJS/dms-media/pull/334))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.13.0
 
 [compare changes](https://github.com/AntelopeJS/dms-media/compare/v0.12.1...v0.13.0)
