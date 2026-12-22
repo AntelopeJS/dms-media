@@ -24,6 +24,7 @@ import { ONE_PIXEL_PNG, PNG_MIMETYPE } from "../helpers/assets";
 import { readBody, urlBody } from "../helpers/bodies";
 import { readFolderAcl } from "../helpers/folders";
 import { authorizedClient } from "../helpers/http";
+import { javaScript } from "../helpers/javascript-caller";
 import { ensureOwnerSession } from "../helpers/owner";
 
 const HTTP_OK = 200;
@@ -310,11 +311,10 @@ function describeKeptFilesAndRefusals(): void {
         .to.contain("declared.lazy-throws")
         .and.contain("renderer crashed");
       const wrong = await rejectionOf(
-        ImportMediaAsset({
+        javaScript.ImportMediaAsset({
           ...declaration,
           key: "declared.lazy-wrong",
           source: {
-            // @ts-expect-error A JavaScript caller can return something else.
             load: () => "text",
           },
         }),
@@ -439,14 +439,12 @@ describe("[integration] media declared content — folders and files shipped as 
       mimetype: PNG_MIMETYPE,
       source: { bytes: ONE_PIXEL_PNG },
     };
-    // @ts-expect-error A JavaScript caller can omit the required tenantId; this call stops compiling if the public contract makes it optional.
-    expect((await rejectionOf(EnsureMediaFolder(folder))).message).to.contain(
-      "tenantId",
-    );
-    // @ts-expect-error A JavaScript caller can omit the required tenantId; this call stops compiling if the public contract makes it optional.
-    expect((await rejectionOf(ImportMediaAsset(file))).message).to.contain(
-      "tenantId",
-    );
+    expect(
+      (await rejectionOf(javaScript.EnsureMediaFolder(folder))).message,
+    ).to.contain("tenantId");
+    expect(
+      (await rejectionOf(javaScript.ImportMediaAsset(file))).message,
+    ).to.contain("tenantId");
     for (const tenantId of ["", " \t\n "]) {
       expect(
         (await rejectionOf(EnsureMediaFolder({ ...folder, tenantId }))).message,
