@@ -90,12 +90,14 @@ const DATABASE_SORT_FIELDS = new Map<AssetSortKey, "createdAt" | "size">([
 ]);
 
 const EVERY_ROW = 2 ** 31 - 1;
+const RETHINKDB_LIMIT_ERROR = "ReqlResourceError";
 
 /**
  * The ids of the page `pageAssets` cuts from `loadSortFields`, `query.type`
  * left to `where`: equal values keep stored order. Those are filtered after a
  * slice of every row, as Postgres may scan a narrower filter in parallel and
- * return them in another order each time.
+ * return them in another order each time. RethinkDB refuses to sort more than
+ * 100,000 rows without an index: the page is then cut from every row.
  */
 export async function loadSortedIds(
   model: AssetsTableModel,
@@ -106,17 +108,23 @@ export async function loadSortedIds(
   if (folderIds.length === 0) return [];
   const { sort, direction, offset, limit } = query;
   const field = DATABASE_SORT_FIELDS.get(sort);
-  if (!field) {
+  const cutHere = async () => {
     const rows = await loadSortFields(model, folderIds, where);
     return pageAssets(rows, query).assets.map((row) => row._id);
-  }
+  };
+  if (!field) return cutHere();
   const live = () => liveAssetsIn(model, folderIds, where);
   const before = Math.min(offset, 1);
   const around = await live()
     .orderBy(field, direction)
     .slice(offset - before, before + limit + 1)
     .pluck("_id", field)
-    .run();
+    .run()
+    .catch((error: unknown) => {
+      if (!(error instanceof Error) || error.name !== RETHINKDB_LIMIT_ERROR)
+        throw error;
+    });
+  if (!around) return cutHere();
   const page = around.slice(before, before + limit);
   const [first, last] = [page[0], page.at(-1)];
   const values = new Set(around.map((row) => row[field].valueOf()));
