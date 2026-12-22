@@ -1,9 +1,5 @@
 import { IsDuplicateKeyError } from "@antelopejs/interface-database";
 import { GetModel } from "@antelopejs/interface-database-decorators";
-import type {
-  MediaAssetDeclaration,
-  MediaFolderDeclaration,
-} from "@antelopejs/interface-dms-media";
 import type { ZodType } from "zod";
 import { fixedId } from "../fixed-id";
 import { isObjectLike, isString } from "../guards";
@@ -61,12 +57,12 @@ export function declaredModels(tenantId: string): DeclaredModels {
 /** Validates a declaration, naming every refused field. */
 export function parseDeclaration<Output>(
   kind: MediaDeclarationKind,
-  input: MediaFolderDeclaration | MediaAssetDeclaration,
+  input: unknown,
   schema: ZodType<Output, unknown>,
 ): Output {
   const parsed = schema.safeParse(input);
   if (parsed.success) return parsed.data;
-  const key = isObjectLike(input) && "key" in input ? input.key : undefined;
+  const key = isObjectLike(input) && ("key" in input ? input.key : undefined);
   throw new MediaDeclarationError(
     kind,
     isString(key) ? key : "?",
