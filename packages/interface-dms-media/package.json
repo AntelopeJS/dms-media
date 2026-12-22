@@ -44,8 +44,8 @@
     "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
-    "build": "rimraf dist && tsc",
-    "typecheck": "tsc --noEmit",
+    "build": "rimraf dist && antelopejs-tsc",
+    "typecheck": "antelopejs-tsc --noEmit",
     "release": "pnpm run typecheck && pnpm --dir ../.. run lint && pnpm run check:exports && release-it",
     "prepack": "pnpm run build",
     "check:exports": "node scripts/check-exports.mjs",
