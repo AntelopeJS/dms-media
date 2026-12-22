@@ -75,7 +75,7 @@ new AssetType({
 | `@antelopejs/interface-core`                | `~0.5.2`  | `0.5.5`     |
 | `@antelopejs/interface-database`            | `~0.4.6`  | `0.4.6`     |
 | `@antelopejs/interface-database-decorators` | `~0.6.0`  | `0.6.0`     |
-| `@antelopejs/interface-dms`                 | `~0.21.0` | `0.21.4`    |
+| `@antelopejs/interface-dms`                 | `~0.21.0` | `0.21.5`    |
 | `@antelopejs/interface-dms-automation`      | `~0.7.5`  | `0.7.5`     |
 | `@antelopejs/interface-dms-media`           | `~0.9.1`  | `0.9.1`     |
 | `@antelopejs/interface-file-storage`        | `~0.1.10` | `0.1.11`    |
