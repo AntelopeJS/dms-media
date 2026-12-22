@@ -6,7 +6,6 @@ import {
   isOneOf,
 } from "./asset-filters";
 import { isMissingAlt } from "./asset-totals";
-import type { AssetSortFields } from "./listing";
 
 const RECENT_VIEW_LIMIT = 200;
 
@@ -24,9 +23,14 @@ interface SmartViewQuery {
 
 type ViewSort = Pick<ListingQuery, "sort" | "direction">;
 
+export const NEWEST_FIRST = {
+  sort: "date",
+  direction: "desc",
+} as const satisfies ViewSort;
+
 /** The order a view opens in when the caller asks for none. */
 export const SMART_VIEW_DEFAULT_SORTS: Partial<Record<SmartView, ViewSort>> = {
-  recent: { sort: "date", direction: "desc" },
+  recent: NEWEST_FIRST,
   largest: { sort: "size", direction: "desc" },
 };
 
@@ -45,10 +49,3 @@ export const SMART_VIEWS: Record<
     where: [effectiveVisibilityPredicate("public", folderVisibilities)],
   }),
 };
-
-/** Newest first, ties kept in input order. */
-export function newestFirst<T extends AssetSortFields>(assets: T[]): T[] {
-  return [...assets].sort(
-    (left, right) => right.createdAt.getTime() - left.createdAt.getTime(),
-  );
-}

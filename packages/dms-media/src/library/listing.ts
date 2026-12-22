@@ -84,6 +84,79 @@ export async function loadSortFields(
     .run();
 }
 
+const DATABASE_SORT_FIELDS = new Map<AssetSortKey, "createdAt" | "size">([
+  ["date", "createdAt"],
+  ["size", "size"],
+]);
+
+const EVERY_ROW = 2 ** 31 - 1;
+const RETHINKDB_LIMIT_ERROR = "ReqlResourceError";
+
+/**
+ * The ids of the page `pageAssets` cuts from `loadSortFields`, `query.type`
+ * left to `where`: equal values keep stored order. Those are filtered after a
+ * slice of every row, as Postgres may scan a narrower filter in parallel and
+ * return them in another order each time. RethinkDB refuses to sort more than
+ * 100,000 rows without an index: the page is then cut from every row.
+ */
+export async function loadSortedIds(
+  model: AssetsTableModel,
+  folderIds: string[],
+  where: AssetPredicate[],
+  query: Omit<PageQuery, "type">,
+): Promise<string[]> {
+  if (folderIds.length === 0) return [];
+  const { sort, direction, offset, limit } = query;
+  const field = DATABASE_SORT_FIELDS.get(sort);
+  const cutHere = async () => {
+    const rows = await loadSortFields(model, folderIds, where);
+    return pageAssets(rows, query).assets.map((row) => row._id);
+  };
+  if (!field) return cutHere();
+  const live = () => liveAssetsIn(model, folderIds, where);
+  const before = Math.min(offset, 1);
+  const around = await live()
+    .orderBy(field, direction)
+    .slice(offset - before, before + limit + 1)
+    .pluck("_id", field)
+    .run()
+    .catch((error: unknown) => {
+      if (!(error instanceof Error) || error.name !== RETHINKDB_LIMIT_ERROR)
+        throw error;
+    });
+  if (!around) return cutHere();
+  const page = around.slice(before, before + limit);
+  const [first, last] = [page[0], page.at(-1)];
+  const values = new Set(around.map((row) => row[field].valueOf()));
+  if (!first || !last || values.size === around.length)
+    return page.map((row) => row._id);
+  const isAscending = direction === "asc";
+  const [lowest, highest] = isAscending ? [first, last] : [last, first];
+  const [low, high] = [lowest[field], highest[field]];
+  const [ahead, between] = await Promise.all([
+    offset === 0
+      ? 0
+      : live()
+          .filter((row) =>
+            isAscending ? row.key(field).lt(low) : row.key(field).gt(high),
+          )
+          .count()
+          .run(),
+    live()
+      .slice(0, EVERY_ROW)
+      .filter((row) => row.key(field).ge(low).and(row.key(field).le(high)))
+      .pluck("_id", field)
+      .run(),
+  ]);
+  const factor = DIRECTION_FACTORS.get(direction) ?? 1;
+  return between
+    .sort(
+      (left, right) => (Number(left[field]) - Number(right[field])) * factor,
+    )
+    .slice(offset - ahead, offset - ahead + limit)
+    .map((row) => row._id);
+}
+
 /** How many live assets of the folders that meet `where` have each stored mimetype. */
 export async function countMimetypes(
   model: AssetsTableModel,
