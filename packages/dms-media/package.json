@@ -24,10 +24,15 @@
     "LICENSE",
     "dist",
     "!dist/.tsbuildinfo",
+    "!dist/test",
     "frontend-vue",
     "!frontend-vue/.dms-types",
     "skills",
-    "src"
+    "src",
+    "!src/test/helpers/*",
+    "src/test/helpers/setup-token.ts",
+    "!src/test/integration",
+    "!src/test/unit"
   ],
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -44,11 +49,11 @@
     "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
-    "build": "pnpm --filter @antelopejs/interface-dms-media build && rimraf dist && tsc",
+    "build": "pnpm --filter @antelopejs/interface-dms-media build && rimraf dist && antelopejs-tsc",
     "dev:frontend": "pnpm frontend:dev",
     "frontend:dev": "cd playground && pnpm frontend:dev",
     "dev": "ajs project run -w -p playground",
-    "typecheck": "pnpm --filter @antelopejs/interface-dms-media exec tsc && tsc --noEmit",
+    "typecheck": "pnpm --filter @antelopejs/interface-dms-media exec antelopejs-tsc && antelopejs-tsc --noEmit",
     "test": "[ -n \"$DMS_PREBUILT\" ] || pnpm run build && ajs module test . --timeout 30000",
     "test:unit": "[ -n \"$DMS_PREBUILT\" ] || pnpm run build && DMS_MEDIA_TEST_DIR=dist/test/unit ajs module test . --timeout 30000",
     "test:integration": "[ -n \"$DMS_PREBUILT\" ] || pnpm run build && DMS_MEDIA_TEST_DIR=dist/test/integration ajs module test . --timeout 30000",

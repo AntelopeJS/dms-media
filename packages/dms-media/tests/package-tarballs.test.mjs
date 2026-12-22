@@ -22,6 +22,7 @@ const moduleManifestSchema = z.object({
   antelopeJs: z.object({
     implements: z.array(z.string()),
     skills: z.array(z.string()),
+    test: z.string(),
   }),
   publishConfig: z.object({ access: z.string() }),
   dependencies: z.record(z.string(), z.string()),
@@ -36,7 +37,7 @@ const frontendManifestSchema = z.object({
   engines: z.object({ "@antelopejs/dms-frontend": z.string() }),
 });
 
-void test("the module tarball holds every path its manifest names, the skill and the dashboard locales, without build info", () => {
+void test("the module tarball holds every path its manifest names, the skill and the dashboard locales, without tests or build info", () => {
   const { files, manifest } = packed(packageRoot);
   const parsed = moduleManifestSchema.parse(manifest);
   const targets = [
@@ -45,6 +46,7 @@ void test("the module tarball holds every path its manifest names, the skill and
     parsed.exports["."].types,
     parsed.exports["."].default,
     parsed.dmsFrontend,
+    parsed.antelopeJs.test,
   ].map((target) => target.replace(/^\.\//, ""));
   for (const target of targets)
     assert.ok(files.includes(target), `${target} is packed`);
@@ -60,6 +62,12 @@ void test("the module tarball holds every path its manifest names, the skill and
   ]) {
     assert.ok(files.includes(file), `${file} is packed`);
   }
+  assert.deepEqual(
+    files.filter((file) =>
+      /^(dist\/test|src\/test\/(integration|unit))\//.test(file),
+    ),
+    [],
+  );
   assert.deepEqual(
     files.filter((file) => file.endsWith(".tsbuildinfo")),
     [],
