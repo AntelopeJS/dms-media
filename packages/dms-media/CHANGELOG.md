@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.13.2
+
+[compare changes](https://github.com/AntelopeJS/dms-media/compare/v0.13.1...v0.13.2)
+
+### 🔥 Performance
+
+- **dms-media:** Let the database order and cut the date and size views ([#344](https://github.com/AntelopeJS/dms-media/pull/344))
+
+### 📦 Build
+
+- **deps:** Update the AntelopeJS module locks ([#339](https://github.com/AntelopeJS/dms-media/pull/339))
+- **deps:** Update the AntelopeJS module locks ([#341](https://github.com/AntelopeJS/dms-media/pull/341))
+- Compile with TypeScript 7 and stop publishing the tests ([#343](https://github.com/AntelopeJS/dms-media/pull/343))
+
+### 🏡 Chore
+
+- **deps:** Update antelopejs packages ([#340](https://github.com/AntelopeJS/dms-media/pull/340))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.13.1
 
 [compare changes](https://github.com/AntelopeJS/dms-media/compare/v0.13.0...v0.13.1)
