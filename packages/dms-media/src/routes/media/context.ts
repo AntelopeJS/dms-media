@@ -187,12 +187,15 @@ export function getDescendantFolders(
   context: Pick<MediaRequestContext, "folders">,
   folderId: string,
 ): MediaFolder[] {
+  const childrenByParent = Map.groupBy(
+    context.folders,
+    (folder) => folder.parentId,
+  );
   const descendants: MediaFolder[] = [];
   const visited = new Set<string>([folderId]);
   const queue = [folderId];
   for (let index = 0; index < queue.length; index++) {
-    for (const folder of context.folders) {
-      if (folder.parentId !== queue[index]) continue;
+    for (const folder of childrenByParent.get(queue[index]) ?? []) {
       if (visited.has(folder._id)) continue;
       visited.add(folder._id);
       descendants.push(folder);
