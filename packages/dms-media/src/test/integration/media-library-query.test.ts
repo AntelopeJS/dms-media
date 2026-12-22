@@ -374,6 +374,37 @@ const PARAM_CASES: Params[] = [
   { folderId: "child", sort: "size", direction: "desc" },
 ];
 
+const CUT_CASES: Params[] = ["date", "size"].flatMap((sort) =>
+  ["asc", "desc"].flatMap((direction) =>
+    ["1", "2", "3"].flatMap((limit) =>
+      ["0", "1", "2", "3", "4", "530", "533", "535", "536", "600"].map(
+        (offset) => ({ sort, direction, limit, offset }),
+      ),
+    ),
+  ),
+);
+
+async function countAssetsRead(act: () => Promise<void>): Promise<number> {
+  let read = 0;
+  const restore = patchMethod<Query<unknown>, "run">(
+    Query.prototype,
+    "run",
+    (run) =>
+      async function (this: Query<unknown>) {
+        const result = await run.call(this);
+        if (Array.isArray(result))
+          read += result.filter((entry) => "_id" in Object(entry)).length;
+        return result;
+      },
+  );
+  try {
+    await act();
+  } finally {
+    restore();
+  }
+  return read;
+}
+
 describe("[integration] library listing in the database query", () => {
   let model: MediaAssetModel;
   let context: ReturnType<typeof testContext>;
@@ -447,6 +478,26 @@ describe("[integration] library listing in the database query", () => {
           `${q} ${JSON.stringify(params)}`,
         ).to.deep.equal(await oldAnswer(model, { kind: "search" }, withTerm));
       }
+  });
+
+  it("cuts a date or size page on either side of equal values as the JS pipeline did", async function () {
+    this.timeout(60_000);
+    for (const params of CUT_CASES) {
+      const answer = await controllerFor(context, params).smartView("largest");
+      expect(comparable(answer), JSON.stringify(params)).to.deep.equal(
+        await oldAnswer(model, { kind: "view", view: "largest" }, params),
+      );
+    }
+  });
+
+  it("does not read every asset to answer the largest files", async () => {
+    let total = 0;
+    const read = await countAssetsRead(async () => {
+      const controller = controllerFor(context, { limit: "2" });
+      ({ total } = await controller.smartView("largest"));
+    });
+    expect(total).to.equal(536);
+    expect(read).to.be.lessThan(total);
   });
 
   it("reads whole rows only for the page it answers", async () => {

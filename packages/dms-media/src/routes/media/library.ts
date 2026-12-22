@@ -3,7 +3,7 @@ import { assert, assertValidation } from "@antelopejs/interface-api-util";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { UserModel } from "@antelopejs/interface-dms/auth/db";
 import { getMediaConfig } from "../../config";
-import type { MediaFolder } from "../../db";
+import type { MediaAsset, MediaFolder } from "../../db";
 import type { FolderVisibility } from "../../types";
 import {
   type AssetPredicate,
@@ -31,6 +31,7 @@ import {
   countMimetypes,
   countTypeGroups,
   loadAssetsById,
+  loadSortedIds,
   loadSortFields,
   pageAssets,
   typeGroupPredicate,
@@ -38,7 +39,7 @@ import {
 import { searchAssets, searchFolders, searchWords } from "../../library/search";
 import { folderPathName } from "../../services/listing";
 import {
-  newestFirst,
+  NEWEST_FIRST,
   SMART_VIEW_DEFAULT_SORTS,
   SMART_VIEWS,
 } from "../../library/smart-views";
@@ -256,11 +257,16 @@ export class MediaLibraryController extends MediaApiController {
       : SMART_VIEW_DEFAULT_SORTS[smartView];
     const pageQuery = { ...query, ...defaultSort };
     const page = viewQuery.newest
-      ? await this.answerRows(
+      ? this.answerAssets(
           context,
-          newestFirst(
-            await loadSortFields(context.assetModel, scope, where),
-          ).slice(0, viewQuery.newest),
+          await loadAssetsById(
+            context.assetModel,
+            await loadSortedIds(context.assetModel, scope, where, {
+              ...NEWEST_FIRST,
+              offset: 0,
+              limit: viewQuery.newest,
+            }),
+          ),
           pageQuery,
           starred.assetIds,
         )
@@ -442,19 +448,39 @@ export class MediaLibraryController extends MediaApiController {
     const model = context.assetModel;
     const type = query.type;
     const mimetypes = countMimetypes(model, scope, where);
-    const rows = type
+    const page = type
       ? mimetypes.then((counts) =>
-          loadSortFields(model, scope, [
-            ...where,
-            typeGroupPredicate(type, counts.keys()),
-          ]),
+          loadSortedIds(
+            model,
+            scope,
+            [...where, typeGroupPredicate(type, counts.keys())],
+            query,
+          ),
         )
-      : loadSortFields(model, scope, where);
-    const [counts, sortFields] = await Promise.all([mimetypes, rows]);
+      : loadSortedIds(model, scope, where, query);
+    const [counts, ids] = await Promise.all([mimetypes, page]);
     const all = [...counts.values()].reduce((sum, count) => sum + count, 0);
-    return this.answerPage(context, pageAssets(sortFields, query), starredIds, {
-      all,
-      ...countTypeGroups(counts),
+    const groups = countTypeGroups(counts);
+    return this.answerPage(
+      context,
+      {
+        assets: await loadAssetsById(model, ids),
+        total: type ? groups[type] : all,
+      },
+      starredIds,
+      { all, ...groups },
+    );
+  }
+
+  private answerAssets(
+    context: MediaRequestContext,
+    assets: MediaAsset[],
+    query: PageQuery,
+    starredIds: Set<string>,
+  ) {
+    return this.answerPage(context, pageAssets(assets, query), starredIds, {
+      all: assets.length,
+      ...countByTypeGroup(assets),
     });
   }
 
@@ -465,24 +491,27 @@ export class MediaLibraryController extends MediaApiController {
     query: PageQuery,
     starredIds: Set<string>,
   ) {
-    return this.answerPage(context, pageAssets(rows, query), starredIds, {
+    const page = pageAssets(rows, query);
+    const assets = await loadAssetsById(
+      context.assetModel,
+      page.assets.map((asset) => asset._id),
+    );
+    return this.answerPage(context, { ...page, assets }, starredIds, {
       all: rows.length,
       ...countByTypeGroup(rows),
     });
   }
 
-  private async answerPage<F>(
+  private answerPage<F>(
     context: MediaRequestContext,
-    page: AssetPage<AssetSortFields>,
+    page: AssetPage<MediaAsset>,
     starredIds: Set<string>,
     facets: F,
   ) {
-    const assets = await loadAssetsById(
-      context.assetModel,
-      page.assets.map((asset) => asset._id),
-    );
     return {
-      assets: assets.map((asset) => buildAssetDto(context, asset, starredIds)),
+      assets: page.assets.map((asset) =>
+        buildAssetDto(context, asset, starredIds),
+      ),
       total: page.total,
       facets,
     };
