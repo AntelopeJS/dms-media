@@ -84,7 +84,6 @@ const isDetailsShown = computed(() =>
     : layout.isDetailsDrawerOpen.value,
 );
 const isNarrow = computed(() => layout.width.value === "narrow");
-const isWide = computed(() => layout.width.value === "wide");
 
 watch(location, (next) => {
   if (next.kind !== "search") query.value = "";
@@ -238,7 +237,7 @@ defineExpose({ focusSearch: () => searchInput.value?.inputRef?.focus() });
       :model-value="query"
       icon="i-ph-magnifying-glass"
       size="sm"
-      :class="isWide ? 'w-64' : 'order-2 w-full'"
+      class="order-2 w-full @min-[1000px]/explorer:order-none @min-[1000px]/explorer:w-64"
       :placeholder="t('dms_media.search.placeholder')"
       :aria-label="t('dms_media.search.placeholder')"
       @update:model-value="onQueryInput(String($event))"
