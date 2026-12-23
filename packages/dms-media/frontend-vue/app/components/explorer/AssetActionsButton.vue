@@ -22,6 +22,7 @@ const items = computed(() =>
       tabindex="-1"
       :aria-label="t('dms_media.actions.more')"
       @click.stop
+      @keydown.enter.space.stop
     />
   </UDropdownMenu>
 </template>
