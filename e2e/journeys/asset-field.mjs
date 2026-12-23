@@ -5,6 +5,7 @@ import { check, image, pick, text } from "../media.mjs";
 import { boundFolder } from "./folders.mjs";
 import { fieldEntryJourneys } from "./parts/field-entries.mjs";
 import { pickerDestinationJourneys } from "./parts/picker-destinations.mjs";
+import { pickerPreviewJourneys } from "./parts/picker-preview.mjs";
 import { openPicker, pickerUploadJourneys } from "./parts/picker-uploads.mjs";
 
 /** @typedef {import("../media.mjs").Ctx} Ctx */
@@ -243,6 +244,7 @@ export const journeys = guarded([
   ...fieldEntryJourneys(),
   ...pickerUploadJourneys(),
   ...pickerDestinationJourneys(),
+  ...pickerPreviewJourneys(),
   {
     id: "a-refusal-speaks-the-members-language",
     title:

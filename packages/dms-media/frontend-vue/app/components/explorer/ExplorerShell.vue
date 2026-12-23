@@ -74,13 +74,14 @@ const commands = useExplorerCommands(library, {
     filePicker.value?.open();
   },
   preview: async (asset) => {
+    const listed = library.listing.assets.value;
     const shownId = await lightbox.open({
-      assets: library.listing.assets.value,
+      assets: listed.some((entry) => entry.id === asset.id) ? listed : [asset],
       startId: asset.id,
       canEdit: (entry: MediaAsset) =>
         props.mode === "browse" && commands.canWriteAsset(entry),
     });
-    if (shownId && shownId !== asset.id)
+    if (props.mode === "browse" && shownId && shownId !== asset.id)
       library.selection.select(shownId, { extend: false, toggle: false });
   },
 });
@@ -233,7 +234,9 @@ definePageShortcuts(
   () => ({
     u: onKey(() => isBrowse && commands.upload()),
     shift_n: onKey(() => isBrowse && commands.newFolder()),
-    " ": onKey(() => single.value && commands.preview(single.value)),
+    " ": (event: KeyboardEvent) => {
+      if (!event.repeat && single.value) commands.preview(single.value);
+    },
     enter: onKey(() => single.value && commands.openDetails(single.value)),
     e: onKey(() => single.value && commands.edit(single.value)),
     f2: onKey(
