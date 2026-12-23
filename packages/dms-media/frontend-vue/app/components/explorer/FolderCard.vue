@@ -16,7 +16,6 @@ const drop = useExplorerDrop();
 const format = useMediaFormat();
 const { t } = useI18n();
 
-/** In the picker or on a touch screen, one tap opens a folder: selecting one serves nothing there. */
 const opensOnClick = computed(
   () => library.mode === "pick" || layout.opensOnTap.value,
 );

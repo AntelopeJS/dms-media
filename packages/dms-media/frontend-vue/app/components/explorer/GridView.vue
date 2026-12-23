@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { MediaAsset } from "../../types/media";
-import ExplorerMenuArea from "./ExplorerMenuArea.vue";
 import AssetTile from "./AssetTile.vue";
+import ExplorerMenuArea from "./ExplorerMenuArea.vue";
 
 defineProps<{ assets: MediaAsset[] }>();
 const { library } = useExplorerContext();
