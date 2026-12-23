@@ -3,6 +3,7 @@ import type { MediaAsset, MediaFolder } from "../../types/media";
 import AssetThumb from "../shared/AssetThumb.vue";
 import FolderGlyph from "../shared/FolderGlyph.vue";
 import FolderMarkers from "../shared/FolderMarkers.vue";
+import AssetMenuArea from "./AssetMenuArea.vue";
 
 const props = defineProps<{ assets: MediaAsset[] }>();
 const { library, commands } = useExplorerContext();
@@ -115,20 +116,19 @@ watch(
           </UContextMenu>
         </li>
       </ul>
-      <ul
-        v-if="column.isCurrent && showFiles"
-        role="listbox"
-        :aria-multiselectable="library.remaining !== 1"
-        :aria-label="t('dms_media.explorer.files')"
-        :class="
-          column.folders.length && props.assets.length
-            ? 'border-default mt-1 border-t-thin pt-1'
-            : undefined
-        "
-        @keydown="navigation.onKeydown"
-      >
-        <li v-for="asset in props.assets" :key="asset.id" role="none">
-          <UContextMenu :items="commands.fileMenu(asset)">
+      <AssetMenuArea v-if="column.isCurrent && showFiles">
+        <ul
+          role="listbox"
+          :aria-multiselectable="library.remaining !== 1"
+          :aria-label="t('dms_media.explorer.files')"
+          :class="
+            column.folders.length && props.assets.length
+              ? 'border-default mt-1 border-t-thin pt-1'
+              : undefined
+          "
+          @keydown="navigation.onKeydown"
+        >
+          <li v-for="asset in props.assets" :key="asset.id" role="none">
             <div
               class="flex items-center gap-2 rounded-sm px-2 py-1 text-md outline-none focus-visible:ring-2 focus-visible:ring-(--ui-primary) focus-visible:ring-inset"
               :class="[
@@ -167,16 +167,16 @@ watch(
                 class="text-warning size-3.5"
               />
             </div>
-          </UContextMenu>
-        </li>
-        <li
-          v-if="props.assets.length === 0 && column.folders.length === 0"
-          role="none"
-          class="text-muted px-2 py-3 text-md"
-        >
-          {{ t("dms_media.explorer.no_files_here") }}
-        </li>
-      </ul>
+          </li>
+          <li
+            v-if="props.assets.length === 0 && column.folders.length === 0"
+            role="none"
+            class="text-muted px-2 py-3 text-md"
+          >
+            {{ t("dms_media.explorer.no_files_here") }}
+          </li>
+        </ul>
+      </AssetMenuArea>
     </div>
   </div>
 </template>

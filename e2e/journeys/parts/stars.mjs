@@ -116,6 +116,17 @@ async function starTheFile(ctx, tab, fixture) {
     ),
   ]);
   await tab.press("Escape");
+  await tab.page
+    .getByRole("option", { name: /^autre\.png/ })
+    .click({ button: "right", timeout: 15_000 });
+  await ctx.verify("the other file's menu is its own", [
+    tab.visible({ role: "menuitem", name: "Star", exact: true }),
+    tab.visible(
+      { role: "menuitem", name: "Remove star", exact: true },
+      { hidden: true },
+    ),
+  ]);
+  await tab.press("Escape");
 }
 
 /**
