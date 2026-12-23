@@ -4,7 +4,7 @@ import type { MaybeRefOrGetter, Ref } from "vue";
 type ShortcutMap = Exclude<Parameters<typeof defineShortcuts>[0], Ref>;
 
 function pressKeysOf(element: Element | null | undefined): string[] {
-  if (element?.matches("button")) return ["enter", " "];
+  if (element?.matches('button, [role="button"]')) return ["enter", " "];
   if (element?.matches("a[href]")) return ["enter"];
   return [];
 }
