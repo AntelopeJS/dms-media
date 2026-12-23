@@ -122,6 +122,7 @@ const UI_COMPONENTS = [
   "DmsSaveStatus",
   "UBadge",
   "UButton",
+  "UContextMenu",
   "UFormField",
   "UIcon",
   "UInput",

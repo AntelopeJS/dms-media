@@ -5,7 +5,7 @@ import type { ListColumn } from "../../composables/useMediaPrefs";
 import type { AssetSortKey, MediaAsset } from "../../types/media";
 import AssetThumb from "../shared/AssetThumb.vue";
 import AssetActionsButton from "./AssetActionsButton.vue";
-import AssetMenuArea from "./AssetMenuArea.vue";
+import ExplorerMenuArea from "./ExplorerMenuArea.vue";
 
 interface ColumnDefinition {
   id: ListColumn;
@@ -142,7 +142,7 @@ function toggleAll(): void {
 
 <template>
   <div v-if="assets.length" ref="wrapper" class="min-w-0">
-    <AssetMenuArea>
+    <ExplorerMenuArea>
       <DmsGridTable
         role="grid"
         :aria-multiselectable="library.remaining !== 1"
@@ -383,6 +383,6 @@ function toggleAll(): void {
           </tr>
         </template>
       </DmsGridTable>
-    </AssetMenuArea>
+    </ExplorerMenuArea>
   </div>
 </template>

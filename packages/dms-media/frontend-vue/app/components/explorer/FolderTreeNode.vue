@@ -12,7 +12,7 @@ const props = defineProps<{
   tabStopId?: string;
 }>();
 const emit = defineEmits<{ toggle: [string] }>();
-const { library, commands } = useExplorerContext();
+const { library } = useExplorerContext();
 const format = useMediaFormat();
 const drop = useExplorerDrop();
 const { t } = useI18n();
@@ -23,7 +23,6 @@ const isActive = computed(() => props.activeId === props.folder.id);
 const isDropTarget = computed(
   () => drop.hoverFolderId.value === props.folder.id,
 );
-const menu = computed(() => commands.folderMenu(props.folder));
 const countLabel = computed(() =>
   t(
     "dms_media.explorer.count_with_subfolders",
@@ -44,52 +43,51 @@ const countLabel = computed(() =>
     :tabindex="tabStopId === folder.id ? 0 : -1"
     :data-tree-id="folder.id"
   >
-    <UContextMenu :items="menu">
-      <div
-        class="group flex cursor-pointer items-center gap-1 rounded-md pe-2 text-md transition-colors"
-        :class="[
-          isActive
-            ? 'bg-(--dms-accent-tint) text-highlighted font-medium'
-            : 'text-default hover:bg-(--dms-bg-muted)',
-          isDropTarget && 'ring-primary ring-2 ring-inset',
-        ]"
-        :style="{ paddingInlineStart: `${depth * 14 + 4}px` }"
-        :draggable="drop.canDragFolder(folder)"
-        @click="library.openFolder(folder.id)"
-        @dragstart="drop.startFolderDrag($event, folder)"
-        @dragend="drop.endAssetDrag()"
-        @dragover="drop.onFolderDragOver($event, folder)"
-        @dragleave="drop.onFolderDragLeave(folder)"
-        @drop="drop.onFolderDrop($event, folder)"
+    <div
+      class="group flex cursor-pointer items-center gap-1 rounded-md pe-2 text-md transition-colors"
+      :class="[
+        isActive
+          ? 'bg-(--dms-accent-tint) text-highlighted font-medium'
+          : 'text-default hover:bg-(--dms-bg-muted)',
+        isDropTarget && 'ring-primary ring-2 ring-inset',
+      ]"
+      :style="{ paddingInlineStart: `${depth * 14 + 4}px` }"
+      :data-folder-id="folder.id"
+      :draggable="drop.canDragFolder(folder)"
+      @click="library.openFolder(folder.id)"
+      @dragstart="drop.startFolderDrag($event, folder)"
+      @dragend="drop.endAssetDrag()"
+      @dragover="drop.onFolderDragOver($event, folder)"
+      @dragleave="drop.onFolderDragLeave(folder)"
+      @drop="drop.onFolderDrop($event, folder)"
+    >
+      <span
+        v-if="children.length"
+        class="text-dimmed hover:text-highlighted flex size-5 shrink-0 items-center justify-center rounded-sm"
+        aria-hidden="true"
+        @click.stop="emit('toggle', folder.id)"
       >
-        <span
-          v-if="children.length"
-          class="text-dimmed hover:text-highlighted flex size-5 shrink-0 items-center justify-center rounded-sm"
-          aria-hidden="true"
-          @click.stop="emit('toggle', folder.id)"
-        >
-          <UIcon
-            :name="isOpen ? 'i-ph-caret-down' : 'i-ph-caret-right'"
-            class="size-3"
-          />
-        </span>
-        <span v-else class="w-5 shrink-0" />
-        <span class="flex min-w-0 flex-1 items-center gap-2 py-1.5 text-start">
-          <FolderGlyph :folder="folder" :open="isActive" />
-          <span class="truncate" :class="folder.shell && 'text-muted'">{{
-            folder.name
-          }}</span>
-          <FolderMarkers :folder="folder" />
-        </span>
-        <span
-          v-if="!folder.shell"
-          class="text-dimmed font-label text-xs"
-          :title="countLabel"
-        >
-          {{ format.formatNumber(folder.fileCount) }}
-        </span>
-      </div>
-    </UContextMenu>
+        <UIcon
+          :name="isOpen ? 'i-ph-caret-down' : 'i-ph-caret-right'"
+          class="size-3"
+        />
+      </span>
+      <span v-else class="w-5 shrink-0" />
+      <span class="flex min-w-0 flex-1 items-center gap-2 py-1.5 text-start">
+        <FolderGlyph :folder="folder" :open="isActive" />
+        <span class="truncate" :class="folder.shell && 'text-muted'">{{
+          folder.name
+        }}</span>
+        <FolderMarkers :folder="folder" />
+      </span>
+      <span
+        v-if="!folder.shell"
+        class="text-dimmed font-label text-xs"
+        :title="countLabel"
+      >
+        {{ format.formatNumber(folder.fileCount) }}
+      </span>
+    </div>
     <ul v-if="isOpen && children.length" role="group">
       <FolderTreeNode
         v-for="child in children"
