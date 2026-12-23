@@ -110,66 +110,63 @@ defineShortcuts({
     :open="open"
     fullscreen
     :title="asset?.name"
+    :close="false"
     :ui="{
       content: 'bg-(--dms-surface-card)',
+      header: 'items-center',
+      wrapper: 'min-w-0 flex-1',
+      title: 'truncate text-sm font-semibold tracking-normal',
+      description: 'mt-0 truncate text-xs',
       body: 'flex min-h-0 flex-1 items-center justify-center p-4 sm:p-6',
     }"
     @update:open="(open: boolean) => !open && close()"
   >
-    <template #header>
-      <div v-if="asset" class="flex min-w-0 flex-1 items-center gap-3">
-        <div class="min-w-0 flex-1">
-          <p class="text-highlighted truncate text-sm font-semibold">
-            {{ asset.name }}
-          </p>
-          <p class="text-muted truncate text-xs">
-            <span class="font-label">{{ position }}</span>
-            · {{ format.formatBytes(asset.size) }}
-            <template v-if="asset.width"
-              >·
-              {{ format.formatDimensions(asset.width, asset.height) }}</template
-            >
-            · {{ t(`dms_media.visibility.${asset.effectiveVisibility}`) }}
-          </p>
-        </div>
-        <UButton
-          v-if="canOpenInTab"
-          icon="i-ph-arrow-square-out"
-          color="neutral"
-          variant="outline"
-          size="sm"
-          :label="t('dms_media.asset_link.open_in_new_tab')"
-          @click="assetLink.openInNewTab(asset)"
-        />
-        <UButton
-          icon="i-ph-download-simple"
-          color="neutral"
-          variant="outline"
-          size="sm"
-          :label="t('dms_media.actions.download')"
-          @click="download"
-        />
-        <UButton
-          v-if="canEdit?.(asset) && isEditableAsset(asset)"
-          icon="i-ph-crop"
-          color="neutral"
-          variant="outline"
-          size="sm"
-          :label="t('dms_media.actions.edit_image')"
-          @click="edit"
-        >
-          <template #trailing><UKbd value="E" size="sm" /></template>
-        </UButton>
-        <UButton
-          icon="i-ph-x"
-          color="neutral"
-          variant="ghost"
-          size="sm"
-          square
-          :aria-label="t('dms_media.actions.close')"
-          @click="close"
-        />
-      </div>
+    <template v-if="asset" #description>
+      <span class="font-label">{{ position }}</span>
+      · {{ format.formatBytes(asset.size) }}
+      <template v-if="asset.width"
+        >· {{ format.formatDimensions(asset.width, asset.height) }}</template
+      >
+      · {{ t(`dms_media.visibility.${asset.effectiveVisibility}`) }}
+    </template>
+    <template v-if="asset" #actions>
+      <UButton
+        v-if="canOpenInTab"
+        icon="i-ph-arrow-square-out"
+        color="neutral"
+        variant="outline"
+        size="sm"
+        :label="t('dms_media.asset_link.open_in_new_tab')"
+        @click="assetLink.openInNewTab(asset)"
+      />
+      <UButton
+        icon="i-ph-download-simple"
+        color="neutral"
+        variant="outline"
+        size="sm"
+        :label="t('dms_media.actions.download')"
+        @click="download"
+      />
+      <UButton
+        v-if="canEdit?.(asset) && isEditableAsset(asset)"
+        icon="i-ph-crop"
+        color="neutral"
+        variant="outline"
+        size="sm"
+        :label="t('dms_media.actions.edit_image')"
+        @click="edit"
+      >
+        <template #trailing><UKbd value="E" size="sm" /></template>
+      </UButton>
+      <UButton
+        icon="i-ph-x"
+        color="neutral"
+        variant="ghost"
+        size="sm"
+        square
+        :aria-label="t('dms_media.actions.close')"
+        @click="close"
+      />
     </template>
     <template #body>
       <UButton
