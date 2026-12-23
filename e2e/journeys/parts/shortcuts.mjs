@@ -357,6 +357,25 @@ async function verifyMoveKey(ctx, tab, ids, parentId) {
 }
 
 /**
+ * Checks that Space on a folder card opens the folder and does not preview the selected file.
+ *
+ * @param {Ctx} ctx The journey context
+ * @param {Tab} tab A signed-in tab on the explorer
+ * @param {string} parentId The parent folder, which holds b.png and the card of the folder of c.png
+ * @returns {Promise<void>}
+ */
+async function verifyFolderCardSpace(ctx, tab, parentId) {
+  await tab.goto(`/modules/media/files?folder=${parentId}`);
+  await tab.visible({ role: "option", name: /^b\.png/ }, { timeoutMs: 20_000 });
+  await tab.page.getByRole("option", { name: /^b\.png/ }).click();
+  await tab.page.getByRole("button", { name: /^Clavier/ }).press("Space");
+  await ctx.verify("Space on a folder card opens the folder, not a preview", [
+    tab.visible({ role: "option", name: /^c\.png/ }, { timeoutMs: 10_000 }),
+    tab.visible({ role: "dialog" }, { hidden: true }),
+  ]);
+}
+
+/**
  * Checks that Delete removes a file, E opens the editor and Ctrl ↑ opens the parent folder.
  *
  * @param {Ctx} ctx The journey context
@@ -463,7 +482,7 @@ const shortcutsSelectAndView = {
 const shortcutsActOnFilesAndFolders = {
   id: "shortcuts-act-on-files-and-folders",
   title:
-    "Ctrl ↑ opens the parent folder, U opens the file picker, Shift N a new folder, Enter and Space press the focused button, F2 renames, M moves, Delete deletes and E opens the image editor",
+    "Ctrl ↑ opens the parent folder, U opens the file picker, Shift N a new folder, Enter and Space press the focused button, Space opens the focused folder card, F2 renames, M moves, Delete deletes and E opens the image editor",
   entryPoint: "/modules/media/files keyboard",
   async run(/** @type {Ctx} */ ctx) {
     const { tab, folderId, parentId, ids } = await explorerWithFiles(ctx);
@@ -471,6 +490,7 @@ const shortcutsActOnFilesAndFolders = {
     await verifyFocusedButtonKeys(ctx, tab);
     await verifyRenameKey(ctx, tab, ids);
     await verifyMoveKey(ctx, tab, ids, parentId);
+    await verifyFolderCardSpace(ctx, tab, parentId);
     await verifyDeleteEditorAndParentKeys(ctx, tab, folderId, parentId, ids);
   },
 };

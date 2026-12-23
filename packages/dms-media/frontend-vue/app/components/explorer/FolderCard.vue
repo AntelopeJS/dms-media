@@ -61,7 +61,7 @@ function toggleMenu(event: Event): void {
       @focus="emit('focus')"
       @click="onClick"
       @dblclick="library.openFolder(folder.id)"
-      @keydown.enter.prevent="library.openFolder(folder.id)"
+      @keydown.enter.space.prevent="library.openFolder(folder.id)"
     >
       <FolderGlyph :folder="folder" />
       <span class="text-highlighted min-w-0 flex-1 truncate font-medium">{{
