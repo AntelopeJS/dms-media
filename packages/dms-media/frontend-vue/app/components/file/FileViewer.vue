@@ -9,6 +9,17 @@ const format = useMediaFormat();
 const { t } = useI18n();
 const content = useShownContent(() => props.asset);
 const filmstrip = useTemplateRef<HTMLElement>("filmstrip");
+const VIEWER_HEIGHT_VH = 60;
+
+const reservedPhotoSize = computed(() => {
+  const { width, height, typeGroup } = props.asset;
+  if (typeGroup !== "image" || !width || !height) return undefined;
+  const ratio = width / height;
+  return {
+    aspectRatio: ratio,
+    width: `min(100%, ${width}px, ${VIEWER_HEIGHT_VH * ratio}vh)`,
+  };
+});
 
 watch(
   () => props.asset.id,
@@ -37,7 +48,8 @@ watch(
         v-else-if="content.kind === 'image' && content.url"
         :src="content.url"
         :alt="asset.alt || ''"
-        class="max-h-[60vh] max-w-full rounded-md object-contain shadow-lg"
+        class="max-h-[60vh] max-w-full rounded-md object-scale-down shadow-lg"
+        :style="reservedPhotoSize"
       />
       <iframe
         v-else-if="content.kind === 'frame' && content.url"
