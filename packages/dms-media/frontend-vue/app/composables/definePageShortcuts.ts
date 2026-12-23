@@ -4,7 +4,7 @@ import type { MaybeRefOrGetter, Ref } from "vue";
 type ShortcutMap = Exclude<Parameters<typeof defineShortcuts>[0], Ref>;
 
 function pressKeysOf(element: Element | null | undefined): string[] {
-  if (element?.matches('button, [role="button"]')) return ["enter", " "];
+  if (element?.matches("button")) return ["enter", " "];
   if (element?.matches("a[href]")) return ["enter"];
   return [];
 }
@@ -22,10 +22,11 @@ export function definePageShortcuts(
 ): void {
   const activeElement = useActiveElement();
   const isInOverlay = computed(() => {
-    const active = activeElement.value;
-    return (
-      isFocusInsideOverlay(active) && !toValue(host)?.contains(active ?? null)
-    );
+    const active = activeElement.value ?? null;
+    const hostElement = toValue(host) ?? null;
+    const isAroundHost =
+      hostElement?.contains(active) || active?.contains(hostElement);
+    return isFocusInsideOverlay(active) && !isAroundHost;
   });
   defineShortcuts(
     computed(() => {
