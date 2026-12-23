@@ -21,16 +21,18 @@ function pruneCachedUrls(now: number): void {
 }
 
 /**
- * Signed URL of a stored file, handed out again for half its lifetime: every
- * URL given away stays valid for at least that half, and repeated reads
- * neither mint (and persist) a storage token each time nor change address.
+ * Signed URL of a stored file, handed out again for `reuseSeconds`, half its
+ * lifetime by default: every URL given away stays valid for at least the rest,
+ * and repeated reads neither mint (and persist) a storage token each time nor
+ * change address.
  */
 export async function signedReadUrl(
   storageKey: string,
   storage: string | undefined,
   ttlSeconds = DEFAULT_TTL_SECONDS,
+  reuseSeconds = ttlSeconds / REUSE_FRACTION,
 ): Promise<string> {
-  const cacheKey = `${storage ?? ""}:${ttlSeconds}:${storageKey}`;
+  const cacheKey = `${storage ?? ""}:${ttlSeconds}:${reuseSeconds}:${storageKey}`;
   const now = Date.now();
   const cached = cachedUrls.get(cacheKey);
   if (cached && cached.reusableUntil > now) return cached.url;
@@ -38,7 +40,7 @@ export async function signedReadUrl(
   pruneCachedUrls(now);
   cachedUrls.set(cacheKey, {
     url: readUrl.url,
-    reusableUntil: now + (ttlSeconds * MS_PER_SECOND) / REUSE_FRACTION,
+    reusableUntil: now + reuseSeconds * MS_PER_SECOND,
   });
   return readUrl.url;
 }

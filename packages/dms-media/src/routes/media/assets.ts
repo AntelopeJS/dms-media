@@ -21,7 +21,13 @@ import { CreateReadUrl } from "@antelopejs/interface-file-storage";
 import { getMediaConfig } from "../../config";
 import { type MediaAsset, MediaAssetModel } from "../../db";
 import { ensureDerivative } from "../../derivatives";
-import { type MediaPresetConfig, SVG_MIMETYPE } from "../../presets";
+import { loadAssetsById } from "../../library/listing";
+import {
+  type MediaPresetConfig,
+  presetCacheKey,
+  SVG_MIMETYPE,
+} from "../../presets";
+import { signedReadUrl } from "../../read-urls";
 import {
   assetVisibilitySchema,
   moveAssetSchema,
@@ -33,11 +39,15 @@ import { PREVIEW_URL_TTL_SECONDS } from "./constants";
 import { type MediaRequestContext, requireFolderRight } from "./context";
 import { assertDerivableAsset, requirePreset } from "./delivery";
 import { buildAssetDto } from "./dto";
+import { parseDerivatives } from "./storage-keys";
 
 const MAX_SEARCH_RESULTS = 100;
 const MAX_LISTING_RESULTS = 1000;
 const THUMB_PRESET_ID = "thumb";
 const UNCROPPED_PRESET_ID = "preview";
+const DASHBOARD_KEEPS_PREVIEW_URL_SECONDS = 11 * 60 * 60;
+const PREVIEW_URL_REUSE_SECONDS =
+  (PREVIEW_URL_TTL_SECONDS - DASHBOARD_KEEPS_PREVIEW_URL_SECONDS) / 2;
 
 /** The text of a query value: `?name` and `?name=` give `true`, which reads as empty, like an absent value. */
 function queryText(value: QueryValue): string {
@@ -68,30 +78,23 @@ function previewPresetOf(
 
 async function buildPreviewEntry(
   context: MediaRequestContext,
-  assetId: string,
+  asset: MediaAsset,
   presets: PreviewPresets,
 ): Promise<[string, string] | null> {
-  const asset = await context.assetModel.get(assetId);
-  if (
-    !asset ||
-    asset.isDeleting ||
-    !context.access.readable.has(asset.folderId)
-  )
-    return null;
+  if (!context.access.readable.has(asset.folderId)) return null;
   if (!asset.mimetype.startsWith("image/")) return null;
   const preset = previewPresetOf(asset, presets);
   try {
-    const derivativeKey = await ensureDerivative(
-      context.assetModel,
-      asset,
-      preset,
-    );
-    const readUrl = await CreateReadUrl(
+    const derivativeKey =
+      parseDerivatives(asset)[presetCacheKey(preset)] ??
+      (await ensureDerivative(context.assetModel, asset, preset));
+    const url = await signedReadUrl(
       derivativeKey,
-      PREVIEW_URL_TTL_SECONDS,
       asset.storage,
+      PREVIEW_URL_TTL_SECONDS,
+      PREVIEW_URL_REUSE_SECONDS,
     );
-    return [assetId, readUrl.url];
+    return [asset._id, url];
   } catch {
     return null;
   }
@@ -135,8 +138,9 @@ export class MediaAssetsController extends MediaApiController {
       thumb,
       uncropped: presets.get(UNCROPPED_PRESET_ID),
     };
+    const assets = await loadAssetsById(context.assetModel, ids);
     const entries = await Promise.all(
-      ids.map((id) => buildPreviewEntry(context, id, previewPresets)),
+      assets.map((asset) => buildPreviewEntry(context, asset, previewPresets)),
     );
     const previews = Object.fromEntries(
       entries.filter((entry): entry is [string, string] => entry !== null),

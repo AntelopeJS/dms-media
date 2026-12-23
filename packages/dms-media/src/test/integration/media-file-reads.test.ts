@@ -33,7 +33,7 @@ async function scratchFolder(name: string): Promise<string> {
 
 function describeReadUrls(): void {
   describe("read URLs, previews and asset search", () => {
-    it("serves a read URL of five minutes for the original and a size, previews images only, lists every readable file, and searches by name and type", async () => {
+    it("serves a read URL of five minutes for the original and a size, previews images only at an address that stays the same, lists every readable file, and searches by name and type", async () => {
       const folder = await scratchFolder("Read URLs");
       try {
         const bytes = await solidPng(500, 400);
@@ -75,12 +75,16 @@ function describeReadUrls(): void {
         expect(renderedBytes.byteLength).to.be.greaterThan(0);
         expect(renderedBytes.equals(bytes)).to.equal(false);
 
-        const previews = await client.get(
-          `/api/media/previews?ids=${photo.id}&ids=${document.id}`,
-        );
-        expect(
-          Object.keys(readBody(previews, previewsBody).previews),
-        ).to.deep.equal([photo.id]);
+        const readPreviews = async () =>
+          readBody(
+            await client.get(
+              `/api/media/previews?ids=${photo.id}&ids=${document.id}`,
+            ),
+            previewsBody,
+          ).previews;
+        const previews = await readPreviews();
+        expect(Object.keys(previews)).to.deep.equal([photo.id]);
+        expect(await readPreviews()).to.deep.equal(previews);
 
         const listing = await client.get("/api/media/assets");
         const listed = readBody(
