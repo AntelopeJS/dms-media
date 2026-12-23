@@ -250,7 +250,7 @@ async function oldAnswer(
       const path = [...parent.path, parent._id]
         .map((id) => FOLDERS.find((entry) => entry._id === id)?.name ?? "")
         .join(" ");
-      const match = matchAsset(asset, words, path);
+      const match = matchAsset(asset, words, () => path);
       if (match) matchedOn.set(asset._id, match);
       return match !== undefined;
     });
