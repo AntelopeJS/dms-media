@@ -1,17 +1,23 @@
 <script setup lang="ts">
 import type { ApiDataResult } from "#dms-core/app/composables/auth/useApiData";
 import type { ReadUrl } from "../../composables/useMediaApi";
-import type { AssetDetails } from "../../types/media";
+import type { AssetDetails, MediaAsset } from "../../types/media";
 import AltTextField from "../shared/AltTextField.vue";
 import AssetThumb from "../shared/AssetThumb.vue";
 import FolderGlyph from "../shared/FolderGlyph.vue";
 import FolderMarkers from "../shared/FolderMarkers.vue";
 
+const props = defineProps<{
+  /** The file a picker's drawer stepped to, shown in place of the one chosen. */
+  steppedAsset?: MediaAsset;
+}>();
 const { library, commands } = useExplorerContext();
 const format = useMediaFormat();
 const { t } = useI18n();
 
-const asset = computed(() => library.selection.focusedAsset.value);
+const asset = computed(
+  () => props.steppedAsset ?? library.selection.focusedAsset.value,
+);
 const selectedCount = computed(
   () => library.selection.selectedAssets.value.length,
 );
