@@ -4,13 +4,11 @@ import type {
   RoleModel,
   TenantMemberModel,
 } from "@antelopejs/interface-dms/db";
-import { GetEffectiveUserPermissions } from "@antelopejs/interface-dms/permissions";
 import { getRequestTenantId } from "@antelopejs/interface-dms/request-tenant";
 import type { User } from "@antelopejs/interface-dms/auth/db";
 import {
   type AclActor,
   type FolderAccess,
-  filterGrantablePermissions,
   resolveFolderAccess,
   resolveRootRights,
 } from "../../acl";
@@ -20,6 +18,7 @@ import { OWNER_WILDCARD_PERMISSION } from "../../constants";
 import type { MediaAssetModel, MediaFolder, MediaFolderModel } from "../../db";
 import type { MediaEventAuthor } from "../../library/events";
 import type { AclRight } from "../../types";
+import { resolveActor } from "./folder-reader";
 
 export interface ActorAccessDeps {
   tenantId: string;
@@ -70,15 +69,7 @@ const HTTP_FORBIDDEN = 403;
 export async function resolveActorAccess(
   deps: ActorAccessDeps,
 ): Promise<ActorAccess> {
-  const member = await deps.memberModel.getByUser(deps.user._id);
-  const roleIds = member?.roleIds ?? [];
-  const rawPermissions = await GetEffectiveUserPermissions(
-    deps.user,
-    deps.tenantId,
-    roleIds,
-    deps.roleModel,
-  );
-  const permissions = await filterGrantablePermissions(rawPermissions);
+  const { permissions, roleIds } = await resolveActor(deps);
   return loadFolderAccess(
     deps.tenantId,
     deps.folderModel,

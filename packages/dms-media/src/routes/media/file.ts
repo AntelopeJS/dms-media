@@ -17,9 +17,8 @@ import {
 import { GetPermissionId } from "@antelopejs/interface-dms/page";
 import { OWNER_WILDCARD_PERMISSION } from "../../constants";
 import { MediaPresetsPage } from "../../pages/manage";
-import { requireReadableAsset } from "./assets";
-import type { MediaRequestContext } from "./context";
 import { buildDeliveryPath, resolveEffectiveVisibility } from "./dto";
+import { resolveReadableFile } from "./folder-reader";
 import { MediaApiController } from "./controller";
 
 const FILE_TEXTS = "$dms_media.file";
@@ -150,13 +149,13 @@ export function buildDeliveryNotice(
 }
 
 function canOpenPage(
-  context: MediaRequestContext,
+  permissions: ReadonlySet<string>,
   page: typeof MediaPresetsPage,
 ): boolean {
   const permissionId = GetPermissionId(page);
   return (
-    context.permissions.has(OWNER_WILDCARD_PERMISSION) ||
-    (permissionId !== undefined && context.permissions.has(permissionId))
+    permissions.has(OWNER_WILDCARD_PERMISSION) ||
+    (permissionId !== undefined && permissions.has(permissionId))
   );
 }
 
@@ -217,8 +216,7 @@ export class MediaFileController extends MediaApiController {
 
   @Get("/assets/:assetId/information")
   async information(@Parameter("assetId", "param") assetId: string) {
-    const context = await this.resolveContext();
-    const asset = await requireReadableAsset(context, assetId);
+    const { asset } = await resolveReadableFile(this, assetId);
     return {
       items: buildFileInformation(asset, await uploaderName(asset)),
     };
@@ -226,28 +224,25 @@ export class MediaFileController extends MediaApiController {
 
   @Get("/assets/:assetId/delivery")
   async delivery(@Parameter("assetId", "param") assetId: string) {
-    const context = await this.resolveContext();
-    const asset = await requireReadableAsset(context, assetId);
+    const { asset, permissions } = await resolveReadableFile(this, assetId);
     return {
       items: buildDeliveryLinks(
         asset,
         await this.publicOrigin(),
-        canOpenPage(context, MediaPresetsPage),
+        canOpenPage(permissions, MediaPresetsPage),
       ),
     };
   }
 
   @Get("/assets/:assetId/delivery/notice")
   async deliveryNotice(@Parameter("assetId", "param") assetId: string) {
-    const context = await this.resolveContext();
-    const asset = await requireReadableAsset(context, assetId);
-    return buildDeliveryNotice(asset, context.foldersById.get(asset.folderId));
+    const { asset, folder } = await resolveReadableFile(this, assetId);
+    return buildDeliveryNotice(asset, folder);
   }
 
   @Get("/assets/:assetId/tab-counts")
   async tabCounts(@Parameter("assetId", "param") assetId: string) {
-    const context = await this.resolveContext();
-    const asset = await requireReadableAsset(context, assetId);
+    const { asset } = await resolveReadableFile(this, assetId);
     return { delivery: countDeliveryLinks(asset) };
   }
 }

@@ -26,7 +26,7 @@ import {
   PUBLIC_READ_URL_TTL_SECONDS,
   PUBLIC_REDIRECT_CACHE_CONTROL,
 } from "./constants";
-import { resolveActorAccess } from "./context";
+import { resolveFolderReader } from "./folder-reader";
 import { isActiveContent } from "./delivery-headers";
 import { openPublicCors, streamStoredFile } from "./delivery-stream";
 import { resolveEffectiveVisibility } from "./dto";
@@ -58,18 +58,17 @@ async function assertUserReadsFolder(
   folderId: string,
   folderModel: MediaFolderModel,
 ): Promise<void> {
-  const { access } = await resolveActorAccess({
-    tenantId,
-    user,
-    folderModel,
-    roleModel: GetModel(RoleModel, tenantId),
-    memberModel: GetModel(TenantMemberModel, tenantId),
-  });
-  assert(
-    access.readable.has(folderId),
-    HTTP_FORBIDDEN,
-    "$dms_media.refusals.asset_read_denied",
+  const { folder } = await resolveFolderReader(
+    {
+      tenantId,
+      user,
+      folderModel,
+      roleModel: GetModel(RoleModel, tenantId),
+      memberModel: GetModel(TenantMemberModel, tenantId),
+    },
+    folderId,
   );
+  assert(folder, HTTP_FORBIDDEN, "$dms_media.refusals.asset_read_denied");
 }
 
 function isPageNavigation(ctx: RequestContext): boolean {
