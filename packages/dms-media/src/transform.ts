@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { DeleteFile } from "@antelopejs/interface-file-storage";
-import sharp from "sharp";
+import sharp, { type Region } from "sharp";
 import { cleanupAssetFiles, updateAssetMedia } from "./asset-lifecycle";
 import type { MediaAsset, MediaAssetModel } from "./db";
 import { downloadStorageBytes, uploadStorageBytes } from "./derivatives";
@@ -64,7 +64,7 @@ const EXIF_ORIENTATION_AXIS_SWAP_THRESHOLD = 5;
 export function cropToPixels(
   crop: CropRegion,
   dimensions: PixelDimensions,
-): sharp.Region {
+): Region {
   const left = Math.min(
     Math.round(crop.x * dimensions.width),
     dimensions.width - MIN_CROP_PIXELS,

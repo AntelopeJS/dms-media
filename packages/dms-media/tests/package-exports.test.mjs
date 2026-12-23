@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -23,6 +24,23 @@ void test("the exports map names the entry's types", () => {
   const types = manifest.exports["."].types;
   assert.equal(path.normalize(types), path.normalize(manifest.types));
   assert.ok(existsSync(path.join(root, types)), `${types} is built`);
+});
+
+void test("a project in ES modules that checks its libraries compiles against the entry's types", () => {
+  const options =
+    "--noEmit --strict --skipLibCheck false --target esnext --module esnext --moduleResolution bundler --types node";
+  const { status, stdout } = spawnSync(
+    process.execPath,
+    [
+      require.resolve("typescript/bin/tsc"),
+      "--ignoreConfig",
+      ...options.split(" "),
+      manifest.types,
+    ],
+    { cwd: root, encoding: "utf8" },
+  );
+  assert.equal(stdout, "");
+  assert.equal(status, 0);
 });
 
 void test("the manifest stays reachable", () => {
