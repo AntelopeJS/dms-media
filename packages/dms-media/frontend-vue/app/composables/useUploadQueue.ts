@@ -453,14 +453,18 @@ function dismiss(id: string): void {
   removeWhere((item) => item.id === id && isFinal(item));
 }
 
+function listen<T>(registered: Set<T>, listener: T): () => void {
+  if (import.meta.env.SSR) return () => undefined;
+  registered.add(listener);
+  return () => registered.delete(listener);
+}
+
 function onUploaded(listener: UploadListener): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
+  return listen(listeners, listener);
 }
 
 function onBatchSettled(listener: BatchListener): () => void {
-  batchListeners.add(listener);
-  return () => batchListeners.delete(listener);
+  return listen(batchListeners, listener);
 }
 
 const activeCount = computed(

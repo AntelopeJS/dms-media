@@ -1,3 +1,7 @@
+import { setImmediate as nextTurn } from "node:timers/promises";
+import { setFlagsFromString } from "node:v8";
+import { runInNewContext } from "node:vm";
+import { defineComponent } from "vue";
 import { describe, expect, it } from "vitest";
 import {
   serverRender,
@@ -15,6 +19,8 @@ import PresetCards from "../app/components/PresetCards.vue";
 import RecentFiles from "../app/components/RecentFiles.vue";
 import UploadQueue from "../app/components/UploadQueue.vue";
 import UploadStrip from "../app/components/UploadStrip.vue";
+import { useAssetFieldUploads } from "../app/composables/useAssetFieldUploads";
+import { useFieldFolders } from "../app/composables/useFieldFolders";
 import type { MediaAsset, MediaFolder } from "../app/types/media";
 
 const RIGHTS = { read: true, write: true, manage: true };
@@ -315,6 +321,58 @@ describe("server render: the library, the editor and the fields hand over their 
     expect(page.reads).toEqual(["GET /api/media/bindings/demo.cover/folder"]);
     expect(page.handed).toEqual(page.reads);
     expect(page.html).toContain("Demo covers");
+  });
+});
+
+setFlagsFromString("--expose-gc");
+
+/** Renders `component` once, then others after it: whether what `respond` answered to it is still held. */
+async function isHeldAfterRender(
+  component: Parameters<typeof serverRender>[0],
+): Promise<boolean> {
+  const answers: WeakRef<object>[] = [];
+  await serverRender(
+    component,
+    {},
+    {
+      url: "/modules/media/files?folder=catalog",
+      respond: (read) => {
+        const answer = backend(read);
+        answers.push(new WeakRef(answer));
+        return answer;
+      },
+    },
+  );
+  expect(answers).not.toHaveLength(0);
+  await render(component);
+  await render(component);
+  await nextTurn();
+  runInNewContext("gc()");
+  return answers.some((answer) => answer.deref() !== undefined);
+}
+
+const UploadFieldProbe = defineComponent({
+  setup() {
+    const { boundFolder } = useFieldFolders("demo.cover");
+    useAssetFieldUploads({
+      accept: () => undefined,
+      destination: () =>
+        boundFolder.value
+          ? { folderId: boundFolder.value.id, folderName: "" }
+          : null,
+      room: () => undefined,
+      onUploaded: () => undefined,
+    });
+    return () => boundFolder.value?.name ?? "";
+  },
+});
+
+describe("server render: the server forgets a page once it is sent", () => {
+  it.each([
+    ["library", Explorer],
+    ["media field", UploadFieldProbe],
+  ])("%s", async (_, component) => {
+    expect(await isHeldAfterRender(component)).toBe(false);
   });
 });
 

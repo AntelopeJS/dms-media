@@ -280,19 +280,25 @@ defineExpose({
 <template>
   <div
     ref="root"
-    class="dms-card relative flex h-full min-h-140 flex-col overflow-hidden"
+    class="dms-card @container/explorer relative flex h-full min-h-140 flex-col overflow-hidden"
     @dragenter="drop.onShellDragEnter"
     @dragleave="drop.onShellDragLeave"
     @dragover.prevent
     @drop="onContentDrop"
   >
     <ExplorerToolbar ref="toolbar" @toggle-details="toggleDetails" />
-    <div class="flex min-h-0 flex-1">
+    <div
+      class="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] @min-[700px]/explorer:grid-cols-[15rem_minmax(0,1fr)]"
+      :class="
+        prefs.showDetails &&
+        '@min-[1000px]/explorer:grid-cols-[15rem_minmax(0,1fr)_20rem]'
+      "
+    >
       <ExplorerSidebar
         v-if="layout.hasInlineSidebar.value"
-        class="border-default w-60 shrink-0 border-e-thin"
+        class="border-default border-e-thin @max-[700px]/explorer:hidden"
       />
-      <main class="flex min-w-0 flex-1 flex-col">
+      <main class="flex min-h-0 min-w-0 flex-col">
         <BulkBar v-if="isBrowse && selected.length > 1" />
         <ExplorerHeader v-else />
         <div
@@ -304,7 +310,7 @@ defineExpose({
       </main>
       <ExplorerInspector
         v-if="layout.hasInlineDetails.value && prefs.showDetails"
-        class="border-default w-80 shrink-0 border-s-thin"
+        class="border-default border-s-thin @max-[1000px]/explorer:hidden"
       />
     </div>
     <USlideover

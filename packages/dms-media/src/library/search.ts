@@ -39,15 +39,15 @@ function containsEvery(haystack: string, words: string[]): boolean {
 export function matchAsset(
   asset: Pick<MediaAsset, "name" | "alt">,
   words: string[],
-  folderPath = "",
+  folderPathOf: () => string = () => "",
 ): SearchMatch | undefined {
   if (words.length === 0) return "name";
   const name = normalizeSearchText(asset.name);
-  const path = normalizeSearchText(folderPath);
   const alt = normalizeSearchText(asset.alt ?? "");
   const own = `${name} ${alt}`;
-  if (!containsEvery(`${own} ${path}`, words)) return undefined;
   if (!words.some((word) => own.includes(word))) return undefined;
+  const path = normalizeSearchText(folderPathOf());
+  if (!containsEvery(`${own} ${path}`, words)) return undefined;
   return containsEvery(`${name} ${path}`, words) ? "name" : "alt";
 }
 
@@ -63,7 +63,7 @@ export function searchAssets<T extends Pick<MediaAsset, "name" | "alt">>(
   const words = searchWords(term);
   const hits: AssetSearchHit<T>[] = [];
   for (const asset of assets) {
-    const matchedOn = matchAsset(asset, words, folderPathOf(asset));
+    const matchedOn = matchAsset(asset, words, () => folderPathOf(asset));
     if (matchedOn) hits.push({ asset, matchedOn });
   }
   return hits;

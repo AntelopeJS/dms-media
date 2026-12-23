@@ -4,6 +4,8 @@ import type { DropdownMenuItem } from "@nuxt/ui";
 import type { ListColumn } from "../../composables/useMediaPrefs";
 import type { AssetSortKey, MediaAsset } from "../../types/media";
 import AssetThumb from "../shared/AssetThumb.vue";
+import AssetActionsButton from "./AssetActionsButton.vue";
+import AssetMenuArea from "./AssetMenuArea.vue";
 
 interface ColumnDefinition {
   id: ListColumn;
@@ -39,7 +41,7 @@ const COLUMN_MIN_PX = 110;
 const NEWEST_FIRST: AssetSortKey[] = ["date", "size"];
 
 defineProps<{ assets: MediaAsset[] }>();
-const { library, commands } = useExplorerContext();
+const { library } = useExplorerContext();
 const interactions = useAssetInteractions();
 const navigation = useAssetNavigation();
 const drop = useExplorerDrop();
@@ -140,94 +142,92 @@ function toggleAll(): void {
 
 <template>
   <div v-if="assets.length" ref="wrapper" class="min-w-0">
-    <DmsGridTable
-      role="grid"
-      :aria-multiselectable="library.remaining !== 1"
-      :aria-label="t('dms_media.explorer.files')"
-      :aria-rowcount="library.listing.total.value + 1"
-      @keydown="onGridKeydown"
-    >
-      <template #thead>
-        <tr>
-          <th class="w-10 py-2 ps-2 text-start">
-            <UCheckbox
-              v-if="library.mode === 'browse'"
-              :model-value="allSelected"
-              :aria-label="t('dms_media.actions.select_all')"
-              @update:model-value="toggleAll"
-            />
-          </th>
-          <th class="py-2 text-start" :aria-sort="sortState('name')">
-            <UButton
-              color="neutral"
-              variant="link"
-              size="xs"
-              class="text-dimmed hover:text-highlighted inline-flex items-center gap-1 text-2xs font-semibold uppercase hover:decoration-transparent"
-              @click="sortBy('name')"
-            >
-              {{ t("dms_media.columns.name") }}
-              <UIcon
-                v-if="sortState('name')"
-                :name="
-                  sortState('name') === 'ascending'
-                    ? 'i-ph-arrow-up'
-                    : 'i-ph-arrow-down'
-                "
-                class="size-3"
+    <AssetMenuArea>
+      <DmsGridTable
+        role="grid"
+        :aria-multiselectable="library.remaining !== 1"
+        :aria-label="t('dms_media.explorer.files')"
+        :aria-rowcount="library.listing.total.value + 1"
+        @keydown="onGridKeydown"
+      >
+        <template #thead>
+          <tr>
+            <th class="w-10 py-2 ps-2 text-start">
+              <UCheckbox
+                v-if="library.mode === 'browse'"
+                :model-value="allSelected"
+                :aria-label="t('dms_media.actions.select_all')"
+                @update:model-value="toggleAll"
               />
-            </UButton>
-          </th>
-          <th
-            v-for="column in columns"
-            :key="column.id"
-            class="py-2 whitespace-nowrap"
-            :class="
-              column.align === 'end' ? 'pe-3 text-end' : 'pe-2 text-start'
-            "
-            :aria-sort="sortState(column.sort)"
-          >
-            <UButton
-              v-if="column.sort"
-              color="neutral"
-              variant="link"
-              size="xs"
-              class="text-dimmed hover:text-highlighted inline-flex items-center gap-1 text-2xs font-semibold uppercase hover:decoration-transparent"
-              @click="sortBy(column.sort)"
-            >
-              {{ t(column.labelKey) }}
-              <UIcon
-                v-if="sortState(column.sort)"
-                :name="
-                  sortState(column.sort) === 'ascending'
-                    ? 'i-ph-arrow-up'
-                    : 'i-ph-arrow-down'
-                "
-                class="size-3"
-              />
-            </UButton>
-            <template v-else>{{ t(column.labelKey) }}</template>
-          </th>
-          <th class="w-10 py-1 pe-2 text-end">
-            <UDropdownMenu :items="columnMenu">
+            </th>
+            <th class="py-2 text-start" :aria-sort="sortState('name')">
               <UButton
-                icon="i-ph-columns-plus-right"
                 color="neutral"
-                variant="ghost"
+                variant="link"
                 size="xs"
-                square
-                :aria-label="t('dms_media.columns.choose')"
-              />
-            </UDropdownMenu>
-          </th>
-        </tr>
-      </template>
-      <template #tbody>
-        <UContextMenu
-          v-for="asset in assets"
-          :key="asset.id"
-          :items="commands.fileMenu(asset)"
-        >
+                class="text-dimmed hover:text-highlighted inline-flex items-center gap-1 text-2xs font-semibold uppercase hover:decoration-transparent"
+                @click="sortBy('name')"
+              >
+                {{ t("dms_media.columns.name") }}
+                <UIcon
+                  v-if="sortState('name')"
+                  :name="
+                    sortState('name') === 'ascending'
+                      ? 'i-ph-arrow-up'
+                      : 'i-ph-arrow-down'
+                  "
+                  class="size-3"
+                />
+              </UButton>
+            </th>
+            <th
+              v-for="column in columns"
+              :key="column.id"
+              class="py-2 whitespace-nowrap"
+              :class="
+                column.align === 'end' ? 'pe-3 text-end' : 'pe-2 text-start'
+              "
+              :aria-sort="sortState(column.sort)"
+            >
+              <UButton
+                v-if="column.sort"
+                color="neutral"
+                variant="link"
+                size="xs"
+                class="text-dimmed hover:text-highlighted inline-flex items-center gap-1 text-2xs font-semibold uppercase hover:decoration-transparent"
+                @click="sortBy(column.sort)"
+              >
+                {{ t(column.labelKey) }}
+                <UIcon
+                  v-if="sortState(column.sort)"
+                  :name="
+                    sortState(column.sort) === 'ascending'
+                      ? 'i-ph-arrow-up'
+                      : 'i-ph-arrow-down'
+                  "
+                  class="size-3"
+                />
+              </UButton>
+              <template v-else>{{ t(column.labelKey) }}</template>
+            </th>
+            <th class="w-10 py-1 pe-2 text-end">
+              <UDropdownMenu :items="columnMenu">
+                <UButton
+                  icon="i-ph-columns-plus-right"
+                  color="neutral"
+                  variant="ghost"
+                  size="xs"
+                  square
+                  :aria-label="t('dms_media.columns.choose')"
+                />
+              </UDropdownMenu>
+            </th>
+          </tr>
+        </template>
+        <template #tbody>
           <tr
+            v-for="asset in assets"
+            :key="asset.id"
             class="transition-colors outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ui-primary) focus-visible:outline-solid"
             :class="[
               interactions.isSelected(asset)
@@ -378,22 +378,11 @@ function toggleAll(): void {
               >
             </td>
             <td class="py-1.5 pe-2">
-              <UDropdownMenu :items="commands.fileMenu(asset)">
-                <UButton
-                  icon="i-ph-dots-three"
-                  color="neutral"
-                  variant="ghost"
-                  size="xs"
-                  square
-                  tabindex="-1"
-                  :aria-label="t('dms_media.actions.more')"
-                  @click.stop
-                />
-              </UDropdownMenu>
+              <AssetActionsButton :asset="asset" />
             </td>
           </tr>
-        </UContextMenu>
-      </template>
-    </DmsGridTable>
+        </template>
+      </DmsGridTable>
+    </AssetMenuArea>
   </div>
 </template>
