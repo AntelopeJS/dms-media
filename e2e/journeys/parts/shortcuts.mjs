@@ -235,6 +235,38 @@ async function verifyUploadAndNewFolderKeys(ctx, tab) {
 }
 
 /**
+ * Checks that Enter and Space press the focused button while a file is selected, and neither opens nor previews that file.
+ *
+ * @param {Ctx} ctx The journey context
+ * @param {Tab} tab A signed-in tab on the explorer
+ * @returns {Promise<void>}
+ */
+async function verifyFocusedButtonKeys(ctx, tab) {
+  await tab.page.getByRole("option", { name: /^a\.png/ }).click();
+  const newFolder = tab.page.getByRole("button", {
+    name: "New folder",
+    exact: true,
+  });
+  await newFolder.press("Enter");
+  await ctx.verify("Enter on New folder opens its dialog, not the file", [
+    tab.visible({ role: "dialog", name: "New folder" }, { timeoutMs: 10_000 }),
+    tab.at(/^\/modules\/media\/files$/),
+  ]);
+  await tab.press("Escape");
+  const upload = tab.page.getByRole("button", { name: /^Upload/ });
+  const picker = await openFilePicker(tab, () => upload.press("Space"), 5000);
+  const dialogs = await tab.page.getByRole("dialog").count();
+  await ctx.verify("Space on Upload opens the file picker, not a preview", [
+    check(
+      "Space clicks the explorer's file input once",
+      picker.clicks === 1,
+      picker.clicks,
+    ),
+    check("and no preview opens", dialogs === 0, dialogs),
+  ]);
+}
+
+/**
  * Checks that F2 renames a file.
  *
  * @param {Ctx} ctx The journey context
@@ -431,11 +463,12 @@ const shortcutsSelectAndView = {
 const shortcutsActOnFilesAndFolders = {
   id: "shortcuts-act-on-files-and-folders",
   title:
-    "Ctrl ↑ opens the parent folder, U opens the file picker, Shift N a new folder, F2 renames, M moves, Delete deletes and E opens the image editor",
+    "Ctrl ↑ opens the parent folder, U opens the file picker, Shift N a new folder, Enter and Space press the focused button, F2 renames, M moves, Delete deletes and E opens the image editor",
   entryPoint: "/modules/media/files keyboard",
   async run(/** @type {Ctx} */ ctx) {
     const { tab, folderId, parentId, ids } = await explorerWithFiles(ctx);
     await verifyUploadAndNewFolderKeys(ctx, tab);
+    await verifyFocusedButtonKeys(ctx, tab);
     await verifyRenameKey(ctx, tab, ids);
     await verifyMoveKey(ctx, tab, ids, parentId);
     await verifyDeleteEditorAndParentKeys(ctx, tab, folderId, parentId, ids);
