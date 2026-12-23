@@ -65,6 +65,36 @@ async function seedRenameScene(ctx) {
 }
 
 /**
+ * Opens the menus of two cards from the keyboard, each named after its folder, and closes them with Escape.
+ *
+ * @param {Ctx} ctx The journey context
+ * @param {RenameScene} scene The tab and what it shows
+ * @returns {Promise<void>}
+ */
+async function openMenusByKeyboard(ctx, scene) {
+  const { tab, alphaName, takenName } = scene;
+  for (const name of [alphaName, takenName]) {
+    const label = `More actions for ${name}`;
+    const button = tab.page.getByRole("button", { name: label, exact: true });
+    await button.press("Enter");
+    await ctx.verify("Enter on a card's button opens that folder's menu", [
+      tab.visible({ role: "menu", name: label, exact: true }),
+      tab.visible({ role: "menuitem", name: "Rename", exact: true }),
+    ]);
+    await tab.press("Escape");
+    await ctx.verify("Escape closes it", [
+      tab.visible({ role: "menu", name: label, exact: true }, { hidden: true }),
+    ]);
+    const focused = await button.evaluate(
+      (element) => element === document.activeElement,
+    );
+    await ctx.verify("the focus is back on the card's button", [
+      check("the button has focus", focused, focused),
+    ]);
+  }
+}
+
+/**
  * Renames a folder in its dialog, which refuses a taken name and a forbidden character.
  *
  * @param {Ctx} ctx The journey context
@@ -220,10 +250,11 @@ async function moveTheFolder(ctx, scene) {
 const aFoldersMenuRenamesAndMovesIt = {
   id: "a-folders-menu-renames-and-moves-it",
   title:
-    "a folder card's menu renames the folder in a dialog that refuses a taken name and forbidden characters before it asks, and moves it to the folder picked in a tree; the tree and the folder's files read back the same",
+    "a folder card's menu opens from the keyboard and gives the focus back, renames the folder in a dialog that refuses a taken name and forbidden characters before it asks, and moves it to the folder picked in a tree; the tree and the folder's files read back the same",
   entryPoint: "/modules/media/files folder menu: Rename, Move to…",
   async run(/** @type {Ctx} */ ctx) {
     const scene = await seedRenameScene(ctx);
+    await openMenusByKeyboard(ctx, scene);
     await renameTheFolder(ctx, scene);
     await moveTheFolder(ctx, scene);
   },

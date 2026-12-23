@@ -2,6 +2,7 @@
 import { ROOT_DROP_ID } from "../../composables/library/useExplorerDrop";
 import type { MediaFolder, SmartView } from "../../types/media";
 import FolderGlyph from "../shared/FolderGlyph.vue";
+import ExplorerMenuArea from "./ExplorerMenuArea.vue";
 import FolderTreeNode from "./FolderTreeNode.vue";
 
 const { library, commands } = useExplorerContext();
@@ -243,57 +244,59 @@ function onTreeFocus(event: FocusEvent): void {
           />
         </UTooltip>
       </div>
-      <ul
-        role="tree"
-        :aria-label="t('dms_media.explorer.locations')"
-        @keydown="onTreeKeydown"
-        @focusin="onTreeFocus"
-      >
-        <li
-          v-if="!layout.scopeFolderId"
-          role="treeitem"
-          aria-level="1"
-          :aria-label="t('dms_media.library.root')"
-          :aria-selected="location.kind === 'root'"
-          :tabindex="tabStopId === ROOT_DROP_ID ? 0 : -1"
-          :data-tree-id="ROOT_DROP_ID"
-          class="rounded-md outline-none focus-visible:ring-2 focus-visible:ring-(--ui-primary) focus-visible:ring-inset"
-          @click="library.openFolder(null)"
-          @dragover="drop.onRootDragOver"
-          @dragleave="drop.onRootDragLeave"
-          @drop="drop.onRootDrop"
+      <ExplorerMenuArea>
+        <ul
+          role="tree"
+          :aria-label="t('dms_media.explorer.locations')"
+          @keydown="onTreeKeydown"
+          @focusin="onTreeFocus"
         >
-          <div
-            class="flex w-full cursor-pointer items-center gap-2 rounded-md py-1.5 ps-1 pe-2 text-md"
-            :class="[
-              location.kind === 'root'
-                ? 'bg-(--dms-accent-tint) text-highlighted font-medium'
-                : 'text-default hover:bg-(--dms-bg-muted)',
-              drop.hoverFolderId.value === ROOT_DROP_ID &&
-                'ring-primary ring-2 ring-inset',
-            ]"
+          <li
+            v-if="!layout.scopeFolderId"
+            role="treeitem"
+            aria-level="1"
+            :aria-label="t('dms_media.library.root')"
+            :aria-selected="location.kind === 'root'"
+            :tabindex="tabStopId === ROOT_DROP_ID ? 0 : -1"
+            :data-tree-id="ROOT_DROP_ID"
+            class="rounded-md outline-none focus-visible:ring-2 focus-visible:ring-(--ui-primary) focus-visible:ring-inset"
+            @click="library.openFolder(null)"
+            @dragover="drop.onRootDragOver"
+            @dragleave="drop.onRootDragLeave"
+            @drop="drop.onRootDrop"
           >
-            <span class="w-5" />
-            <UIcon name="i-ph-house" class="text-muted size-4" />
-            <span class="flex-1 text-start">{{
-              t("dms_media.library.root")
-            }}</span>
-            <span class="text-dimmed font-label text-xs">
-              {{ format.formatNumber(tree?.root.fileCount ?? 0) }}
-            </span>
-          </div>
-        </li>
-        <FolderTreeNode
-          v-for="folder in roots"
-          :key="folder.id"
-          :folder="folder"
-          :depth="1"
-          :expanded="expanded"
-          :active-id="activeId"
-          :tab-stop-id="tabStopId"
-          @toggle="toggle"
-        />
-      </ul>
+            <div
+              class="flex w-full cursor-pointer items-center gap-2 rounded-md py-1.5 ps-1 pe-2 text-md"
+              :class="[
+                location.kind === 'root'
+                  ? 'bg-(--dms-accent-tint) text-highlighted font-medium'
+                  : 'text-default hover:bg-(--dms-bg-muted)',
+                drop.hoverFolderId.value === ROOT_DROP_ID &&
+                  'ring-primary ring-2 ring-inset',
+              ]"
+            >
+              <span class="w-5" />
+              <UIcon name="i-ph-house" class="text-muted size-4" />
+              <span class="flex-1 text-start">{{
+                t("dms_media.library.root")
+              }}</span>
+              <span class="text-dimmed font-label text-xs">
+                {{ format.formatNumber(tree?.root.fileCount ?? 0) }}
+              </span>
+            </div>
+          </li>
+          <FolderTreeNode
+            v-for="folder in roots"
+            :key="folder.id"
+            :folder="folder"
+            :depth="1"
+            :expanded="expanded"
+            :active-id="activeId"
+            :tab-stop-id="tabStopId"
+            @toggle="toggle"
+          />
+        </ul>
+      </ExplorerMenuArea>
       <p
         v-if="tree && roots.length === 0"
         class="text-muted px-2.5 py-2 text-md"

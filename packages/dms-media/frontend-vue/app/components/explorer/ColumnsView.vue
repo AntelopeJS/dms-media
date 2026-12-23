@@ -3,10 +3,10 @@ import type { MediaAsset, MediaFolder } from "../../types/media";
 import AssetThumb from "../shared/AssetThumb.vue";
 import FolderGlyph from "../shared/FolderGlyph.vue";
 import FolderMarkers from "../shared/FolderMarkers.vue";
-import AssetMenuArea from "./AssetMenuArea.vue";
+import ExplorerMenuArea from "./ExplorerMenuArea.vue";
 
 const props = defineProps<{ assets: MediaAsset[] }>();
-const { library, commands } = useExplorerContext();
+const { library } = useExplorerContext();
 const interactions = useAssetInteractions();
 const navigation = useAssetNavigation();
 const layout = useExplorerLayout();
@@ -76,9 +76,9 @@ watch(
       class="border-default flex shrink-0 flex-col overflow-y-auto border-e-thin p-1 last:border-e-0"
       :class="column.isCurrent && showFiles ? 'w-72' : 'w-60'"
     >
-      <ul :aria-label="t('dms_media.explorer.folders')">
-        <li v-for="folder in column.folders" :key="folder.id">
-          <UContextMenu :items="commands.folderMenu(folder)">
+      <ExplorerMenuArea>
+        <ul :aria-label="t('dms_media.explorer.folders')">
+          <li v-for="folder in column.folders" :key="folder.id">
             <UButton
               color="neutral"
               variant="link"
@@ -92,6 +92,7 @@ watch(
               :aria-current="
                 column.activeId === folder.id ? 'location' : undefined
               "
+              :data-folder-id="folder.id"
               :draggable="drop.canDragFolder(folder)"
               @click="library.openFolder(folder.id)"
               @dragstart="drop.startFolderDrag($event, folder)"
@@ -113,11 +114,10 @@ watch(
               >
               <UIcon name="i-ph-caret-right" class="text-dimmed size-3" />
             </UButton>
-          </UContextMenu>
-        </li>
-      </ul>
-      <AssetMenuArea v-if="column.isCurrent && showFiles">
+          </li>
+        </ul>
         <ul
+          v-if="column.isCurrent && showFiles"
           role="listbox"
           :aria-multiselectable="library.remaining !== 1"
           :aria-label="t('dms_media.explorer.files')"
@@ -176,7 +176,7 @@ watch(
             {{ t("dms_media.explorer.no_files_here") }}
           </li>
         </ul>
-      </AssetMenuArea>
+      </ExplorerMenuArea>
     </div>
   </div>
 </template>
