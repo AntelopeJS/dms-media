@@ -5,6 +5,7 @@ import { check, image, pick, text } from "../media.mjs";
 import { boundFolder } from "./folders.mjs";
 import { fieldEntryJourneys } from "./parts/field-entries.mjs";
 import { pickerDestinationJourneys } from "./parts/picker-destinations.mjs";
+import { pickerDrawerJourneys } from "./parts/picker-drawer.mjs";
 import { pickerPreviewJourneys } from "./parts/picker-preview.mjs";
 import { openPicker, pickerUploadJourneys } from "./parts/picker-uploads.mjs";
 
@@ -244,6 +245,7 @@ export const journeys = guarded([
   ...fieldEntryJourneys(),
   ...pickerUploadJourneys(),
   ...pickerDestinationJourneys(),
+  ...pickerDrawerJourneys(),
   ...pickerPreviewJourneys(),
   {
     id: "a-refusal-speaks-the-members-language",

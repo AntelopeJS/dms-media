@@ -4,7 +4,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import "./fixtures/serverRender";
 import { useExplorerDetailsDrawer } from "../app/composables/library/useExplorerDetailsDrawer";
 import type { ExplorerLayout } from "../app/composables/library/useExplorerLayout";
-import type { DrawerRowHeader } from "#dms-ui/app/composables/containers/types";
+import type {
+  DrawerPatch,
+  DrawerRowHeader,
+} from "#dms-ui/app/composables/containers/types";
 
 interface OpenedDrawer {
   options: {
@@ -13,9 +16,7 @@ interface OpenedDrawer {
     rowHeader: DrawerRowHeader;
   };
   close: ReturnType<typeof vi.fn>;
-  patch: ReturnType<
-    typeof vi.fn<(options: { rowHeader: DrawerRowHeader }) => void>
-  >;
+  patch: ReturnType<typeof vi.fn<(options: DrawerPatch) => void>>;
   settle: () => Promise<void>;
 }
 
@@ -38,7 +39,7 @@ function openDrawer(options: OpenedDrawer["options"]) {
   const drawer: OpenedDrawer = {
     options,
     close: vi.fn(() => resolve()),
-    patch: vi.fn<(options: { rowHeader: DrawerRowHeader }) => void>(),
+    patch: vi.fn<(options: DrawerPatch) => void>(),
     settle: async () => {
       resolve();
       await result;
@@ -55,7 +56,7 @@ const FILES: TestFile[] = [
   { id: "c", name: "c.jpg" },
 ];
 
-function setup(isWide = false) {
+function setup(isWide = false, mode: "browse" | "pick" = "browse") {
   const isInline = ref(isWide);
   const layout: ExplorerLayout = {
     width: computed(() => (isInline.value ? "wide" : "narrow")),
@@ -76,7 +77,11 @@ function setup(isWide = false) {
       ? assets.value.find((file) => file.id === selectedIds.value[0])
       : undefined,
   );
-  const library = { listing: { assets }, selection: { focusedAsset, select } };
+  const library = {
+    mode,
+    listing: { assets },
+    selection: { focusedAsset, select },
+  };
   const scope = effectScope();
   scope.run(() => useExplorerDetailsDrawer(layout, library));
   return { layout, isInline, scope, selectedIds, select };
@@ -168,7 +173,41 @@ describe("details drawer", () => {
     expect(select).toHaveBeenCalledWith("b", { extend: false, toggle: false });
     await nextTick();
     const patched = firstDrawer().patch.mock.lastCall?.[0];
-    expect(patched?.rowHeader.title).toBe("b.pdf");
-    expect(patched?.rowHeader.navigation?.index).toBe(1);
+    expect(patched?.rowHeader?.title).toBe("b.pdf");
+    expect(patched?.rowHeader?.navigation?.index).toBe(1);
+  });
+
+  it("steps through a picker's files without choosing them, until the choice changes", async () => {
+    const { layout, selectedIds, select } = setup(false, "pick");
+    selectedIds.value = ["a"];
+    await toggle(layout, true);
+    firstDrawer().options.rowHeader.navigation?.next();
+    await nextTick();
+    const stepped = firstDrawer().patch.mock.lastCall?.[0];
+    expect(select).not.toHaveBeenCalled();
+    expect(stepped?.rowHeader?.title).toBe("b.pdf");
+    expect(stepped?.componentOptions).toEqual({ steppedAsset: FILES[1] });
+    stepped?.rowHeader?.navigation?.next();
+    await nextTick();
+    expect(firstDrawer().patch.mock.lastCall?.[0].rowHeader?.title).toBe(
+      "c.jpg",
+    );
+    selectedIds.value = ["b"];
+    await nextTick();
+    const chosen = firstDrawer().patch.mock.lastCall?.[0];
+    expect(chosen?.rowHeader?.title).toBe("b.pdf");
+    expect(chosen?.componentOptions).toEqual({ steppedAsset: undefined });
+  });
+
+  it("opens a picker's drawer on the chosen file again after it stepped away", async () => {
+    const { layout, selectedIds } = setup(false, "pick");
+    selectedIds.value = ["a"];
+    await toggle(layout, true);
+    firstDrawer().options.rowHeader.navigation?.next();
+    await nextTick();
+    await firstDrawer().settle();
+    await toggle(layout, true);
+    expect(opened).toHaveLength(2);
+    expect(opened[1]?.options.rowHeader.title).toBe("a.png");
   });
 });

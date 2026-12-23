@@ -465,6 +465,31 @@ const theDetailsDrawerStepsThroughTheFiles = {
 };
 
 /** @type {{ id: string, title: string, entryPoint: string, run: (ctx: Ctx) => Promise<void> }} */
+const thePreviewIsNamedAfterItsFile = {
+  id: "the-preview-is-named-after-its-file",
+  title:
+    "the preview's dialog has the name of the file it shows, and its arrows change the name with the file",
+  entryPoint: "/modules/media/files preview",
+  async run(/** @type {Ctx} */ ctx) {
+    const { tab } = await explorerWithFiles(ctx);
+    await tab.press("Space");
+    await ctx.verify("the preview is named a.png", [
+      tab.visible(
+        { role: "dialog", name: "a.png", exact: true },
+        { timeoutMs: 10_000 },
+      ),
+    ]);
+    await tab.press("ArrowRight");
+    await ctx.verify("→ names it b.png", [
+      tab.visible(
+        { role: "dialog", name: "b.png", exact: true },
+        { timeoutMs: 10_000 },
+      ),
+    ]);
+  },
+};
+
+/** @type {{ id: string, title: string, entryPoint: string, run: (ctx: Ctx) => Promise<void> }} */
 const shortcutsSelectAndView = {
   id: "shortcuts-select-and-view",
   title:
@@ -503,6 +528,7 @@ const shortcutsActOnFilesAndFolders = {
 export function shortcutJourneys() {
   return [
     theDetailsDrawerStepsThroughTheFiles,
+    thePreviewIsNamedAfterItsFile,
     shortcutsSelectAndView,
     shortcutsActOnFilesAndFolders,
   ];
