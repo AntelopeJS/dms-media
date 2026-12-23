@@ -1,5 +1,33 @@
 # Changelog
 
+## v0.13.3
+
+[compare changes](https://github.com/AntelopeJS/dms-media/compare/v0.13.2...v0.13.3)
+
+### 🔥 Performance
+
+- **dms-media:** Stop the server memory leak and speed up the library ([#349](https://github.com/AntelopeJS/dms-media/pull/349))
+
+### 🩹 Fixes
+
+- **dms-media:** Name the crop type as ES modules see it ([#350](https://github.com/AntelopeJS/dms-media/pull/350))
+
+### 💅 Refactors
+
+- **dms-media:** Remove the last four @ts-expect-error ([#346](https://github.com/AntelopeJS/dms-media/pull/346))
+
+### 📦 Build
+
+- **deps:** Update the AntelopeJS module locks ([#348](https://github.com/AntelopeJS/dms-media/pull/348))
+
+### 🏡 Chore
+
+- **deps:** Update antelopejs packages ([#347](https://github.com/AntelopeJS/dms-media/pull/347))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.13.2
 
 [compare changes](https://github.com/AntelopeJS/dms-media/compare/v0.13.1...v0.13.2)
