@@ -1,5 +1,36 @@
 # Changelog
 
+## v0.14.0
+
+[compare changes](https://github.com/AntelopeJS/dms-media/compare/v0.13.3...v0.14.0)
+
+### 🚀 Enhancements
+
+- Run on dms 0.32.0 and interface-dms 0.22.0 ([#357](https://github.com/AntelopeJS/dms-media/pull/357))
+
+### 🔥 Performance
+
+- **dms-media:** Share the folder menus of the library ([#351](https://github.com/AntelopeJS/dms-media/pull/351))
+
+### 🩹 Fixes
+
+- **dms-media:** Let Enter and Space press the focused button ([#352](https://github.com/AntelopeJS/dms-media/pull/352))
+- **dms-media:** Open a folder card with Space ([#353](https://github.com/AntelopeJS/dms-media/pull/353))
+- **dms-media:** Preview the chosen file in the picker ([#354](https://github.com/AntelopeJS/dms-media/pull/354))
+- **dms-media:** Keep the chosen file in a narrow picker ([#355](https://github.com/AntelopeJS/dms-media/pull/355))
+
+### 📦 Build
+
+- **deps:** Update the AntelopeJS module locks ([#356](https://github.com/AntelopeJS/dms-media/pull/356))
+
+#### ⚠️ Breaking Changes
+
+- Run on dms 0.32.0 and interface-dms 0.22.0 ([#357](https://github.com/AntelopeJS/dms-media/pull/357))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.13.3
 
 [compare changes](https://github.com/AntelopeJS/dms-media/compare/v0.13.2...v0.13.3)
