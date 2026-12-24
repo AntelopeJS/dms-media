@@ -1,3 +1,4 @@
+import { AutomationRegistrationLifecycle } from "@antelopejs/interface-dms/utils/registration-lifecycle";
 import { observeMediaEvents } from "../library/events";
 import { createFileAction } from "./actions/create-file";
 import { createReadUrlAction } from "./actions/create-read-url";
@@ -20,7 +21,6 @@ import { deliveryUrlData } from "./data/delivery-url";
 import { typeGroupData } from "./data/type-group";
 import { notifyMediaEvent } from "./media-events";
 import { useProcedureOriginReader } from "./origin";
-import { AutomationRegistrationLifecycle } from "./registration-lifecycle";
 import { fileDeletedTrigger } from "./triggers/file-deleted";
 import { filePublishedTrigger } from "./triggers/file-published";
 import { fileUploadedTrigger } from "./triggers/file-uploaded";
