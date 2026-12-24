@@ -1,5 +1,31 @@
 # Changelog
 
+## v0.10.0
+
+[compare changes](https://github.com/AntelopeJS/dms-media/compare/interface-v0.9.1...interface-v0.10.0)
+
+### 🚀 Enhancements
+
+- Run on dms 0.32.0 and interface-dms 0.22.0 ([#357](https://github.com/AntelopeJS/dms-media/pull/357))
+
+### 📦 Build
+
+- **deps:** Update the AntelopeJS module locks ([#339](https://github.com/AntelopeJS/dms-media/pull/339))
+
+### 🏡 Chore
+
+- **deps:** Update antelopejs packages ([#340](https://github.com/AntelopeJS/dms-media/pull/340))
+- Org performance gains ([#345](https://github.com/AntelopeJS/dms-media/pull/345))
+- **deps:** Update antelopejs packages ([#347](https://github.com/AntelopeJS/dms-media/pull/347))
+
+#### ⚠️ Breaking Changes
+
+- Run on dms 0.32.0 and interface-dms 0.22.0 ([#357](https://github.com/AntelopeJS/dms-media/pull/357))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.9.1
 
 [compare changes](https://github.com/AntelopeJS/dms-media/compare/interface-v0.9.0...interface-v0.9.1)
