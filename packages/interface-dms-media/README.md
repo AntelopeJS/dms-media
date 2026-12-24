@@ -83,7 +83,7 @@ The interface needs a `@antelopejs/dms-media` release that implements this versi
 | ---------------------------- | --------- | ----------- |
 | `@antelopejs/interface-api`  | `~0.4.0`  | `0.4.0`     |
 | `@antelopejs/interface-core` | `~0.5.2`  | `0.5.5`     |
-| `@antelopejs/interface-dms`  | `~0.21.0` | `0.21.7`    |
+| `@antelopejs/interface-dms`  | `~0.22.0` | `0.22.0`    |
 
 <!-- antelopejs-docs-compat:end -->
 
@@ -101,3 +101,10 @@ This package lives in the [`AntelopeJS/dms-media`](https://github.com/AntelopeJS
 ## License
 
 [Apache-2.0](./LICENSE)
+
+## Requirements
+
+<!-- antelopejs-docs-node:start -->
+
+This package requires Node.js `>=24`.
+<!-- antelopejs-docs-node:end -->

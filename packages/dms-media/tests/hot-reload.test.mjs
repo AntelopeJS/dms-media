@@ -158,6 +158,10 @@ function projectConfig(mongoUrl, storagePath) {
         ),
         config: { url: mongoUrl, database: "dms-media-reload-test" },
       },
+      "event-store-database": packageSource(
+        "@antelopejs/event-store-database",
+        STACK_MODULES["@antelopejs/event-store-database"],
+      ),
       "auth-jwt": {
         ...packageSource(
           "@antelopejs/auth-jwt",

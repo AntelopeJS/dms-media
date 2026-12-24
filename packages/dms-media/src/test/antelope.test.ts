@@ -148,6 +148,13 @@ export default defineConfig({
         version: STACK_MODULES["@antelopejs/mongodb"],
       },
     },
+    "event-store-database": {
+      source: {
+        type: "package",
+        package: "@antelopejs/event-store-database",
+        version: STACK_MODULES["@antelopejs/event-store-database"],
+      },
+    },
     "auth-jwt": {
       source: {
         type: "package",
