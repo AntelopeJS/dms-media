@@ -2,7 +2,7 @@ import { expect } from "chai";
 import { DEFAULT_ROOT_ACL } from "../../acl/defaults";
 import { configureMediaModule, getMediaConfig } from "../../config";
 import { DEFAULT_PRESETS } from "../../presets";
-import type { AclEntry } from "../../types";
+import type { AclEntry } from "@antelopejs/interface-dms-media";
 
 const CUSTOM_ROOT_ACL: AclEntry[] = [
   { subject: { kind: "role", id: "curators" }, rights: ["read"] },

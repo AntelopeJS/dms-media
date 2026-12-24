@@ -2,7 +2,7 @@ import type { AxiosInstance, AxiosResponse } from "axios";
 import { expect } from "chai";
 import sharp from "sharp";
 import { z } from "zod";
-import type { AclEntry } from "../../types";
+import type { AclEntry } from "@antelopejs/interface-dms-media";
 import { type UploadedAsset, uploadAsset } from "./assets";
 import { createdBody, readBody } from "./bodies";
 import { writeFolderAcl } from "./folders";

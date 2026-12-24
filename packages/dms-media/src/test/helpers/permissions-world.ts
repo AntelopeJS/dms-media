@@ -1,14 +1,16 @@
 import type { AxiosInstance } from "axios";
 import { assert, expect } from "chai";
 import { z } from "zod";
-import { RegisterAssetBinding } from "@antelopejs/interface-dms-media";
+import {
+  type AclEntry,
+  RegisterAssetBinding,
+} from "@antelopejs/interface-dms-media";
 import {
   configureMediaModule,
   type DmsMediaConfig,
   getMediaConfig,
 } from "../../config";
 import { MEDIA_PAGE_PERMISSION } from "../../pages/files";
-import type { AclEntry } from "../../types";
 import { createdBody, readBody } from "../helpers/bodies";
 import {
   type UploadedAsset,

@@ -1,7 +1,11 @@
 import { Logging } from "@antelopejs/interface-core/logging";
 import type { MediaFolder } from "../db/tables";
 import { isObject, isString } from "../guards";
-import type { AclEntry, AclRight, AclSubject } from "../types";
+import type {
+  AclEntry,
+  AclRight,
+  AclSubject,
+} from "@antelopejs/interface-dms-media";
 
 function isAclRight(value: unknown): value is AclRight {
   return value === "read" || value === "write" || value === "manage";

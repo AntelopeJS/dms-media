@@ -1,7 +1,7 @@
 import { DEFAULT_ROOT_ACL } from "./acl/defaults";
 import { DEFAULT_PRESETS, type MediaPresetConfig } from "./presets";
 import { PRIVATE_READ_URL_TTL_SECONDS } from "./routes/media/constants";
-import type { AclEntry } from "./types";
+import type { AclEntry } from "@antelopejs/interface-dms-media";
 
 /**
  * File types the library accepts by default: images, video, audio, PDF,

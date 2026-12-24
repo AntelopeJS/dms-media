@@ -17,7 +17,7 @@ import { getMediaConfig } from "../../config";
 import { OWNER_WILDCARD_PERMISSION } from "../../constants";
 import type { MediaAssetModel, MediaFolder, MediaFolderModel } from "../../db";
 import type { MediaEventAuthor } from "../../library/events";
-import type { AclRight } from "../../types";
+import type { AclRight } from "@antelopejs/interface-dms-media";
 import { resolveActor } from "./folder-reader";
 
 export interface ActorAccessDeps {

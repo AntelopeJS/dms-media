@@ -1,6 +1,10 @@
 import { OWNER_WILDCARD_PERMISSION } from "../constants";
 import type { MediaFolder } from "../db/tables";
-import type { AclEntry, AclRight, AclSubjectKind } from "../types";
+import type {
+  AclEntry,
+  AclRight,
+  AclSubjectKind,
+} from "@antelopejs/interface-dms-media";
 import { parseFolderAcl } from "./entries";
 
 export interface AclActor {

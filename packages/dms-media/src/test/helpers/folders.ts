@@ -4,7 +4,7 @@ import type { AxiosInstance } from "axios";
 import { z } from "zod";
 import { parseFolderAcl, serializeAcl } from "../../acl";
 import { MediaFolderModel } from "../../db";
-import type { AclEntry } from "../../types";
+import type { AclEntry } from "@antelopejs/interface-dms-media";
 
 /** The folder's own ACL as stored, or `undefined` when it inherits. */
 export async function readFolderAcl(

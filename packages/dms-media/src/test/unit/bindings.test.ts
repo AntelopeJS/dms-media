@@ -7,7 +7,7 @@ import {
 import { CustomComponent } from "@antelopejs/interface-dms/base/custom";
 import { expect } from "chai";
 import { buildBindingAcl } from "../../bindings";
-import type { AclEntry } from "../../types";
+import type { AclEntry } from "@antelopejs/interface-dms-media";
 
 @RegisterPage()
 class BindingProbePage extends PageController("binding-probe", {

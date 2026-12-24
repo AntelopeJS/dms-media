@@ -1,4 +1,4 @@
-import type { AclEntry } from "../types";
+import type { AclEntry } from "@antelopejs/interface-dms-media";
 
 /**
  * The root grants nothing by default: owners hold every right through the

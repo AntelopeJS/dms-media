@@ -1,7 +1,7 @@
 import { expect } from "chai";
 import { parseFolderAcl, serializeAcl } from "../../../acl/entries";
 import type { MediaFolder } from "../../../db/tables";
-import type { AclEntry } from "../../../types";
+import type { AclEntry } from "@antelopejs/interface-dms-media";
 import { folder } from "../library/fixtures";
 
 const READ_ENTRY: AclEntry = {
