@@ -79,11 +79,11 @@ The interface needs a `@antelopejs/dms-media` release that implements this versi
 
 <!-- antelopejs-docs-compat:start -->
 
-| Package                      | Supported | Tested with |
-| ---------------------------- | --------- | ----------- |
-| `@antelopejs/interface-api`  | `~0.4.0`  | `0.4.0`     |
-| `@antelopejs/interface-core` | `~0.5.2`  | `0.5.5`     |
-| `@antelopejs/interface-dms`  | `~0.22.0` | `0.22.0`    |
+| Package                      | Supported | Tested with                                                           |
+| ---------------------------- | --------- | --------------------------------------------------------------------- |
+| `@antelopejs/interface-api`  | `~0.4.0`  | `0.4.0`                                                               |
+| `@antelopejs/interface-core` | `~0.5.2`  | `0.5.5`                                                               |
+| `@antelopejs/interface-dms`  | `~0.22.0` | `https://pkg.pr.new/AntelopeJS/dms/@antelopejs/interface-dms@ea49de4` |
 
 <!-- antelopejs-docs-compat:end -->
 
