@@ -65,8 +65,13 @@ const theCleanUpAndTheToolbarTellTheTime = {
       const match = /Updated (\d+) s ago/.exec(shown);
       return match ? Number(match[1]) : /just now|now/i.test(shown) ? 0 : -1;
     };
-    await tab.page.waitForTimeout(8000);
-    const later = await age();
+    const readsAgainWithinMs = 30_000;
+    const deadline = Date.now() + readsAgainWithinMs;
+    let later = await age();
+    while (later < 6 && Date.now() < deadline) {
+      await tab.page.waitForTimeout(500);
+      later = await age();
+    }
     await uploaded(ctx, {
       folderId: folder.id,
       name: "tic.png",
