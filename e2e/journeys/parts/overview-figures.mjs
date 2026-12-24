@@ -59,6 +59,7 @@ const theCleanUpAndTheToolbarTellTheTime = {
       const shown =
         (await tab.page
           .getByText(/Updated .* ago/)
+          .filter({ visible: true })
           .first()
           .textContent({ timeout: 10_000 })
           .catch(() => "")) ?? "";

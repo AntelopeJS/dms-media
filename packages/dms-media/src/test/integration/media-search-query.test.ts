@@ -13,6 +13,7 @@ const SKIPPED = 150;
 const MATCHING = 120;
 const LIMIT = 100;
 
+/** An asset row. An unsorted read answers in insertion or id order, so ids sort as inserted. */
 function asset(
   id: string,
   name: string,
@@ -57,10 +58,10 @@ describe("[integration] streaming asset search", () => {
     await model.insert([
       asset("hidden", "İmage", HIDDEN),
       ...Array.from({ length: SKIPPED }, (_, id) =>
-        asset(`skip-${id}`, "unrelated"),
+        asset(`a-skipped-${id}`, "unrelated"),
       ),
       ...Array.from({ length: MATCHING }, (_, id) =>
-        asset(`match-${id}`, "İmage"),
+        asset(`b-match-${id}`, "İmage"),
       ),
     ]);
     await other.insert([asset("other", "İmage")]);

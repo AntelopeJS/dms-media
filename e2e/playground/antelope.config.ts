@@ -129,7 +129,7 @@ export default defineConfig({
       source: {
         type: "package",
         package: "@antelopejs/dms",
-        version: "0.31.16",
+        version: "0.32.0",
       },
       config: {
         homepage: "/modules",
@@ -156,7 +156,7 @@ export default defineConfig({
       source: {
         type: "package",
         package: "@antelopejs/mongodb",
-        version: "1.9.2",
+        version: "1.9.4",
       },
       config: {
         url: process.env.MONGO_URL ?? "mongodb://localhost:27017",
@@ -164,6 +164,13 @@ export default defineConfig({
       },
       importOverrides: [],
       disabledExports: [],
+    },
+    "event-store-database": {
+      source: {
+        type: "package",
+        package: "@antelopejs/event-store-database",
+        version: "0.1.0",
+      },
     },
     "auth-jwt": {
       source: {
@@ -203,7 +210,7 @@ export default defineConfig({
       source: {
         type: "package",
         package: "@antelopejs/api",
-        version: "1.8.1",
+        version: "1.9.0",
       },
       config: {
         servers: [{ protocol: "http", port: preferredApiPort }],
