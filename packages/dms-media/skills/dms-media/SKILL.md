@@ -13,14 +13,14 @@ Owner pages under `/modules/media` (overview, files, uploads, file, editor, acti
 they reach media through `AssetType` fields on project pages. User docs: `docs/` of this package, published at
 https://dms.antelopejs.com/docs/modules/media.
 Overview, uploads and activity are `live` pages (shared `rememberKey: "media"`) opening on the DMS `pageToolbar({ period: false })`
-(last read + Direct / Pause, block id `toolbar`); the upload history table is `liveHold` with `whileOnScreen: false`: it holds only while the page is paused. Needs interface-dms with `base/page-toolbar`.
+(last read + Live / Pause, block id `toolbar`); the upload history table is `liveHold` with `whileOnScreen: false`: it holds only while the page is paused. Needs interface-dms with `base/page-toolbar`.
 Every data block carries `realtimeTopic: MEDIA_LIBRARY_TOPIC`; custom components refresh through `onLibraryChange` (DMS
 `usePageLiveRefresh`, so Pause holds them). Announcements are coalesced and carry `payload.count` (changes they stand for).
 
 ## Setup
 
 - The DMS backend, renderer and `@antelopejs/interface-dms-media` releases the module runs on are in the README compatibility block
-  and, for the renderer, in `engines["@antelopejs/dms-frontend"]` of `frontend-vue/package.json`. Media 0.4 uses media interface 0.2; Media 0.3 is the DMS 0.8 line.
+  and, for the renderer, in `engines["@antelopejs/dms-frontend"]` of `frontend-vue/package.json`.
 - `ajs project modules add @antelopejs/dms-media`, plus an `interface-file-storage` module (`file-storage-local`).
 - Set the storage's `baseUrl` and the module's `publicBaseUrl` to `${@api.API_PUBLIC_BASE_URL}`, and list every
   dashboard origin in the api module's `cors.allowedOrigins`: the browser `PUT`s files straight to the storage.

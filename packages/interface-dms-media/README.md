@@ -69,7 +69,7 @@ RegisterHook(Hook.TENANT_BEING_PROVISIONED, async ({ tenantId }) => {
 });
 ```
 
-Both declarations require `tenantId` in TypeScript, and reject a missing, empty or whitespace-only value at runtime before any write. They do not check that the caller may act on that tenant. Call them from a `Hook.TENANT_BEING_PROVISIONED` handler, as [When to call](./docs/1.index.md#when-to-call) explains.
+Both declarations require `tenantId` in TypeScript, and reject a missing, empty or whitespace-only value at runtime before any write. They do not check that the caller may act on that tenant. Call them from a `Hook.TENANT_BEING_PROVISIONED` handler, as [Ship folders and files as code](https://dms.antelopejs.com/docs/modules/media/extending#ship-folders-and-files-as-code) explains.
 
 The interface also exports the option, declaration and ACL types: `AssetTypeOptions`, `AssetPickerComponentOptions`, `AssetBindingConfig`, `AssetBindingField`, `AssetPermissionMapping`, `MediaFolderDeclaration`, `MediaFolderVisibility`, `MediaAssetDeclaration`, `MediaFolderTarget`, `DeclaredFolderTarget`, `BoundFolderTarget`, `MediaAssetSource`, `MediaBytesSource`, `MediaFileSource`, `MediaLazySource`, `MediaDeclarationResult`, `MediaDeclarationStatus`, `AclEntry`, `AclSubject`, `AclSubjectKind` and `AclRight`. It exports the constants `ASSET_DATA_TYPE_ID` and `ASSET_PICKER_COMPONENT` too, and an `internal` namespace that only the implementation uses.
 
@@ -89,9 +89,8 @@ The interface needs a `@antelopejs/dms-media` release that implements this versi
 
 ## Documentation
 
-- [Consumer reference](./docs/1.index.md): field types, bindings, lifecycle, declared content and permission precedence
-- [Extending the media module](https://dms.antelopejs.com/docs/modules/media/extending): asset fields, folder bindings, the HTTP API and delivery URLs
-- [The asset field](https://dms.antelopejs.com/docs/modules/media/usage/library#asset-field)
+- [Asset fields](https://dms.antelopejs.com/docs/modules/media/asset-fields): declare a field, bind it to a folder and set who can read and upload there
+- [Extending the media module](https://dms.antelopejs.com/docs/modules/media/extending): content shipped as code, delivery URLs, automation nodes and the HTTP API
 - [Media module guide](https://dms.antelopejs.com/docs/modules/media)
 
 ## Contributing
