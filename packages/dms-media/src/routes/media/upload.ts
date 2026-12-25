@@ -10,6 +10,7 @@ import {
   isStagedKey,
   PromoteFile,
   ReadFile,
+  stripStagingPrefix,
 } from "@antelopejs/interface-file-storage";
 import { TenantScopedModel } from "@antelopejs/interface-dms/tenant-scoped-model";
 import { feedingBinding } from "../../bindings";
@@ -149,7 +150,7 @@ export class MediaUploadController extends MediaApiController {
       abortUploadSchema.parse(v),
     );
     const context = await this.resolveContext();
-    this.assertStagedFor(context, folderId, resourceKey);
+    await this.assertStagedFor(context, folderId, resourceKey);
     if (context.foldersById.has(folderId))
       requireFolderRight(context, folderId, "write");
     await this.discardStaged(resourceKey);
@@ -163,7 +164,7 @@ export class MediaUploadController extends MediaApiController {
       (v) => confirmUploadSchema.parse(v),
     );
     const context = await this.resolveContext();
-    this.assertStagedFor(context, folderId, resourceKey);
+    await this.assertStagedFor(context, folderId, resourceKey);
     try {
       return await this.createAsset(context, {
         folderId,
@@ -178,20 +179,22 @@ export class MediaUploadController extends MediaApiController {
     }
   }
 
-  private assertStagedFor(
+  /** The key of an upload this workspace presigned for the folder, still in staging. */
+  private async assertStagedFor(
     context: MediaRequestContext,
     folderId: string,
     resourceKey: string,
-  ): void {
+  ): Promise<void> {
+    const presigned = await this.uploadModel.getBy("resourceKey", resourceKey);
     assert(
-      isStagedKey(resourceKey),
+      isStagedKey(resourceKey) && presigned.length > 0,
       HTTP_BAD_REQUEST,
       "$dms_media.refusals.resource_key_not_staged",
     );
-    const folderPath = `${mediaUploadPath(context.tenantId, folderId)}/`;
     assert(
-      resourceKey.startsWith(folderPath) ||
-        resourceKey.includes(`/${folderPath}`),
+      stripStagingPrefix(resourceKey).startsWith(
+        `${mediaUploadPath(context.tenantId, folderId)}/`,
+      ),
       HTTP_BAD_REQUEST,
       "$dms_media.refusals.resource_key_wrong_folder",
     );
