@@ -29,12 +29,28 @@ function contentKindOf(asset: ShownAsset): AssetContentKind {
   return isTextAsset(asset) ? "text" : "none";
 }
 
+/** The first bytes of a response, one past the preview when there are more; the rest is not downloaded. */
+async function readFirstBytes(response: Response): Promise<Uint8Array> {
+  const bytes = new Uint8Array(TEXT_PREVIEW_BYTES + 1);
+  const reader = response.body?.getReader();
+  let length = 0;
+  while (reader && length < bytes.length) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    const kept = value.subarray(0, bytes.length - length);
+    bytes.set(kept, length);
+    length += kept.length;
+  }
+  await reader?.cancel();
+  return bytes.subarray(0, length);
+}
+
 async function readText(
   url: string,
 ): Promise<Pick<AssetContent, "text" | "isTruncated">> {
   const response = await fetch(url);
   if (!response.ok) throw new Error(response.statusText);
-  const bytes = new Uint8Array(await response.arrayBuffer());
+  const bytes = await readFirstBytes(response);
   const isTruncated = bytes.length > TEXT_PREVIEW_BYTES;
   return {
     text: new TextDecoder().decode(bytes.subarray(0, TEXT_PREVIEW_BYTES)),
