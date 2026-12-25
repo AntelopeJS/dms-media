@@ -1,15 +1,26 @@
+import type { ServerResponse } from "node:http";
+import { finished, Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
+import { crc32 } from "node:zlib";
 import {
   HTTPResult,
   IsHTTPResult,
   JSONBody,
   Parameter,
   Post,
+  type RequestContext,
 } from "@antelopejs/interface-api";
 import { assert } from "@antelopejs/interface-api-util";
 import { Logging } from "@antelopejs/interface-core/logging";
+import { ReadFile } from "@antelopejs/interface-file-storage";
 import type { MediaAsset, MediaFolder } from "../../db";
 import { downloadStorageBytes } from "../../derivatives";
-import { portableName, uniqueEntryName, ZipWriter } from "../../library/zip";
+import {
+  portableName,
+  uniqueEntryName,
+  zipArchive,
+  type ZipSource,
+} from "../../library/zip";
 import {
   bulkIdsSchema,
   bulkMoveSchema,
@@ -35,6 +46,8 @@ const HTTP_INTERNAL_ERROR = 500;
 const HTTP_PAYLOAD_TOO_LARGE = 413;
 const MAX_ZIP_FILES = 200;
 const MAX_ZIP_BYTES = 1024 * 1024 * 1024;
+/** The largest file a waiting download keeps in memory. */
+const MAX_ZIP_BUFFERED_BYTES = 4 * 1024 * 1024;
 const ZIP_CONTENT_TYPE = "application/zip";
 const ZIP_FILENAME = "media.zip";
 const ZIP_DIRECTORY_SEPARATOR = "/";
@@ -160,25 +173,58 @@ async function loadFolderZipEntries(
   }));
 }
 
+/**
+ * Checksums a file before its bytes are sent. A small file stays in memory; a
+ * larger one is read again, so a slow download never holds a whole file.
+ */
+async function zipContent(
+  asset: MediaAsset,
+): Promise<Pick<ZipSource, "size" | "crc" | "open">> {
+  const { storageKey, storage } = asset;
+  if (asset.size <= MAX_ZIP_BUFFERED_BYTES) {
+    const bytes = await downloadStorageBytes(storageKey, storage);
+    return {
+      size: bytes.length,
+      crc: crc32(bytes),
+      open: () => Promise.resolve([bytes]),
+    };
+  }
+  const read = async (): Promise<AsyncIterable<Buffer>> =>
+    (await ReadFile(storageKey, storage)).body;
+  let size = 0;
+  let crc = 0;
+  for await (const chunk of await read()) {
+    size += chunk.length;
+    crc = crc32(chunk, crc);
+  }
+  return { size, crc, open: read };
+}
+
+async function* zipSources(entries: ZipEntry[]): AsyncGenerator<ZipSource> {
+  const taken = new Set<string>();
+  for (const { asset, directory } of entries) {
+    yield {
+      name: uniqueEntryName(asset.name, taken, directory),
+      modifiedAt: asset.updatedAt,
+      ...(await zipContent(asset)),
+    };
+  }
+}
+
+/** Sends the archive as fast as the client reads it, and stops when the client leaves. */
 async function streamZip(
   entries: ZipEntry[],
   result: HTTPResult,
+  response: ServerResponse,
 ): Promise<void> {
-  const stream = result.getWriteStream(ZIP_CONTENT_TYPE, HTTP_OK);
-  const zip = new ZipWriter((chunk) => stream.write(chunk));
-  const taken = new Set<string>();
+  const archive = Readable.from(zipArchive(zipSources(entries)));
+  finished(response, () => archive.destroy());
   try {
-    for (const { asset, directory } of entries) {
-      const bytes = await downloadStorageBytes(asset.storageKey, asset.storage);
-      zip.addFile(
-        uniqueEntryName(asset.name, taken, directory),
-        bytes,
-        asset.updatedAt,
-      );
-    }
-    zip.finish();
-  } finally {
-    stream.end();
+    await pipeline(archive, result.getWriteStream(ZIP_CONTENT_TYPE, HTTP_OK));
+  } catch (error) {
+    if (response.destroyed) return;
+    response.destroy();
+    throw error;
   }
 }
 
@@ -188,10 +234,14 @@ function attachmentHeader(filename: string): string {
   return `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(filename)}`;
 }
 
-function zipResponse(entries: ZipEntry[], filename: string): HTTPResult {
+function zipResponse(
+  ctx: RequestContext,
+  entries: ZipEntry[],
+  filename: string,
+): HTTPResult {
   const result = new HTTPResult(HTTP_OK);
   result.addHeader("Content-Disposition", attachmentHeader(filename));
-  streamZip(entries, result).catch((error: unknown) =>
+  streamZip(entries, result, ctx.rawResponse).catch((error: unknown) =>
     Logging.Error("Failed to stream a media zip", error),
   );
   return result;
@@ -229,7 +279,11 @@ export class MediaBulkController extends MediaApiController {
   async zip(@JSONBody() body: unknown) {
     const { ids } = rejectInvalid(() => bulkIdsSchema.parse(body));
     const context = await this.resolveContext();
-    return zipResponse(await loadZipAssets(context, ids), ZIP_FILENAME);
+    return zipResponse(
+      this.ctx,
+      await loadZipAssets(context, ids),
+      ZIP_FILENAME,
+    );
   }
 
   @Post("/folders/:folderId/zip")
@@ -237,6 +291,6 @@ export class MediaBulkController extends MediaApiController {
     const context = await this.resolveContext();
     const entries = await loadFolderZipEntries(context, folderId);
     const folder = requireFolderRight(context, folderId, "read");
-    return zipResponse(entries, `${portableName(folder.name)}.zip`);
+    return zipResponse(this.ctx, entries, `${portableName(folder.name)}.zip`);
   }
 }

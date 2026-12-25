@@ -1,5 +1,3 @@
-import { crc32 } from "node:zlib";
-
 const LOCAL_FILE_SIGNATURE = 0x04034b50;
 const CENTRAL_DIRECTORY_SIGNATURE = 0x02014b50;
 const END_OF_CENTRAL_DIRECTORY_SIGNATURE = 0x06054b50;
@@ -21,7 +19,14 @@ interface CentralEntry {
   date: number;
 }
 
-export type ZipChunkWriter = (chunk: Buffer) => void;
+/** A file to archive: its size and checksum come before its bytes, which are opened when their turn comes. */
+export interface ZipSource {
+  name: string;
+  modifiedAt: Date;
+  size: number;
+  crc: number;
+  open(): Promise<Iterable<Buffer> | AsyncIterable<Buffer>>;
+}
 
 function dosDateTime(date: Date): Pick<CentralEntry, "time" | "date"> {
   const year = Math.max(date.getFullYear(), DOS_EPOCH_YEAR);
@@ -157,36 +162,34 @@ export function uniqueEntryName(
   return entry;
 }
 
-/** Writes an uncompressed zip archive entry by entry: files are already compressed media. */
-export class ZipWriter {
-  private readonly entries: CentralEntry[] = [];
-  private offset = 0;
-
-  constructor(private readonly write: ZipChunkWriter) {}
-
-  addFile(name: string, data: Buffer, modifiedAt: Date): void {
-    const stamp = dosDateTime(modifiedAt);
-    const entry: CentralEntry = {
-      name: Buffer.from(name, "utf8"),
-      crc: crc32(data),
-      size: data.length,
-      offset: this.offset,
-      time: stamp.time,
-      date: stamp.date,
+/**
+ * An uncompressed zip archive, chunk by chunk: files are already compressed
+ * media. A file is read only once the reader has taken the previous chunks.
+ */
+export async function* zipArchive(
+  sources: AsyncIterable<ZipSource>,
+): AsyncGenerator<Buffer, void, undefined> {
+  const entries: CentralEntry[] = [];
+  let offset = 0;
+  for await (const source of sources) {
+    const { size, crc } = source;
+    const name = Buffer.from(source.name, "utf8");
+    const entry = {
+      name,
+      crc,
+      size,
+      offset,
+      ...dosDateTime(source.modifiedAt),
     };
     const header = localHeader(entry);
-    if (this.offset + header.length + data.length > MAX_ZIP32_BYTES) {
+    offset += header.length + size;
+    if (offset > MAX_ZIP32_BYTES)
       throw new Error("Archive exceeds the zip size limit");
-    }
-    this.write(header);
-    this.write(data);
-    this.offset += header.length + data.length;
-    this.entries.push(entry);
+    entries.push(entry);
+    yield header;
+    yield* await source.open();
   }
-
-  finish(): void {
-    const directory = Buffer.concat(this.entries.map(centralHeader));
-    this.write(directory);
-    this.write(endRecord(this.entries.length, directory.length, this.offset));
-  }
+  const directory = Buffer.concat(entries.map(centralHeader));
+  yield directory;
+  yield endRecord(entries.length, directory.length, offset);
 }
