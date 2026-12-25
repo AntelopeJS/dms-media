@@ -24,7 +24,11 @@ const PER_FILE_DETAILS: ReadonlySet<string> = new Set([
   "batchId",
 ]);
 /** Details kept out of the texts: data for other screens. */
-const HIDDEN_DETAILS: ReadonlySet<string> = new Set(["failures", "targetId"]);
+const HIDDEN_DETAILS: ReadonlySet<string> = new Set([
+  "failures",
+  "targetId",
+  "source",
+]);
 const GROUPABLE_KINDS: ReadonlySet<string> = new Set([
   "asset.upload",
   "asset.delete",

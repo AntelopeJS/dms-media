@@ -30,6 +30,9 @@ const boundFolderBody = z.object({
 });
 const starterBody = z.object({ ids: z.array(z.string()) });
 const impactBody = z.object({ files: z.number(), subfolders: z.number() });
+const historyBody = z.object({
+  items: z.array(z.object({ title: z.string(), meta: z.array(z.string()) })),
+});
 const treeNamesBody = z.object({
   folders: z.array(z.object({ id: z.string(), name: z.string() })),
 });
@@ -352,6 +355,33 @@ function cascadeTests(): void {
       files: 3,
       subfolders: 2,
     });
+  });
+
+  it("names in a file's history only the folders its reader can see", async () => {
+    const open = await aclFolder(owner, "History open", permission, ["read"]);
+    const names = ["History secret", "History vault"];
+    const [secret, vault] = await Promise.all(
+      names.map((name) => createFolder(owner, name)),
+    );
+    roots.push(open, secret, vault);
+    const file = await uploadPng(owner, secret, "moved.png", SMALL_PNG);
+    for (const folderId of [vault, open])
+      await owner.post(`/api/media/assets/${file.id}/move`, { folderId });
+    const path = `/api/media/assets/${file.id}/history`;
+    const asMember = readBody(await client.get(path), historyBody).items;
+    expect(asMember.map((item) => item.title)).to.deep.equal([
+      "$dms_media.activity.asset_move",
+      "$dms_media.activity.asset_upload",
+    ]);
+    expect(asMember.at(0)?.meta).to.deep.equal(["History open"]);
+    for (const name of names)
+      expect(JSON.stringify(asMember)).to.not.include(name);
+    const asOwner = readBody(await owner.get(path), historyBody).items;
+    expect(asOwner.map((item) => item.meta)).to.deep.equal([
+      ["History open"],
+      ["History vault"],
+      ["History secret"],
+    ]);
   });
 
   it("keeps a folder, its subfolder and the subfolder's file when the delete is refused", async () => {
