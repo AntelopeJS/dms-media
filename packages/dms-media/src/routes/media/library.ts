@@ -56,6 +56,7 @@ import { MAX_UPLOAD_SIZE_BYTES } from "../../validation/media.schema";
 import { requireReadableAsset } from "./assets";
 import { MediaApiController } from "./controller";
 import {
+  assertMediaOwner,
   getDescendantFolders,
   isMediaOwner,
   type MediaRequestContext,
@@ -423,6 +424,8 @@ export class MediaLibraryController extends MediaApiController {
       HTTP_FORBIDDEN,
       "$dms_media.refusals.manage_root_denied",
     );
+    if (folders.some((folder) => folder.visibility === "public"))
+      assertMediaOwner(context);
     const rootNames = new Set(
       context.folders
         .filter((folder) => !folder.parentId)

@@ -1,7 +1,9 @@
 import type { AxiosInstance } from "axios";
 import { expect } from "chai";
 import { z } from "zod";
+import { configureMediaModule } from "../../config";
 import { readBody } from "../helpers/bodies";
+import { snapshotConfig } from "../helpers/config";
 import {
   aclFolder,
   assetDetailBody,
@@ -26,6 +28,7 @@ const SMALL_PNG = { width: 4, height: 4 };
 const boundFolderBody = z.object({
   folder: z.object({ id: z.string() }).nullable(),
 });
+const starterBody = z.object({ ids: z.array(z.string()) });
 const impactBody = z.object({ files: z.number(), subfolders: z.number() });
 const treeNamesBody = z.object({
   folders: z.array(z.object({ id: z.string(), name: z.string() })),
@@ -95,6 +98,39 @@ function reachTests(): void {
     expect(tree.folders.map((folder) => folder.name)).to.not.include(
       "Reach catalog",
     );
+  });
+
+  it("creates private starter folders for a manager of the root, and public ones for the owner alone", async () => {
+    const config = snapshotConfig();
+    configureMediaModule({
+      ...config,
+      rootAcl: [
+        {
+          subject: { kind: "permission", id: "access.limits" },
+          rights: ["manage"],
+        },
+      ],
+    });
+    const starter = (asker: AxiosInstance, name: string, visibility: string) =>
+      asker.post("/api/media/folders/starter", {
+        folders: [
+          { name: `${name} plain`, visibility: "private" },
+          { name, visibility },
+        ],
+      });
+    try {
+      const refused = await starter(client, "Reach public", "public");
+      expect(refused.status).to.equal(HTTP_FORBIDDEN);
+      for (const response of [
+        await starter(client, "Reach private", "private"),
+        await starter(owner, "Reach public", "public"),
+      ]) {
+        expect(response.status).to.equal(HTTP_OK);
+        roots.push(...readBody(response, starterBody).ids);
+      }
+    } finally {
+      configureMediaModule(config);
+    }
   });
 
   it("zips a folder only with the read right", async () => {
