@@ -4,6 +4,7 @@ import { folderPath } from "./activity";
 import { composedBytes, composedText, countParam } from "./composed-text";
 import {
   batchIdOf,
+  batchKeyOf,
   latestBatchReports,
   readEventDetails,
   UPLOAD_KIND,
@@ -62,7 +63,7 @@ interface BatchAccumulator {
 
 function newBatch(key: string, event: MediaEvent): BatchAccumulator {
   return {
-    id: key,
+    id: batchIdOf(event) ?? key,
     folderId: event.folderId ?? "",
     by: event.actorName,
     files: 0,
@@ -94,7 +95,7 @@ function accumulateUpload(
   batches: Map<string, BatchAccumulator>,
   event: MediaEvent,
 ): void {
-  const key = batchIdOf(event) ?? looseUploadKey(event);
+  const key = batchKeyOf(event) ?? looseUploadKey(event);
   const batch = batches.get(key) ?? newBatch(key, event);
   batch.files += 1;
   batch.size += event.size ?? 0;

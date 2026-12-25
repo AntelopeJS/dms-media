@@ -4,7 +4,7 @@ import type { MediaEvent, MediaFolder } from "../db";
 import { countParam } from "./composed-text";
 import {
   BATCH_REPORT_KIND,
-  batchIdOf,
+  batchKeyOf,
   latestBatchReports,
   type MediaEventDetails,
   type MediaEventKind,
@@ -265,16 +265,16 @@ function foldUploads(events: MediaEvent[]): MediaEvent[] {
   const failedBatches = new Set(
     [...reports]
       .filter(([, report]) => Number(readEventDetails(report).failed ?? 0) > 0)
-      .map(([batchId]) => batchId),
+      .map(([batchKey]) => batchKey),
   );
   const keptReports = new Set(
-    [...failedBatches].map((batchId) => reports.get(batchId)),
+    [...failedBatches].map((batchKey) => reports.get(batchKey)),
   );
   return events.filter((event) => {
     if (event.kind === BATCH_REPORT_KIND) return keptReports.has(event);
     if (event.kind !== UPLOAD_KIND) return true;
-    const batchId = batchIdOf(event);
-    return !batchId || !failedBatches.has(batchId);
+    const batchKey = batchKeyOf(event);
+    return !batchKey || !failedBatches.has(batchKey);
   });
 }
 
@@ -282,14 +282,14 @@ function foldUploadGroups(events: MediaEvent[]): ActivityEntry[] {
   const entries: ActivityEntry[] = [];
   const groups = new Map<string, ActivityEntry>();
   for (const event of events) {
-    const batchId = event.kind === UPLOAD_KIND ? batchIdOf(event) : undefined;
-    const group = batchId ? groups.get(batchId) : undefined;
+    const batchKey = event.kind === UPLOAD_KIND ? batchKeyOf(event) : undefined;
+    const group = batchKey ? groups.get(batchKey) : undefined;
     if (group) {
       group.count += 1;
       continue;
     }
     const entry = newEntry(event);
-    if (batchId) groups.set(batchId, entry);
+    if (batchKey) groups.set(batchKey, entry);
     entries.push(entry);
   }
   return entries;
