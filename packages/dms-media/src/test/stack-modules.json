@@ -1,8 +1,8 @@
 {
-  "@antelopejs/mongodb": "1.9.4",
+  "@antelopejs/mongodb": "1.9.5",
   "@antelopejs/auth-jwt": "1.3.1",
   "@antelopejs/api": "1.9.0",
-  "@antelopejs/file-storage-local": "0.3.0",
-  "@antelopejs/nodemailer": "0.0.17",
-  "@antelopejs/event-store-database": "0.1.0"
+  "@antelopejs/file-storage-local": "0.3.1",
+  "@antelopejs/nodemailer": "0.1.0",
+  "@antelopejs/event-store-database": "0.1.2"
 }
