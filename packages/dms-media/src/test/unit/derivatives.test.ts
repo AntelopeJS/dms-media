@@ -4,7 +4,7 @@ import {
   transformImage,
   UnreadableImageError,
 } from "../../derivatives";
-import { presetCacheKey } from "../../presets";
+import { presetCacheKey, presetMimetype } from "../../presets";
 
 const THUMB_PRESET = {
   id: "thumb",
@@ -54,6 +54,22 @@ describe("[unit] derivatives — partitionDerivatives", () => {
       base,
     );
     expect(presetCacheKey({ ...THUMB_PRESET })).to.equal(base);
+  });
+});
+
+describe("[unit] derivatives — a size without a format", () => {
+  for (const mimetype of [
+    "image/svg+xml",
+    "image/SVG+XML; charset=utf-8",
+    "image/png, image/svg+xml",
+  ]) {
+    it(`is the PNG it renders for a file stored as ${mimetype}`, () => {
+      expect(presetMimetype({ id: "full" }, mimetype)).to.equal("image/png");
+    });
+  }
+
+  it("keeps the type of a photo", () => {
+    expect(presetMimetype({ id: "full" }, "image/jpeg")).to.equal("image/jpeg");
   });
 });
 

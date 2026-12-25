@@ -170,15 +170,22 @@ function describeActiveContent(): void {
 
 function describeReadUrls(): void {
   describe("the read URL of an original", () => {
-    for (const mimetype of ["image/svg+xml", "image/SVG+XML; charset=utf-8"]) {
+    for (const mimetype of [
+      "image/svg+xml",
+      "image/SVG+XML; charset=utf-8",
+      "image/png, image/svg+xml",
+    ]) {
       it(`is the sandboxed /media link of a file stored as ${mimetype}`, async () => {
         const svg = await uploadAsset(
           client,
           folderId,
           "drawn.svg",
-          mimetype,
+          "image/svg+xml",
           Buffer.from(SVG_SOURCE),
         );
+        await GetModel(MediaAssetModel, DEFAULT_TENANT_ID).update(svg.id, {
+          mimetype,
+        });
         const readUrl = `/api/media/assets/${svg.id}/read-url`;
         const original = await client.get(readUrl);
         expect(original.status).to.equal(HTTP_OK);
