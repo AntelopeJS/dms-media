@@ -1,4 +1,5 @@
 import { getMediaConfig } from "./config";
+import { namedTypes } from "./routes/media/delivery-headers";
 
 const WILDCARD = "*";
 const PARAMETER_SEPARATOR = ";";
@@ -78,13 +79,15 @@ function extensionOf(filename: string): string {
   return index < 0 ? "" : filename.slice(index + 1).toLowerCase();
 }
 
-/** The library's own rule: configured types only, active documents never. */
+/** The library's own rule: configured types only, active documents and a type that names several never. */
 export function isUploadTypeAllowed(
   filename: string,
   mimetype: string,
 ): boolean {
   if (REFUSED_EXTENSIONS.has(extensionOf(filename))) return false;
-  if (REFUSED_MIMETYPES.has(normalizeMimetype(mimetype))) return false;
+  const types = namedTypes(mimetype);
+  if (types.length > 1) return false;
+  if (types.some((type) => REFUSED_MIMETYPES.has(type))) return false;
   return mimetypeMatches(mimetype, getMediaConfig().allowedMimetypes);
 }
 

@@ -24,7 +24,7 @@ const PAGE_TYPES = new Set([
  * The types a stored one names, as browsers read a `Content-Type`: a comma
  * starts another type, and a space, `;` or `(` ends one.
  */
-function namedTypes(mimetype: string): string[] {
+export function namedTypes(mimetype: string): string[] {
   return mimetype
     .split(TYPE_SEPARATOR)
     .map((part) => part.trim().split(TYPE_END)[0]?.toLowerCase() ?? "")

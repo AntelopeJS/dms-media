@@ -56,6 +56,7 @@ const ACTIVE_TYPES: [string, string][] = [
   ["run.txt", "application/x-php"],
   ["run.txt", "text/x-php"],
   ["page.txt", "TEXT/HTML; charset=utf-8"],
+  ["photo.png", "image/x,text/html"],
 ];
 const DEFAULT_TYPES = [
   "video/mp4",
