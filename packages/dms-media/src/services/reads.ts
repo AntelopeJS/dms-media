@@ -3,7 +3,10 @@ import { GetModel } from "@antelopejs/interface-database-decorators";
 import { GetApiBaseUrl } from "@antelopejs/interface-dms/api-base-url";
 import { UserModel } from "@antelopejs/interface-dms/auth/db";
 import { GetClientBaseUrl } from "@antelopejs/interface-dms/client-base-url";
-import { CreateReadUrl } from "@antelopejs/interface-file-storage";
+import {
+  CreateReadUrl,
+  type PresignedReadResponse,
+} from "@antelopejs/interface-file-storage";
 import { feedingBinding } from "../bindings";
 import { getMediaConfig } from "../config";
 import type { MediaAsset, MediaFolder } from "../db";
@@ -39,12 +42,6 @@ export interface FileDescription {
   uploaderName: string | null;
   deliveryUrl: string;
   dashboardUrl: string;
-}
-
-/** A signed link to a file or one of its image sizes. */
-export interface FileReadUrl {
-  url: string;
-  expiresAt: string | null;
 }
 
 async function uploaderName(createdBy: string): Promise<string | null> {
@@ -101,7 +98,7 @@ export async function createFileReadUrl(
   asset: MediaAsset,
   presetId: string | undefined,
   ttlSeconds: number,
-): Promise<FileReadUrl> {
+): Promise<PresignedReadResponse> {
   let storageKey = asset.storageKey;
   if (presetId) {
     const preset = requirePreset(presetId);
@@ -114,11 +111,5 @@ export async function createFileReadUrl(
       "$dms_media.refusals.active_content_link",
     );
   }
-  const readUrl = await CreateReadUrl(storageKey, ttlSeconds, asset.storage);
-  return {
-    url: readUrl.url,
-    expiresAt: readUrl.expiresAt
-      ? new Date(readUrl.expiresAt).toISOString()
-      : null,
-  };
+  return CreateReadUrl(storageKey, ttlSeconds, asset.storage);
 }

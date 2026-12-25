@@ -17,7 +17,6 @@ import {
   Post,
   type QueryValue,
 } from "@antelopejs/interface-api";
-import { CreateReadUrl } from "@antelopejs/interface-file-storage";
 import { getMediaConfig } from "../../config";
 import { type MediaAsset, MediaAssetModel } from "../../db";
 import { ensureDerivative } from "../../derivatives";
@@ -28,6 +27,7 @@ import {
   SVG_MIMETYPE,
 } from "../../presets";
 import { signedReadUrl } from "../../read-urls";
+import { createFileReadUrl } from "../../services/reads";
 import {
   assetVisibilitySchema,
   moveAssetSchema,
@@ -37,8 +37,8 @@ import {
 } from "../../validation/media.schema";
 import { PREVIEW_URL_TTL_SECONDS } from "./constants";
 import { type MediaRequestContext, requireFolderRight } from "./context";
-import { assertDerivableAsset, requirePreset } from "./delivery";
-import { buildAssetDto } from "./dto";
+import { isActiveContent } from "./delivery-headers";
+import { buildAssetDto, buildDeliveryPath } from "./dto";
 import { parseDerivatives } from "./storage-keys";
 
 const MAX_SEARCH_RESULTS = 100;
@@ -183,26 +183,26 @@ export class MediaAssetsController extends MediaApiController {
     return { asset: buildAssetDto(context, asset) };
   }
 
+  /**
+   * A URL the browser opens the file with: a signed storage one, or the
+   * file's `/media` link for active content, which only the delivery sandboxes.
+   */
   @Get("/assets/:assetId/read-url")
   async readUrl(
     @Parameter("assetId", "param") assetId: string,
     @Parameter("preset", "query") preset: QueryValue,
   ) {
-    const presetId = queryText(preset);
+    const presetId = queryText(preset) || undefined;
     const context = await this.resolveContext();
     const asset = await requireReadableAsset(context, assetId);
-    let storageKey = asset.storageKey;
-    if (presetId) {
-      const preset = requirePreset(presetId);
-      assertDerivableAsset(asset);
-      storageKey = await ensureDerivative(context.assetModel, asset, preset);
-    }
-    const readUrl = await CreateReadUrl(
-      storageKey,
+    if (!presetId && isActiveContent(asset.mimetype))
+      return { url: buildDeliveryPath(asset) };
+    return createFileReadUrl(
+      context,
+      asset,
+      presetId,
       getMediaConfig().privateLinkSeconds,
-      asset.storage,
     );
-    return { url: readUrl.url, expiresAt: readUrl.expiresAt };
   }
 
   @Post("/assets/:assetId/update")

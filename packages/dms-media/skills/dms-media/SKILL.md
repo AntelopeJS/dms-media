@@ -99,7 +99,8 @@ RegisterHook(Hook.TENANT_BEING_PROVISIONED, async ({ tenantId }) => {
   across edits, renames and visibility changes). Private files need a token.
 - The module declares `/media/**` to the frontend server (`backendProxies`, `auth: "session"`): the same links work on
   the dashboard's origin, a private file opening for a signed-in member. Copied links start with `publicBaseUrl`.
-- Authenticated: `GET /api/media/assets/:id/read-url?preset=`.
+- Authenticated: `GET /api/media/assets/:id/read-url?preset=` gives a signed URL, or the relative `/media/...` path
+  for the original of an SVG or XML file.
 - An image the dashboard shows uses a relative `/media/...` path or a signed read URL, never a `publicBaseUrl` link:
   the API's origin carries no session cookie, so a private file answers 401 there.
 

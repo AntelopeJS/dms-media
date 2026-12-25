@@ -1,6 +1,6 @@
 import { waitForHydration } from "../../chooser.mjs";
 import { readFileSync } from "node:fs";
-import { createFolder, uploaded } from "../../library.mjs";
+import { createFolder, deliveryPath, uploaded } from "../../library.mjs";
 import { check, image, media, pick, sha256 } from "../../media.mjs";
 
 /**
@@ -353,6 +353,74 @@ const aSignedOutBrowserReachesTheFileThroughSignIn = {
   },
 };
 
+/** What the script of the drawing below requests when a browser runs it. */
+const SCRIPT_RAN = "/drawing-script-ran";
+const SCRIPTED_SVG = Buffer.from(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="40" height="20" fill="#3a6"/><script>fetch("${SCRIPT_RAN}")</script></svg>`,
+);
+
+/** @type {{ id: string, title: string, entryPoint: string, run: (ctx: Ctx) => Promise<void> }} */
+const aPrivateSvgIsShownSavedAndOpenedThroughItsMediaLink = {
+  id: "a-private-svg-is-shown-saved-and-opened-through-its-media-link",
+  title:
+    "the page of a private SVG shows the drawing from its /media link, Download saves its bytes, and the link opens in a new tab with its script off",
+  entryPoint: "/modules/media/file?asset=<svg>",
+  async run(/** @type {Ctx} */ ctx) {
+    const folder = await createFolder(ctx, ctx.unique("Drawings"));
+    const file = await uploaded(ctx, {
+      folderId: folder.id,
+      name: "logo.svg",
+      mimetype: "image/svg+xml",
+      bytes: SCRIPTED_SVG,
+    });
+    const tab = await ctx.tab();
+    await tab.signIn("admin");
+    await tab.goto(`/modules/media/file?asset=${file.id}`);
+    const drawing = tab.page.locator(`img[src="${deliveryPath(file.asset)}"]`);
+    await drawing
+      .waitFor({ state: "visible", timeout: 30_000 })
+      .catch(() => undefined);
+    const width = await drawing
+      .evaluate(
+        (/** @type {HTMLImageElement} */ element) => element.naturalWidth,
+        undefined,
+        { timeout: 5000 },
+      )
+      .catch(() => 0);
+    const download = tab.page
+      .waitForEvent("download", { timeout: 30_000 })
+      .catch(() => null);
+    await tab.page.getByRole("button", { name: "Download" }).click();
+    const savedPath = (await (await download)?.path()) ?? null;
+    const opened = await tab.page.context().newPage();
+    let scriptRan = false;
+    opened.on("request", (request) => {
+      if (request.url().endsWith(SCRIPT_RAN)) scriptRan = true;
+    });
+    const answer = await opened.goto(
+      `${ctx.state.webUrl}${deliveryPath(file.asset)}`,
+    );
+    await opened.waitForTimeout(1000);
+    await opened.close();
+    await ctx.verify("the drawing is shown, saved and opened", [
+      check("the page shows it from its /media link", width === 40, width),
+      check(
+        "Download saves the file's bytes",
+        savedPath !== null &&
+          sha256(readFileSync(savedPath)) === sha256(SCRIPTED_SVG),
+        savedPath,
+      ),
+      check(
+        "the link opens the SVG for the signed-in member",
+        answer?.status() === 200 &&
+          answer.headers()["content-type"] === "image/svg+xml",
+        [answer?.status(), answer?.headers()["content-type"]],
+      ),
+      check("its script does not run", !scriptRan, scriptRan),
+    ]);
+  },
+};
+
 /**
  * Journeys of a file's page.
  *
@@ -364,5 +432,6 @@ export function filePageJourneys() {
     theFileTabsEditAndShowTheFile,
     aFilePageWithoutAnAssetOpensTheLibrary,
     aSignedOutBrowserReachesTheFileThroughSignIn,
+    aPrivateSvgIsShownSavedAndOpenedThroughItsMediaLink,
   ];
 }

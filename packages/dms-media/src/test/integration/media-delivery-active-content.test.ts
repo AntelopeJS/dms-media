@@ -6,8 +6,12 @@ import { assert, expect } from "chai";
 import { getMediaConfig } from "../../config";
 import { withMediaConfig } from "../helpers/media-config";
 import { MediaAssetModel } from "../../db";
-import { type UploadedAsset, uploadAsset } from "../helpers/assets";
-import { createdBody, readBody } from "../helpers/bodies";
+import {
+  type UploadedAsset,
+  uploadAsset,
+  uploadPixelPng,
+} from "../helpers/assets";
+import { createdBody, readBody, urlBody } from "../helpers/bodies";
 import { deliver, longText } from "../helpers/delivery";
 import { authorizedClient } from "../helpers/http";
 import { ensureOwnerSession } from "../helpers/owner";
@@ -164,6 +168,44 @@ function describeActiveContent(): void {
   });
 }
 
+function describeReadUrls(): void {
+  describe("the read URL of an original", () => {
+    for (const mimetype of ["image/svg+xml", "image/SVG+XML; charset=utf-8"]) {
+      it(`is the sandboxed /media link of a file stored as ${mimetype}`, async () => {
+        const svg = await uploadAsset(
+          client,
+          folderId,
+          "drawn.svg",
+          mimetype,
+          Buffer.from(SVG_SOURCE),
+        );
+        const readUrl = `/api/media/assets/${svg.id}/read-url`;
+        const original = await client.get(readUrl);
+        expect(original.status).to.equal(HTTP_OK);
+        const { url } = readBody(original, urlBody);
+        expect(url).to.equal(assetPath(svg));
+        const opened = await deliver(url, { Authorization: `Bearer ${token}` });
+        expect(opened.status).to.equal(HTTP_OK);
+        expect(opened.body.toString()).to.equal(SVG_SOURCE);
+        expect(opened.headers.get("content-security-policy")).to.equal(
+          "sandbox",
+        );
+        const sized = await client.get(`${readUrl}?preset=preview`);
+        const image = await fetch(readBody(sized, urlBody).url);
+        expect(image.headers.get("content-type")).to.equal("image/webp");
+      });
+    }
+
+    it("is a signed storage URL with its expiry in milliseconds for an ordinary image", async () => {
+      const png = await uploadPixelPng(client, folderId);
+      const read = await client.get(`/api/media/assets/${png.id}/read-url`);
+      expect(read.data.expiresAt).to.be.greaterThan(Date.now());
+      const stored = await fetch(readBody(read, urlBody).url);
+      expect(stored.headers.get("content-type")).to.equal("image/png");
+    });
+  });
+}
+
 describe("[integration] media delivery — active content", () => {
   before(async function () {
     this.timeout(40_000);
@@ -182,4 +224,5 @@ describe("[integration] media delivery — active content", () => {
   });
 
   describeActiveContent();
+  describeReadUrls();
 });
