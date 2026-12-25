@@ -139,7 +139,7 @@ export async function recordMediaEvent(
   } catch (error) {
     Logging.Error("Failed to record a media event", error);
   }
-  announceLibraryChange(ANNOUNCE_DELAYS[input.kind]);
+  announceLibraryChange(actor.tenantId, ANNOUNCE_DELAYS[input.kind]);
   await observer?.({
     actor,
     input: { ...input, details },
