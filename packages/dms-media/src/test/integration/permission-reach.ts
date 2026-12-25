@@ -26,6 +26,7 @@ const SMALL_PNG = { width: 4, height: 4 };
 const boundFolderBody = z.object({
   folder: z.object({ id: z.string() }).nullable(),
 });
+const impactBody = z.object({ files: z.number(), subfolders: z.number() });
 const treeNamesBody = z.object({
   folders: z.array(z.object({ id: z.string(), name: z.string() })),
 });
@@ -277,6 +278,44 @@ function cascadeTests(): void {
     const zip = await zipFolder(client, readable);
     expect(zip.status).to.equal(HTTP_OK);
     expect(zipEntryNames(zip.data)).to.deep.equal(["visible.png"]);
+  });
+
+  it("counts in a folder's impact only the subfolders and files the member can read", async () => {
+    const parent = await aclFolder(owner, "Impact", permission, ["manage"]);
+    roots.push(parent);
+    const hidden = await aclFolder(
+      owner,
+      "Impact hidden",
+      "access.someoneelse",
+      ["read"],
+      parent,
+    );
+    const shown = await aclFolder(
+      owner,
+      "Impact shown",
+      permission,
+      ["read"],
+      hidden,
+    );
+    for (const folderId of [parent, hidden, shown])
+      await uploadPng(owner, folderId, "file.png", SMALL_PNG);
+    const impactOf = async (reader: AxiosInstance, id: string) => {
+      const response = await reader.get(`/api/media/folders/${id}/impact`);
+      const { files, subfolders } = readBody(response, impactBody);
+      return { files, subfolders };
+    };
+    expect(await impactOf(client, parent)).to.deep.equal({
+      files: 2,
+      subfolders: 1,
+    });
+    expect(await impactOf(client, hidden)).to.deep.equal({
+      files: 1,
+      subfolders: 1,
+    });
+    expect(await impactOf(owner, parent)).to.deep.equal({
+      files: 3,
+      subfolders: 2,
+    });
   });
 
   it("keeps a folder, its subfolder and the subfolder's file when the delete is refused", async () => {

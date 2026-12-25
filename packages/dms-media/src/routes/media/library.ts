@@ -385,9 +385,15 @@ export class MediaLibraryController extends MediaApiController {
   @Get("/folders/:folderId/impact")
   async impact(@Parameter("folderId", "param") folderId: string) {
     const context = await this.resolveContext();
-    const folder = requireVisibleFolder(context, folderId);
-    const subfolders = getDescendantFolders(context, folderId);
-    const folderIds = [folder._id, ...subfolders.map((child) => child._id)];
+    requireVisibleFolder(context, folderId);
+    const { readable } = context.access;
+    const subfolders = getDescendantFolders(context, folderId).filter((child) =>
+      readable.has(child._id),
+    );
+    const folderIds = [
+      folderId,
+      ...subfolders.map((child) => child._id),
+    ].filter((id) => readable.has(id));
     const counts = await loadFolderCounts(context.assetModel, folderIds, [
       "ownPublic",
       "inherited",
