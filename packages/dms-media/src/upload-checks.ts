@@ -122,12 +122,13 @@ export function assertUploadTypeAllowed(
     );
 }
 
+/** Refuses a write that adds `size` stored bytes past the plan; one that adds none always fits. */
 export async function assertWithinQuota(
   assetModel: MediaAssetModel,
   size: number,
 ): Promise<void> {
   const quota = getMediaConfig().storageQuotaBytes;
-  if (!quota) return;
+  if (!quota || size <= 0) return;
   const used = await sumStoredBytes(assetModel);
   if (used + size > quota)
     throw new UploadRefusedError(

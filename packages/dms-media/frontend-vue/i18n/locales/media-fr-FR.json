@@ -1138,6 +1138,7 @@
       "right_read": "Droit « lecture » manquant sur ce dossier",
       "right_write": "Droit « écriture » manquant sur ce dossier",
       "root_name_taken": "Un dossier racine porte déjà ce nom",
+      "storage_plan_full": "L'espace de stockage est plein : cette modification n'y tient pas",
       "zip_too_large": "Cette sélection est trop volumineuse pour un zip",
       "zip_too_many_files": "Un zip contient au plus {count} fichiers"
     },
