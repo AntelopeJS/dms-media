@@ -1,12 +1,15 @@
 /**
  * The screenshots of the dms-media docs, taken on the Helio demo. The
  * onboarding runs first and creates the administrator every scene uses. All
- * scenes share one browser session, so no scene signs out.
+ * scenes share one browser session, so no scene signs out. The demo starts with
+ * a fixed `DMS_SETUP_TOKEN`, which the onboarding route passes, and the label of
+ * the last onboarding button depends on the frontend's build mode, so the
+ * onboarding only waits for the title of that step.
  */
 export default [
   {
     id: "onboarding",
-    route: "/onboarding",
+    route: "/onboarding?token=helio-capture-setup-token",
     setup: true,
     steps: [
       { action: "fill", selector: 'input[name="name"]', value: "Helio" },
@@ -31,8 +34,7 @@ export default [
         action: "click",
         selector: 'button:has-text("Create administrator account")',
       },
-      { action: "wait", selector: 'button:has-text("Open the dashboard")' },
-      { action: "click", selector: 'button:has-text("Open the dashboard")' },
+      { action: "wait", selector: 'text="Helio is ready"' },
     ],
   },
   {
@@ -105,7 +107,10 @@ export default [
       { action: "press", key: "Enter" },
       { action: "wait", selector: 'button:has-text("Edit image")' },
       { action: "click", selector: 'button:has-text("Edit image")' },
-      { action: "wait", selector: "[data-aspect]" },
+      {
+        action: "wait",
+        selector: '[role="radiogroup"][aria-label="Aspect ratio"]',
+      },
     ],
     output: "packages/dms-media/docs/images/captures/editor.webp",
   },
