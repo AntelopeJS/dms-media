@@ -1,10 +1,12 @@
 import type { AxiosInstance } from "axios";
 import { expect } from "chai";
 import { configureMediaModule, type DmsMediaConfig } from "../../config";
+import type { ImageTransformOps } from "../../transform-ops";
 import { putPresigned, uploadAsset } from "../helpers/assets";
 import { createdBody, presignBody, readBody } from "../helpers/bodies";
 import { snapshotConfig } from "../helpers/config";
 import { authorizedClient } from "../helpers/http";
+import { uploadPng } from "../helpers/member-rights";
 import { ensureOwnerSession } from "../helpers/owner";
 import {
   confirm,
@@ -56,6 +58,7 @@ const ACTIVE_TYPES: [string, string][] = [
   ["run.txt", "application/x-php"],
   ["run.txt", "text/x-php"],
   ["page.txt", "TEXT/HTML; charset=utf-8"],
+  ["photo.png", "image/x,text/html"],
 ];
 const DEFAULT_TYPES = [
   "video/mp4",
@@ -241,6 +244,40 @@ function describeQuota(): void {
   });
 }
 
+function describeEditQuota(): void {
+  describe("storage plan of image edits", () => {
+    it("refuses an edit or an edited copy past the plan, stores nothing for it, and accepts one that frees space", async () => {
+      const photo = await uploadPng(client, folderId, "plan.png", {
+        width: 64,
+        height: 64,
+      });
+      const edit = (path: string, ops: ImageTransformOps) =>
+        client.post(`/api/media/assets/${photo.id}/${path}`, ops);
+      const plan = (storageQuotaBytes: number) =>
+        configureMediaModule({ ...initialConfig, storageQuotaBytes });
+      const uploaded = await storedBytes(client);
+      plan(uploaded + 1);
+      for (const path of ["transform", "transform/copy"]) {
+        const refused = await edit(path, { rotate: 90 });
+        expect(refused.status, path).to.equal(HTTP_PAYLOAD_TOO_LARGE);
+        expect(JSON.stringify(refused.data), path).to.contain(
+          "$dms_media.refusals.storage_plan_full",
+        );
+      }
+      expect(await storedBytes(client)).to.equal(uploaded);
+      configureMediaModule(initialConfig);
+      expect((await edit("transform", { rotate: 90 })).status).to.equal(
+        HTTP_OK,
+      );
+      const edited = await storedBytes(client);
+      plan(edited);
+      const crop = { x: 0, y: 0, width: 0.1, height: 0.1 };
+      expect((await edit("transform", { crop })).status).to.equal(HTTP_OK);
+      expect(await storedBytes(client)).to.be.below(edited);
+    });
+  });
+}
+
 describe("[integration] media upload types and storage plan", () => {
   before(async function () {
     this.timeout(40_000);
@@ -264,4 +301,5 @@ describe("[integration] media upload types and storage plan", () => {
 
   describeTypes();
   describeQuota();
+  describeEditQuota();
 });

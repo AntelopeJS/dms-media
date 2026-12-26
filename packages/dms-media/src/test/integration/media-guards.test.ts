@@ -1,9 +1,12 @@
 import { randomUUID } from "node:crypto";
+import { FileExists, WriteFile } from "@antelopejs/interface-file-storage";
+import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
 import type { AxiosInstance, AxiosResponse } from "axios";
 import { expect } from "chai";
 import { putPresigned } from "../helpers/assets";
 import { createdBody, presignBody, readBody } from "../helpers/bodies";
 import { authorizedClient, createClient } from "../helpers/http";
+import { confirm, stage } from "../helpers/uploads";
 import { ensureOwnerSession } from "../helpers/owner";
 
 const HTTP_OK = 200;
@@ -48,6 +51,58 @@ function anonymousAttempts(anonymous: AxiosInstance): Promise<AxiosResponse>[] {
     }),
     anonymous.get(`/api/media/previews?ids=${randomUUID()}`),
   ];
+}
+
+function describeStagedKeys(client: () => AxiosInstance): void {
+  it("leaves a staged file no upload of the library presigned alone", async () => {
+    const owner = client();
+    const folder = await owner.post("/api/media/folders", {
+      name: "Presigned",
+    });
+    const folderId = readBody(folder, createdBody).id;
+    const libraryPath = `media/${DEFAULT_TENANT_ID}/${folderId}`;
+    const body = Buffer.from("staged by another module");
+    const own = await stage(owner, folderId, {
+      filename: "own.txt",
+      mimetype: "text/plain",
+      body,
+    });
+    const foreign = await Promise.all(
+      [libraryPath, `exports/${libraryPath}`].map((path) =>
+        WriteFile(
+          {
+            filename: "report.txt",
+            size: body.byteLength,
+            mimetype: "text/plain",
+            path,
+            staging: true,
+          },
+          body,
+        ),
+      ),
+    );
+    const keys = [
+      ...foreign.map((file) => file.resourceKey),
+      own.resourceKey.replace(libraryPath, `${libraryPath}/../${folderId}`),
+    ];
+    for (const resourceKey of keys) {
+      for (const response of [
+        await owner.post("/api/media/upload/abort", { folderId, resourceKey }),
+        await owner.post("/api/media/upload/abort", {
+          folderId: "unknown",
+          resourceKey: resourceKey.replace(folderId, "unknown"),
+        }),
+        await confirm(owner, folderId, resourceKey, "report.txt"),
+      ])
+        expect(response.status, resourceKey).to.equal(HTTP_BAD_REQUEST);
+    }
+    for (const { resourceKey } of [...foreign, own])
+      expect(await FileExists(resourceKey), resourceKey).to.equal(true);
+    expect(
+      (await confirm(owner, folderId, own.resourceKey, "own.txt")).status,
+    ).to.equal(HTTP_OK);
+    await owner.delete(`/api/media/folders/${folderId}`);
+  });
 }
 
 describe("[integration] media guards — every endpoint requires auth and rights", () => {
@@ -149,4 +204,6 @@ describe("[integration] media guards — every endpoint requires auth and rights
       `/api/media/folders/${readBody(folderB, createdBody).id}`,
     );
   });
+
+  describeStagedKeys(() => owner);
 });

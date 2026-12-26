@@ -56,6 +56,7 @@ import { MAX_UPLOAD_SIZE_BYTES } from "../../validation/media.schema";
 import { requireReadableAsset } from "./assets";
 import { MediaApiController } from "./controller";
 import {
+  assertMediaOwner,
   getDescendantFolders,
   isMediaOwner,
   type MediaRequestContext,
@@ -385,9 +386,15 @@ export class MediaLibraryController extends MediaApiController {
   @Get("/folders/:folderId/impact")
   async impact(@Parameter("folderId", "param") folderId: string) {
     const context = await this.resolveContext();
-    const folder = requireVisibleFolder(context, folderId);
-    const subfolders = getDescendantFolders(context, folderId);
-    const folderIds = [folder._id, ...subfolders.map((child) => child._id)];
+    requireVisibleFolder(context, folderId);
+    const { readable } = context.access;
+    const subfolders = getDescendantFolders(context, folderId).filter((child) =>
+      readable.has(child._id),
+    );
+    const folderIds = [
+      folderId,
+      ...subfolders.map((child) => child._id),
+    ].filter((id) => readable.has(id));
     const counts = await loadFolderCounts(context.assetModel, folderIds, [
       "ownPublic",
       "inherited",
@@ -417,6 +424,8 @@ export class MediaLibraryController extends MediaApiController {
       HTTP_FORBIDDEN,
       "$dms_media.refusals.manage_root_denied",
     );
+    if (folders.some((folder) => folder.visibility === "public"))
+      assertMediaOwner(context);
     const rootNames = new Set(
       context.folders
         .filter((folder) => !folder.parentId)

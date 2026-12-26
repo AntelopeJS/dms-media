@@ -40,18 +40,31 @@ describe("[unit] library — realtime", () => {
   });
 
   it("announces a burst of changes once, with how many it stands for", async () => {
-    announceLibraryChange(SHORT_WINDOW_MS);
-    announceLibraryChange(SHORT_WINDOW_MS);
-    announceLibraryChange(SHORT_WINDOW_MS);
+    announceLibraryChange("t1", SHORT_WINDOW_MS);
+    announceLibraryChange("t1", SHORT_WINDOW_MS);
+    announceLibraryChange("t1", SHORT_WINDOW_MS);
     await wait(SETTLE_MS);
     expect(messages).to.have.length(1);
     expect(messages[0]?.payload).to.deep.equal({ count: 3 });
   });
 
-  it("starts counting again after an announcement", async () => {
-    announceLibraryChange(SHORT_WINDOW_MS);
+  it("announces each tenant's changes to that tenant alone", async () => {
+    announceLibraryChange("t1", SHORT_WINDOW_MS);
+    announceLibraryChange("t2", SHORT_WINDOW_MS);
+    announceLibraryChange("t1", SHORT_WINDOW_MS);
     await wait(SETTLE_MS);
-    announceLibraryChange(SHORT_WINDOW_MS);
+    expect(
+      messages.map(({ tenantId, payload }) => [tenantId, payload?.count]),
+    ).to.have.deep.members([
+      ["t1", 2],
+      ["t2", 1],
+    ]);
+  });
+
+  it("starts counting again after an announcement", async () => {
+    announceLibraryChange("t1", SHORT_WINDOW_MS);
+    await wait(SETTLE_MS);
+    announceLibraryChange("t1", SHORT_WINDOW_MS);
     await wait(SETTLE_MS);
     expect(messages.map((message) => message.payload?.count)).to.deep.equal([
       1, 1,
@@ -69,7 +82,7 @@ describe("[unit] library — realtime", () => {
       steps.run(
         { procedureId: "p", procedureName: "P", runId: "r", chain: [] },
         () => {
-          announceLibraryChange(SHORT_WINDOW_MS);
+          announceLibraryChange("t1", SHORT_WINDOW_MS);
         },
       );
       await wait(SETTLE_MS);

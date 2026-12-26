@@ -64,6 +64,25 @@ describe("[unit] upload rules — free names and accepted types", () => {
     ).to.equal(true);
   });
 
+  it("refuses a type that names several, or HTML before a space, and keeps codec lists", () => {
+    configureMediaModule({
+      allowedMimetypes: ["image/*", "text/*", "video/*"],
+    });
+    for (const mimetype of [
+      "image/x,text/html",
+      "image/png, image/svg+xml",
+      "image/x;a=b,text/html",
+      "text/html x",
+    ])
+      expect(isUploadTypeAllowed("a.png", mimetype), mimetype).to.equal(false);
+    for (const mimetype of [
+      "video/webm;codecs=vp8,opus",
+      'video/mp4; codecs="avc1.4d401e, mp4a.40.2"',
+    ])
+      expect(isUploadTypeAllowed("a.webm", mimetype), mimetype).to.equal(true);
+    configureMediaModule({});
+  });
+
   it("expects a decodable format only for raster types sharp reads", () => {
     expect(expectedImageFormat("image/png")).to.equal("png");
     expect(expectedImageFormat("image/svg+xml")).to.equal(undefined);

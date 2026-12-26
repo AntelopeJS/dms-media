@@ -1138,6 +1138,7 @@
       "right_read": "Missing 'read' right on this folder",
       "right_write": "Missing 'write' right on this folder",
       "root_name_taken": "A root folder already has this name",
+      "storage_plan_full": "The storage plan is full: this edit would not fit",
       "zip_too_large": "This selection is too large to zip",
       "zip_too_many_files": "A zip holds at most {count} files"
     },

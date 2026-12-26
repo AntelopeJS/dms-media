@@ -1,3 +1,4 @@
+import { crc32 } from "node:zlib";
 import { expect } from "chai";
 import { buildActivityItems } from "../../../library/activity";
 import { buildUploadBatches } from "../../../library/batches";
@@ -13,7 +14,11 @@ import {
   isDescribableImage,
   resolveTypeGroup,
 } from "../../../library/type-groups";
-import { uniqueEntryName, ZipWriter } from "../../../library/zip";
+import {
+  uniqueEntryName,
+  zipArchive,
+  type ZipSource,
+} from "../../../library/zip";
 import { asset, event, folder } from "./fixtures";
 
 const ZIP_END_SIGNATURE = 0x06054b50;
@@ -198,13 +203,23 @@ describe("[unit] library — links", () => {
 });
 
 describe("[unit] library — zip", () => {
-  it("writes a stored archive with every entry", () => {
-    const chunks: Buffer[] = [];
-    const zip = new ZipWriter((chunk) => chunks.push(chunk));
-    zip.addFile("a.txt", Buffer.from("hello"), new Date("2026-01-01"));
-    zip.addFile("b.txt", Buffer.from("world"), new Date("2026-01-01"));
-    zip.finish();
-    const archive = Buffer.concat(chunks);
+  it("writes a stored archive with every entry", async () => {
+    async function* sources(): AsyncGenerator<ZipSource> {
+      for (const [name, text] of [
+        ["a.txt", "hello"],
+        ["b.txt", "world"],
+      ]) {
+        const bytes = Buffer.from(text);
+        yield {
+          name,
+          modifiedAt: new Date("2026-01-01"),
+          size: bytes.length,
+          crc: crc32(bytes),
+          open: () => Promise.resolve([bytes]),
+        };
+      }
+    }
+    const archive = Buffer.concat(await Array.fromAsync(zipArchive(sources())));
     const end = archive.subarray(archive.length - ZIP_END_RECORD_SIZE);
     expect(end.readUInt32LE(0)).to.equal(ZIP_END_SIGNATURE);
     expect(end.readUInt16LE(ZIP_ENTRY_COUNT_OFFSET)).to.equal(2);

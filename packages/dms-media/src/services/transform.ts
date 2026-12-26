@@ -13,6 +13,7 @@ import {
   OversizedImageTransformError,
   renderAssetTransform,
 } from "../transform";
+import { assertWithinQuota, UploadRefusedError } from "../upload-checks";
 import {
   type MediaRequestContext,
   requireFolderRight,
@@ -22,6 +23,7 @@ import { requireReadableAsset } from "./files";
 
 const HTTP_BAD_REQUEST = 400;
 const HTTP_CONFLICT = 409;
+const HTTP_PAYLOAD_TOO_LARGE = 413;
 const HTTP_UNPROCESSABLE_ENTITY = 422;
 
 export async function translatingTransformErrors<T>(
@@ -44,6 +46,11 @@ export async function translatingTransformErrors<T>(
       !(error instanceof MediaAssetChangedError),
       HTTP_CONFLICT,
       "$dms_media.refusals.image_changed_meanwhile",
+    );
+    assert(
+      !(error instanceof UploadRefusedError),
+      HTTP_PAYLOAD_TOO_LARGE,
+      "$dms_media.refusals.storage_plan_full",
     );
     throw error;
   }
@@ -81,6 +88,7 @@ async function createEditedCopy(
   ops: ImageTransformOps,
 ): Promise<MediaAsset> {
   const rendered = await renderAssetTransform(asset, ops);
+  await assertWithinQuota(context.assetModel, rendered.bytes.byteLength);
   const name = await copyName(context, asset);
   const storageKey = await uploadStorageBytes(
     rendered.bytes,

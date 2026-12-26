@@ -57,8 +57,10 @@ export interface StarterFolder {
 }
 
 export interface ReadUrl {
+  /** A signed storage URL, or the file's `/media` path for an SVG or XML original. */
   url: string;
-  expiresAt: number;
+  /** Unset for a URL that does not expire. */
+  expiresAt?: number;
 }
 
 interface MediaPreviews {

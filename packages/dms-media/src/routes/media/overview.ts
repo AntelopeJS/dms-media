@@ -29,7 +29,7 @@ import { MEDIA_PAGE_PERMISSION } from "../../pages/files";
 import { requireReadableAsset } from "./assets";
 import { MediaApiController } from "./controller";
 import type { MediaRequestContext } from "./context";
-import { buildAssetDto } from "./dto";
+import { buildAssetDto, isFolderVisible } from "./dto";
 
 const HTTP_FORBIDDEN = 403;
 const EVENTS_SCANNED = 400;
@@ -228,8 +228,15 @@ export class MediaOverviewController extends MediaApiController {
       context.tenantId,
     ).listByAsset(assetId);
     const items = buildActivityItems({
-      events,
-      foldersById: context.foldersById,
+      events: events.filter(
+        (event) =>
+          event.kind !== "asset.move" || isEventVisible(context, event),
+      ),
+      foldersById: new Map(
+        [...context.foldersById].filter(([, folder]) =>
+          isFolderVisible(context, folder),
+        ),
+      ),
       foldsBulkActions: false,
     });
     return { items: unlinkCurrentFile(items, assetId) };

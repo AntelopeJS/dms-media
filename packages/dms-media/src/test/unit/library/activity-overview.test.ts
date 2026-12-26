@@ -84,6 +84,30 @@ describe("[unit] library/batches — upload history", () => {
     );
   });
 
+  it("keeps a member's batch apart from another member's report under the same id", () => {
+    const events = [
+      Object.assign(report("r2", at(5), 0, 9), { actorId: "other" }),
+      report("r1", at(3), 1, 1),
+      upload("u1", at(2)),
+    ];
+    expect(
+      buildUploadBatches(events, folders).map(({ _id, files, failed }) => ({
+        _id,
+        files,
+        failed,
+      })),
+    ).to.deep.equal([
+      { _id: "b1", files: 0, failed: 9 },
+      { _id: "b1", files: 1, failed: 1 },
+    ]);
+    expect(countFailedUploads(events, at(10))).to.equal(10);
+    expect(
+      buildActivityItems({ events, foldersById: folders }).map(
+        (item) => item.id,
+      ),
+    ).to.deep.equal(["r2", "r1"]);
+  });
+
   it("names the failed files and their reasons", () => {
     const events = [
       report("r1", at(3), 1, 1, [{ name: "big.tif", reason: "Too large" }]),

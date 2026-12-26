@@ -15,8 +15,8 @@ import {
   presetCacheKey,
   presetMimetype,
   RASTERIZED_SVG_FORMAT,
-  SVG_MIMETYPE,
 } from "./presets";
+import { isActiveContent } from "./routes/media/delivery-headers";
 import { parseDerivatives } from "./routes/media/storage-keys";
 
 const DERIVATIVES_PATH_PREFIX = "media-derivatives";
@@ -144,7 +144,7 @@ function derivativeExtension(
   preset: MediaPresetConfig,
 ): string {
   if (preset.format) return preset.format;
-  if (asset.mimetype === SVG_MIMETYPE) return RASTERIZED_SVG_FORMAT;
+  if (isActiveContent(asset.mimetype)) return RASTERIZED_SVG_FORMAT;
   return asset.name.split(".").pop() ?? "bin";
 }
 

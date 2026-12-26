@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { isActiveContent } from "./routes/media/delivery-headers";
 
 export type PresetFit = "cover" | "contain" | "inside";
 
@@ -63,6 +64,6 @@ export function presetMimetype(
   sourceMimetype: string,
 ): string {
   if (preset.format) return `image/${preset.format}`;
-  if (sourceMimetype === SVG_MIMETYPE) return `image/${RASTERIZED_SVG_FORMAT}`;
+  if (isActiveContent(sourceMimetype)) return `image/${RASTERIZED_SVG_FORMAT}`;
   return sourceMimetype;
 }

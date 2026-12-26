@@ -11,6 +11,7 @@ import {
   type ImageTransformOps,
   parseTransform,
 } from "./transform-ops";
+import { assertWithinQuota } from "./upload-checks";
 
 export * from "./transform-ops";
 
@@ -201,6 +202,11 @@ export async function applyImageTransform(
   ops: ImageTransformOps,
 ): Promise<void> {
   const rendered = await renderAssetTransform(asset, ops);
+  const replacedBytes = asset.originalKey ? asset.size : 0;
+  await assertWithinQuota(
+    assetModel,
+    rendered.bytes.byteLength - replacedBytes,
+  );
   const storageKey = await uploadStorageBytes(
     rendered.bytes,
     asset.name,

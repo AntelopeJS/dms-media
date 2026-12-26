@@ -1,5 +1,8 @@
-const MIMETYPE_PARAMETER_SEPARATOR = ";";
+const TYPE_SEPARATOR = ",";
+const TYPE_END = /[\s;(]/;
 const FALLBACK_MIMETYPE = "application/octet-stream";
+const SVG_TYPE = "image/svg+xml";
+const XML_SUFFIX = "+xml";
 const SANDBOX_POLICY = "sandbox";
 const PRINTABLE_ASCII = /^[\x20-\x7e]$/;
 const QUOTED_STRING_SPECIALS = new Set(['"', "\\"]);
@@ -8,28 +11,47 @@ const COMBINING_MARKS = /\p{Mn}/gu;
 
 type Disposition = "inline" | "attachment";
 
-/**
- * Types a browser would run as a page from the API origin. SVG stays inline
- * (it is an image) but sandboxed; documents are only ever downloaded.
- */
-const ACTIVE_CONTENT_DISPOSITIONS = new Map<string, Disposition>([
-  ["image/svg+xml", "inline"],
-  ["text/html", "attachment"],
-  ["application/xhtml+xml", "attachment"],
-  ["text/xml", "attachment"],
-  ["application/xml", "attachment"],
+/** Types a browser opens as a page, with those that end in `+xml`. */
+const PAGE_TYPES = new Set([
+  "text/html",
+  "text/xml",
+  "text/xsl",
+  "application/xml",
+  "multipart/x-mixed-replace",
 ]);
 
+/**
+ * The types a stored one names, as browsers read a `Content-Type`: a comma
+ * starts another type, and a space, `;` or `(` ends one.
+ */
+export function namedTypes(mimetype: string): string[] {
+  return mimetype
+    .split(TYPE_SEPARATOR)
+    .map((part) => part.trim().split(TYPE_END)[0]?.toLowerCase() ?? "")
+    .filter((type) => type.includes("/"));
+}
+
+/** The one type a stored one names, without parameters; bytes when it names none or several. */
 export function normalizedMimetype(mimetype: string): string {
-  const essence = mimetype
-    .split(MIMETYPE_PARAMETER_SEPARATOR)[0]
-    ?.trim()
-    .toLowerCase();
-  return essence || FALLBACK_MIMETYPE;
+  const [type, other] = namedTypes(mimetype);
+  return type && !other ? type : FALLBACK_MIMETYPE;
+}
+
+/**
+ * How a file a browser would run as a page of the API origin is served, or
+ * `undefined` for any other. SVG stays inline (it is an image) but sandboxed;
+ * documents are only ever downloaded. So is a file of several types, since
+ * browsers differ on which one they open.
+ */
+function activeDisposition(mimetype: string): Disposition | undefined {
+  const type = normalizedMimetype(mimetype);
+  if (type === SVG_TYPE) return "inline";
+  const isPage = PAGE_TYPES.has(type) || type.endsWith(XML_SUFFIX);
+  return isPage || namedTypes(mimetype).length > 1 ? "attachment" : undefined;
 }
 
 export function isActiveContent(mimetype: string): boolean {
-  return ACTIVE_CONTENT_DISPOSITIONS.has(normalizedMimetype(mimetype));
+  return activeDisposition(mimetype) !== undefined;
 }
 
 function asciiFilename(filename: string): string {
@@ -43,8 +65,7 @@ function asciiFilename(filename: string): string {
 }
 
 export function contentDisposition(mimetype: string, filename: string): string {
-  const disposition =
-    ACTIVE_CONTENT_DISPOSITIONS.get(normalizedMimetype(mimetype)) ?? "inline";
+  const disposition = activeDisposition(mimetype) ?? "inline";
   const extended = encodeURIComponent(filename).replace(
     /['()*]/g,
     (character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`,

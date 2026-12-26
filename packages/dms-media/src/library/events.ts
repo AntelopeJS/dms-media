@@ -139,7 +139,7 @@ export async function recordMediaEvent(
   } catch (error) {
     Logging.Error("Failed to record a media event", error);
   }
-  announceLibraryChange(ANNOUNCE_DELAYS[input.kind]);
+  announceLibraryChange(actor.tenantId, ANNOUNCE_DELAYS[input.kind]);
   await observer?.({
     actor,
     input: { ...input, details },
@@ -160,14 +160,20 @@ export function readEventDetails(event: MediaEvent): MediaEventDetails {
   }
 }
 
-/** The upload batch an event belongs to, when it was part of one. */
+/** The id the client gave the upload batch an event belongs to, when it was part of one. */
 export function batchIdOf(event: MediaEvent): string | undefined {
   const batchId = readEventDetails(event).batchId;
   return batchId === undefined ? undefined : String(batchId);
 }
 
+/** Tells batches apart: clients pick the ids, so two members can use the same one. */
+export function batchKeyOf(event: MediaEvent): string | undefined {
+  const batchId = batchIdOf(event);
+  return batchId === undefined ? undefined : `${event.actorId}:${batchId}`;
+}
+
 /**
- * The newest report of each batch, by batch id. A retried batch is reported
+ * The newest report of each batch, by batch key. A retried batch is reported
  * again: its last report replaces the earlier ones. Expects newest first.
  */
 export function latestBatchReports(
@@ -176,7 +182,7 @@ export function latestBatchReports(
   const reports = new Map<string, MediaEvent>();
   for (const event of events) {
     if (event.kind !== BATCH_REPORT_KIND) continue;
-    const key = batchIdOf(event) ?? event._id;
+    const key = batchKeyOf(event) ?? event._id;
     if (!reports.has(key)) reports.set(key, event);
   }
   return reports;

@@ -90,7 +90,8 @@ export const createReadUrlAction = readAction({
       value.expiresInSeconds ?? defaultLifetime(),
     );
     return {
-      ...link,
+      url: link.url,
+      expiresAt: link.expiresAt ? new Date(link.expiresAt).toISOString() : null,
       name: asset.name,
       mimetype: asset.mimetype,
       size: asset.size,
