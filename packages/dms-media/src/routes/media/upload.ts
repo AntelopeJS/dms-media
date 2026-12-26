@@ -5,7 +5,6 @@ import { HTTPResult, JSONBody, Post } from "@antelopejs/interface-api";
 import { assert, assertValidation } from "@antelopejs/interface-api-util";
 import {
   CreateUploadUrl,
-  DeleteFile,
   type FileMetadata,
   GetFileMetadata,
   isStagedKey,
@@ -18,6 +17,7 @@ import { getMediaConfig } from "../../config";
 import { ORIGINAL_FILENAME_METADATA_KEY } from "../../constants";
 import { MediaUploadModel } from "../../db";
 import { loadNamesContaining } from "../../library/listing";
+import { discardStagedUpload } from "../../staged-uploads";
 import {
   assertUploadTypeAllowed,
   assertWithinQuota,
@@ -206,10 +206,11 @@ export class MediaUploadController extends MediaApiController {
   }
 
   private async discardStaged(resourceKey: string): Promise<void> {
-    await DeleteFile(resourceKey, getMediaConfig().storage).catch(
-      () => undefined,
+    const [upload] = await this.uploadModel.getBy("resourceKey", resourceKey);
+    await discardStagedUpload(
+      this.uploadModel,
+      upload ?? { resourceKey, storage: getMediaConfig().storage },
     );
-    await this.uploadModel.forgetKey(resourceKey);
   }
 
   private async createAsset(context: MediaRequestContext, input: ConfirmInput) {

@@ -1,9 +1,9 @@
 import { Logging } from "@antelopejs/interface-core/logging";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { TenantModel } from "@antelopejs/interface-dms/db";
-import { DeleteFile } from "@antelopejs/interface-file-storage";
 import cron, { type ScheduledTask } from "node-cron";
 import { MediaUploadModel } from "../db";
+import { discardStagedUpload } from "../staged-uploads";
 
 export const PURGE_STAGING_CRON_NAME = "dms-media-purge-staging";
 
@@ -11,18 +11,21 @@ export const PURGE_STAGING_SCHEDULE = "30 * * * *";
 const STAGING_RETENTION_HOURS = 24;
 const MS_PER_HOUR = 60 * 60 * 1000;
 
-/** Deletes the staged files of one tenant's uploads abandoned before confirm. */
+/**
+ * Deletes the staged files of one tenant's uploads abandoned before confirm,
+ * and answers how many the storage deleted.
+ */
 export async function purgeTenantStaging(
   tenantId: string,
   cutoff: Date,
 ): Promise<number> {
   const uploadModel = GetModel(MediaUploadModel, tenantId);
   const abandoned = await uploadModel.listOlderThan(cutoff);
+  let purged = 0;
   for (const upload of abandoned) {
-    await DeleteFile(upload.resourceKey, upload.storage).catch(() => undefined);
-    await uploadModel.delete(upload._id);
+    if (await discardStagedUpload(uploadModel, upload)) purged++;
   }
-  return abandoned.length;
+  return purged;
 }
 
 export async function runPurgeStaging(now = new Date()): Promise<number> {

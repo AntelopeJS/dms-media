@@ -1,6 +1,7 @@
+import { mock } from "node:test";
 import axios, { type AxiosInstance } from "axios";
 import { assert, expect } from "chai";
-import { FileExists } from "@antelopejs/interface-file-storage";
+import { FileExists, internal } from "@antelopejs/interface-file-storage";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
 import {
@@ -12,7 +13,7 @@ import { z } from "zod";
 import { CONTENT_ROOT_BINDING } from "../../bindings";
 import { configureMediaModule, type DmsMediaConfig } from "../../config";
 import { runPurgeStaging } from "../../crons/purge-staging";
-import { MediaFolderModel } from "../../db";
+import { MediaFolderModel, MediaUploadModel } from "../../db";
 import { putPresigned, uploadAsset, uploadPixelPng } from "../helpers/assets";
 import { createdBody, presignBody, readBody } from "../helpers/bodies";
 import { snapshotConfig } from "../helpers/config";
@@ -93,6 +94,28 @@ async function stage(
   const put = await putPresigned(target, body);
   expect(put.status, "storage PUT").to.be.lessThan(HTTP_REDIRECT_BOUNDARY);
   return { resourceKey: target.resourceKey };
+}
+
+async function hasUploadRecord(resourceKey: string): Promise<boolean> {
+  const uploadModel = GetModel(MediaUploadModel, DEFAULT_TENANT_ID);
+  return (await uploadModel.getBy("resourceKey", resourceKey)).length > 0;
+}
+
+function purgeAbandoned(): Promise<number> {
+  return runPurgeStaging(new Date(Date.now() + PURGE_HORIZON_MS));
+}
+
+async function whileStorageRefusesDeletes(
+  run: () => Promise<void>,
+): Promise<void> {
+  const refusal = mock.method(internal, "deleteFile", async () => {
+    throw new Error("Access denied");
+  });
+  try {
+    await run();
+  } finally {
+    refusal.mock.restore();
+  }
 }
 
 function describeTypeRules(): void {
@@ -320,11 +343,57 @@ function describeStaging(): void {
       );
       expect(await runPurgeStaging(new Date())).to.equal(0);
       expect(await FileExists(staged.resourceKey)).to.equal(true);
-      const purged = await runPurgeStaging(
-        new Date(Date.now() + PURGE_HORIZON_MS),
-      );
-      expect(purged).to.be.greaterThanOrEqual(1);
+      expect(await purgeAbandoned()).to.be.greaterThanOrEqual(1);
       expect(await FileExists(staged.resourceKey)).to.equal(false);
+    });
+
+    it("purges an abandoned upload again after the storage refused its delete", async () => {
+      const { resourceKey } = await stage(
+        "refused-purge.txt",
+        "text/plain",
+        Buffer.from("left behind"),
+      );
+      await whileStorageRefusesDeletes(async () => {
+        const removed = await purgeAbandoned();
+        expect(await hasUploadRecord(resourceKey), "record kept").to.equal(
+          true,
+        );
+        expect(removed, "removed uploads").to.equal(0);
+      });
+      expect(await purgeAbandoned()).to.be.greaterThanOrEqual(1);
+      expect(await FileExists(resourceKey)).to.equal(false);
+      expect(await hasUploadRecord(resourceKey)).to.equal(false);
+    });
+
+    it("leaves a cancelled upload to the purge when the storage refuses its delete", async () => {
+      const { resourceKey } = await stage(
+        "refused-abort.txt",
+        "text/plain",
+        Buffer.from("cancel me"),
+      );
+      await whileStorageRefusesDeletes(async () => {
+        const abort = await client.post("/api/media/upload/abort", {
+          folderId,
+          resourceKey,
+        });
+        expect(abort.status).to.equal(HTTP_OK);
+      });
+      expect(await hasUploadRecord(resourceKey), "record kept").to.equal(true);
+      await purgeAbandoned();
+      expect(await FileExists(resourceKey)).to.equal(false);
+      expect(await hasUploadRecord(resourceKey)).to.equal(false);
+    });
+
+    it("cancels an upload in the storage it was staged in after the configured one changed", async () => {
+      const { resourceKey } = await stage(
+        "switched.txt",
+        "text/plain",
+        Buffer.from("cancel me"),
+      );
+      configureMediaModule({ ...initialConfig, storage: "another-storage" });
+      await client.post("/api/media/upload/abort", { folderId, resourceKey });
+      expect(await FileExists(resourceKey)).to.equal(false);
+      expect(await hasUploadRecord(resourceKey)).to.equal(false);
     });
   });
 }
