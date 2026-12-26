@@ -1,11 +1,13 @@
 import { createHash } from "node:crypto";
 import { IsDuplicateKeyError } from "@antelopejs/interface-database";
 import { GetPermissionId } from "@antelopejs/interface-dms/page";
-import type { AssetBindingConfig } from "@antelopejs/interface-dms-media";
+import type {
+  AclEntry,
+  AssetBindingConfig,
+} from "@antelopejs/interface-dms-media";
 import { serializeAcl } from "./acl";
 import type { MediaFolder, MediaFolderModel } from "./db";
 import { fixedId } from "./fixed-id";
-import type { AclEntry } from "./types";
 
 export const CONTENT_ROOT_BINDING = "dms-media.content-root";
 const CONTENT_ROOT_NAME = "Content";

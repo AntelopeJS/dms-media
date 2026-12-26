@@ -1,4 +1,7 @@
-import { RegisterAssetBinding } from "@antelopejs/interface-dms-media";
+import {
+  type AclEntry,
+  RegisterAssetBinding,
+} from "@antelopejs/interface-dms-media";
 import { CustomComponent } from "@antelopejs/interface-dms/base/custom";
 import {
   GetPermissionId,
@@ -9,7 +12,6 @@ import {
 import type { AxiosInstance } from "axios";
 import { assert, expect } from "chai";
 import { z } from "zod";
-import type { AclEntry } from "../../types";
 import { createdBody, readBody } from "../helpers/bodies";
 import { fetchFolderNodes } from "../helpers/folders";
 import { authorizedClient } from "../helpers/http";

@@ -8,7 +8,7 @@ import {
 } from "../../../acl/resolver";
 import { MEDIA_PAGE_PERMISSION } from "../../../pages/files";
 import type { MediaFolder } from "../../../db/tables";
-import type { AclEntry } from "../../../types";
+import type { AclEntry } from "@antelopejs/interface-dms-media";
 
 interface FolderSeed {
   id: string;

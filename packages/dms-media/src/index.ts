@@ -27,6 +27,12 @@ export * from "./presets";
 export * from "./routes";
 export * from "./transform";
 export * from "./types";
+export type {
+  AclEntry,
+  AclRight,
+  AclSubject,
+  AclSubjectKind,
+} from "@antelopejs/interface-dms-media";
 
 let cronTasks: ScheduledTask[] = [];
 
