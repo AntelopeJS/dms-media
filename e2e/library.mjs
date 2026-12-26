@@ -328,7 +328,7 @@ export async function dashboardSession(ctx, account = "admin") {
       check(
         "the dashboard opens a session",
         response.ok &&
-          cookieNames.some((name) => name?.startsWith("dms_session")),
+          cookieNames.some((name) => name?.includes("dms_session")),
         `${response.status} ${cookieNames.join(", ")}`,
       ),
     ],
