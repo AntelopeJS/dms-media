@@ -1,5 +1,30 @@
 # Changelog
 
+## v0.11.0
+
+[compare changes](https://github.com/AntelopeJS/dms-media/compare/interface-v0.10.0...interface-v0.11.0)
+
+### 🚀 Enhancements
+
+- Run on dms 0.33.0 and interface-dms 0.23.0 ([#369](https://github.com/AntelopeJS/dms-media/pull/369))
+
+### 📖 Documentation
+
+- **dms-media:** Rewrite the Media guide as six pages ([#360](https://github.com/AntelopeJS/dms-media/pull/360))
+
+### 🏡 Chore
+
+- **deps:** Update antelopejs packages ([#365](https://github.com/AntelopeJS/dms-media/pull/365))
+- Check locales, exports and docs versions with the shared commands ([#363](https://github.com/AntelopeJS/dms-media/pull/363))
+
+#### ⚠️ Breaking Changes
+
+- Run on dms 0.33.0 and interface-dms 0.23.0 ([#369](https://github.com/AntelopeJS/dms-media/pull/369))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.10.0
 
 [compare changes](https://github.com/AntelopeJS/dms-media/compare/interface-v0.9.1...interface-v0.10.0)
