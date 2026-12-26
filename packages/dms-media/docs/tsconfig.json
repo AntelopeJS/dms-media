@@ -1,0 +1,20 @@
+{
+  "extends": "../../interface-dms-media/tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "../..",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "composite": false,
+    "incremental": false,
+    "noEmit": true,
+    "paths": {
+      "@antelopejs/interface-dms-media": [
+        "../../interface-dms-media/src/index.ts"
+      ],
+      "@antelopejs/interface-dms-media/*": ["../../interface-dms-media/src/*"]
+    }
+  },
+  "include": ["../../interface-dms-media/src/**/*.ts"]
+}

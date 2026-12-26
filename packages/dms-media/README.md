@@ -88,12 +88,12 @@ The module also needs a DMS backend in a release that implements the `@antelopej
 
 ## Documentation
 
-- [Introduction](https://dms.antelopejs.com/docs/modules/media/introduction)
-- [Installation](https://dms.antelopejs.com/docs/modules/media/installation)
+- [Introduction and installation](https://dms.antelopejs.com/docs/modules/media/introduction)
 - [Configuration](https://dms.antelopejs.com/docs/modules/media/configuration)
-- [Usage](https://dms.antelopejs.com/docs/modules/media/usage/overview)
+- [Library](https://dms.antelopejs.com/docs/modules/media/library)
+- [Asset fields](https://dms.antelopejs.com/docs/modules/media/asset-fields)
 - [Extending](https://dms.antelopejs.com/docs/modules/media/extending)
-- [FAQ](https://dms.antelopejs.com/docs/modules/media/faq)
+- [Troubleshooting](https://dms.antelopejs.com/docs/modules/media/faq)
 
 The guide's sources live in [`packages/dms-media/docs`](https://github.com/AntelopeJS/dms-media/tree/main/packages/dms-media/docs). The module ships the `dms-media` Claude Code skill in [`packages/dms-media/skills`](https://github.com/AntelopeJS/dms-media/tree/main/packages/dms-media/skills), declared under `antelopeJs.skills`.
 

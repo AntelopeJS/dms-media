@@ -38,8 +38,7 @@ jobs:
         packages/dms-media/README.md
         packages/dms-media/docs
         packages/interface-dms-media/README.md
-        packages/interface-dms-media/docs
-      docs-typescript-project: packages/interface-dms-media/docs/tsconfig.json
+      docs-typescript-project: packages/dms-media/docs/tsconfig.json
       # The module build also builds the interface: it is the only build of
       # the job, so the test scripts skip their own rebuild (DMS_PREBUILT).
       # The unit and integration suites run in one boot of the DMS stack: a

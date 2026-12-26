@@ -25,7 +25,7 @@ Run a package script from its own directory: `pnpm --dir packages/dms-media <scr
 
 `pnpm test` runs only the `frontend-vue` unit tests. CI runs the other suites (`test`, `test:exports`, `test:reload`, `test:frontend`, `build`, `check:exports` of the interface): run the ones your change touches. `pnpm knip` reports unused dependencies, files and exports; confirm each finding before you remove the code.
 
-The documentation check runs in CI only. Its TypeScript project, `packages/interface-dms-media/docs/tsconfig.json`, maps the interface onto `src`, so it needs no build.
+The documentation check runs in CI only. Its TypeScript project, `packages/dms-media/docs/tsconfig.json`, maps the interface onto `src`, so it needs no build.
 
 <!-- antelopejs-guardrails:start -->
 <!-- Managed by @antelopejs/tooling-configs. `antelopejs-sync` rewrites everything between these markers; write repository-specific guidance outside them. -->

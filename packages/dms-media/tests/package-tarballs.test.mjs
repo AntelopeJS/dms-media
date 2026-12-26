@@ -75,13 +75,13 @@ void test("the module tarball holds every path its manifest names, the skill and
   assert.equal(parsed.publishConfig.access, "public");
 });
 
-void test("the interface tarball ships its build and consumer reference, and its declarations export the README's contract", () => {
+void test("the interface tarball ships its build, and its declarations export the README's contract", () => {
   const { files, manifest } = packed(interfaceRoot);
   assert.equal(
     interfaceManifestSchema.parse(manifest).name,
     "@antelopejs/interface-dms-media",
   );
-  for (const file of ["dist/index.js", "dist/index.d.ts", "docs/1.index.md"]) {
+  for (const file of ["dist/index.js", "dist/index.d.ts"]) {
     assert.ok(files.includes(file), `${file} is packed`);
   }
   const declarations = ["index", "acl", "asset-type", "bindings", "content"]
