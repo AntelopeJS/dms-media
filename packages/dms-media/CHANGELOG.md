@@ -1,5 +1,46 @@
 # Changelog
 
+## v0.15.0
+
+[compare changes](https://github.com/AntelopeJS/dms-media/compare/v0.14.0...v0.15.0)
+
+### 🚀 Enhancements
+
+- Run on dms 0.33.0 and interface-dms 0.23.0 ([#369](https://github.com/AntelopeJS/dms-media/pull/369))
+
+### 🩹 Fixes
+
+- **dms-media:** Keep the upload record until the storage deletes the file ([#358](https://github.com/AntelopeJS/dms-media/pull/358))
+- **docs:** Run the capture script on the current Helio demo ([#364](https://github.com/AntelopeJS/dms-media/pull/364))
+- **dms-media:** Align file links, uploads, zips and library figures with the caller ([#368](https://github.com/AntelopeJS/dms-media/pull/368))
+
+### 💅 Refactors
+
+- **dms-media:** Import ACL types from the interface package ([#362](https://github.com/AntelopeJS/dms-media/pull/362))
+- Use the shared automation registration lifecycle ([#359](https://github.com/AntelopeJS/dms-media/pull/359))
+
+### 📖 Documentation
+
+- **dms-media:** Rewrite the Media guide as six pages ([#360](https://github.com/AntelopeJS/dms-media/pull/360))
+
+### 📦 Build
+
+- **deps:** Update the AntelopeJS module locks ([#366](https://github.com/AntelopeJS/dms-media/pull/366))
+- **deps:** Update the AntelopeJS module locks ([#367](https://github.com/AntelopeJS/dms-media/pull/367))
+
+### 🏡 Chore
+
+- **deps:** Update antelopejs packages ([#365](https://github.com/AntelopeJS/dms-media/pull/365))
+- Check locales, exports and docs versions with the shared commands ([#363](https://github.com/AntelopeJS/dms-media/pull/363))
+
+#### ⚠️ Breaking Changes
+
+- Run on dms 0.33.0 and interface-dms 0.23.0 ([#369](https://github.com/AntelopeJS/dms-media/pull/369))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.14.0
 
 [compare changes](https://github.com/AntelopeJS/dms-media/compare/v0.13.3...v0.14.0)
