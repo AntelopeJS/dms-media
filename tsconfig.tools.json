@@ -2,6 +2,8 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "composite": true,
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
     "emitDeclarationOnly": true,
     "outDir": "node_modules/.cache/tsconfig-tools",
     "tsBuildInfoFile": "node_modules/.cache/tsconfig-tools/.tsbuildinfo",
@@ -10,6 +12,7 @@
   },
   "files": [
     "packages/dms-media/knip.config.ts",
+    "packages/dms-media/locales.config.mts",
     "packages/interface-dms-media/knip.config.ts"
   ]
 }
