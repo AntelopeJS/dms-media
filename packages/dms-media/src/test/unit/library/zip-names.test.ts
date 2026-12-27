@@ -34,6 +34,11 @@ describe("[unit] library/zip — entry names and name rules", () => {
     expect(short.endsWith(".png")).to.equal(true);
   });
 
+  it("never cuts an emoji in half when it shortens a name", () => {
+    const kept = "a".repeat(PORTABLE_LIMIT - 1);
+    expect(portableName(`${kept}😀b`)).to.equal(kept);
+  });
+
   it("numbers clashing entries inside a directory", () => {
     const taken = new Set<string>();
     expect(uniqueEntryName("a?.png", taken, "Sub/")).to.equal("Sub/a_.png");

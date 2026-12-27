@@ -100,6 +100,7 @@ const TRAILING_DOTS_AND_SPACES = /[. ]+$/;
 const WINDOWS_RESERVED_NAMES = /^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?$/i;
 const MAX_PORTABLE_LENGTH = 150;
 const REPLACEMENT_CHAR = "_";
+const HALF_CHARACTER_AT_END = /[\uD800-\uDBFF]$/;
 
 function splitExtension(name: string): [string, string] {
   const dot = name.lastIndexOf(".");
@@ -110,7 +111,10 @@ function shorten(name: string): string {
   if (name.length <= MAX_PORTABLE_LENGTH) return name;
   const [base, extension] = splitExtension(name);
   const kept = extension.length < MAX_PORTABLE_LENGTH / 2 ? extension : "";
-  return base.slice(0, MAX_PORTABLE_LENGTH - kept.length).trimEnd() + kept;
+  const start = base
+    .slice(0, MAX_PORTABLE_LENGTH - kept.length)
+    .replace(HALF_CHARACTER_AT_END, "");
+  return start.trimEnd() + kept;
 }
 
 /**
