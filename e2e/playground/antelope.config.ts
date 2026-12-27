@@ -117,6 +117,7 @@ function mediaConfig(): MediaConfig {
  */
 export default defineConfig({
   name: "e2e-dms-media",
+  cacheFolder: process.env.VERIFY_MEDIA_MODULE_CACHE ?? ".antelope/cache",
   modules: {
     app: {
       source: { type: "local", path: "." },

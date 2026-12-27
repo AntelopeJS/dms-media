@@ -127,6 +127,7 @@ jobs:
           persist-credentials: false
       - run: |
           echo "DMS_E2E_RUNS=${RUNNER_TEMP}/dms-runs" >> "$GITHUB_ENV"
+          echo "VERIFY_MEDIA_MODULE_CACHE=${HOME}/.cache/dms-e2e/modules" >> "$GITHUB_ENV"
       # Before setup-node: its pnpm cache resolves the store by running pnpm.
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -143,8 +144,9 @@ jobs:
           path: |
             ~/.cache/mongodb-binaries
             ~/.cache/ms-playwright
-            e2e/playground/.antelope/cache
+            ~/.cache/dms-e2e/modules
           key: e2e-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'e2e/playground/antelope.config.ts') }}
+          restore-keys: e2e-${{ runner.os }}-
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
