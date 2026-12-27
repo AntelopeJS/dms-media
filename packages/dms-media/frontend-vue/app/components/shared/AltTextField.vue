@@ -14,14 +14,17 @@ const state = ref<"idle" | "saving" | "saved" | "error">("idle");
 const inputId = useId();
 
 watch(
-  () => [props.asset.id, props.asset.alt] as const,
-  ([, alt]) => {
-    if (state.value !== "saving") draft.value = alt ?? "";
+  () => props.asset.id,
+  () => {
+    state.value = "idle";
+    draft.value = props.asset.alt ?? "";
   },
 );
 watch(
-  () => props.asset.id,
-  () => (state.value = "idle"),
+  () => props.asset.alt,
+  (alt) => {
+    if (state.value !== "saving") draft.value = alt ?? "";
+  },
 );
 
 const isDirty = computed(
@@ -38,9 +41,10 @@ function revert(event: KeyboardEvent): void {
 
 async function commit(): Promise<void> {
   if (!props.canEdit || !isDirty.value) return;
+  const { id } = props.asset;
   state.value = "saving";
   const isSaved = await props.save(draft.value.trim());
-  state.value = isSaved ? "saved" : "error";
+  if (props.asset.id === id) state.value = isSaved ? "saved" : "error";
 }
 </script>
 

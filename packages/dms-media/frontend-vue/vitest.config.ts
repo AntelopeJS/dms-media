@@ -26,6 +26,9 @@ const BROWSER_ONLY_FIXTURES = {
 /** One Vue for the renderer and the components. */
 const SHARED_VUE = resolve(__dirname, "node_modules/vue");
 
+/** The tests on `clientMount`, whose components compile for the browser instead of the server. */
+const BROWSER_BUILD_TESTS = "**/*.client.test.ts";
+
 export default defineConfig({
   plugins: [vue()],
   esbuild: { tsconfigRaw: TESTS_TSCONFIG },
@@ -45,5 +48,6 @@ export default defineConfig({
     ...testTimeouts,
     environment: "node",
     include: ["tests/**/*.test.ts"],
+    testTransformMode: { web: [BROWSER_BUILD_TESTS] },
   },
 });
