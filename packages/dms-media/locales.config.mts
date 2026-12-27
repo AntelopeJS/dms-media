@@ -31,7 +31,7 @@ const WIDEST = new Map([
  */
 const TRANSLATE_CALLS = {
   in: "frontend-vue/app",
-  pattern: /\bt\(\s*'(dms_media\.[a-z0-9_.-]+)'/g,
+  pattern: /\bt\(\s*["'](dms_media\.[a-z0-9_.-]+)["']/g,
   keys: (key: string) => [key],
 };
 
