@@ -3,6 +3,7 @@ import { expect } from "chai";
 import { z } from "zod";
 import { rawGet, uploadTextAsset } from "../helpers/assets";
 import { createdBody, readBody } from "../helpers/bodies";
+import { fetchFolderNodes } from "../helpers/folders";
 import { authorizedClient } from "../helpers/http";
 import { ensureOwnerSession } from "../helpers/owner";
 
@@ -164,6 +165,29 @@ function describeStarterFolders(): void {
       } finally {
         for (const folder of await starterRoots())
           await client.delete(`/api/media/folders/${folder.id}`);
+      }
+    });
+
+    it("refuses the names the folder route refuses: one taken in another case or Unicode form, one sent twice, one with a slash", async () => {
+      const before = (await fetchFolderNodes(client)).map(({ id }) => id);
+      await scratchFolder("Été Starters");
+      const attempts = [
+        { names: ["été starters"], status: HTTP_CONFLICT },
+        { names: ["Été Starters".normalize("NFD")], status: HTTP_CONFLICT },
+        { names: ["Starter twin", "STARTER twin"], status: HTTP_CONFLICT },
+        { names: ["Starter a/b"], status: HTTP_BAD_REQUEST },
+      ];
+      try {
+        for (const { names, status } of attempts) {
+          const answer = await client.post("/api/media/folders/starter", {
+            folders: names.map((name) => ({ name, visibility: "private" })),
+          });
+          expect(answer.status, names.join(" + ")).to.equal(status);
+        }
+      } finally {
+        for (const { id } of await fetchFolderNodes(client))
+          if (!before.includes(id))
+            await client.delete(`/api/media/folders/${id}`);
       }
     });
   });

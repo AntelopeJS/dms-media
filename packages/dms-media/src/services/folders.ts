@@ -57,6 +57,17 @@ export function assertUniqueSiblingName(
   assert(!clash, HTTP_CONFLICT, MEDIA_ERRORS.folderNameTaken);
 }
 
+/** Refuses new root folders whose names clash with a root folder or with one another. */
+export function assertFreeRootNames(
+  context: MediaRequestContext,
+  names: string[],
+): void {
+  const isFree =
+    new Set(names.map(comparableName)).size === names.length &&
+    !names.some((name) => hasSiblingNamed(context.folders, name, undefined));
+  assert(isFree, HTTP_CONFLICT, "$dms_media.refusals.root_name_taken");
+}
+
 /** The parent a new or moved folder goes under, checked: root needs root `manage`, a linked parent must hold subfolders. */
 export function assertCanPlaceUnder(
   context: MediaRequestContext,
