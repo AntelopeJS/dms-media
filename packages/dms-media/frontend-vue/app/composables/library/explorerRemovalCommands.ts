@@ -1,6 +1,6 @@
 import DeleteFilesDialog from "../../components/dialogs/DeleteFilesDialog.vue";
 import VisibilityDialog from "../../components/dialogs/VisibilityDialog.vue";
-import type { MediaAsset, MediaFolder } from "../../types/media";
+import type { FolderImpact, MediaAsset, MediaFolder } from "../../types/media";
 import type { ExplorerAccess } from "./explorerAccess";
 import type { MediaLibrary } from "./useMediaLibrary";
 
@@ -58,9 +58,21 @@ export function createRemovalCommands(
       await library.actions.setFolderVisibility(folder, visibility);
   }
 
+  async function readImpact(
+    folder: MediaFolder,
+  ): Promise<FolderImpact | undefined> {
+    try {
+      return await library.api.folderImpact(folder.id);
+    } catch (error) {
+      library.notifyFailure(error, "dms_media.toasts.delete_failed");
+      return undefined;
+    }
+  }
+
   async function deleteFolder(folder: MediaFolder): Promise<void> {
     if (folder.bound) return showLocked(folder);
-    const impact = await library.api.folderImpact(folder.id);
+    const impact = await readImpact(folder);
+    if (!impact) return;
     await confirm({
       title: t("dms_media.dialogs.delete_folder.title", { name: folder.name }),
       description: t("dms_media.dialogs.delete_folder.description"),
