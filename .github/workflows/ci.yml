@@ -51,8 +51,12 @@ jobs:
       # that the e2e kit loads every journey. `formal-checks` model-checks the
       # TLA+ specs, each in a job of its own. `test:frontend` typechecks the
       # frontend layer against the DMS layer from the `@antelopejs/dms`
-      # devDependency.
+      # devDependency. It needs no build, so it is the second Extra shard. A
+      # local run sets no shard and runs every command.
       extra-commands: |
+        shard=${ANTELOPEJS_CI_SHARD:-}
+        if [ "$shard" != 1/2 ]; then pnpm --dir packages/dms-media test:frontend; fi
+        if [ "$shard" = 2/2 ]; then exit; fi
         export DMS_PREBUILT=1
         pnpm --dir packages/dms-media build
         pnpm --dir packages/interface-dms-media check:exports
@@ -61,8 +65,8 @@ jobs:
         pnpm --dir packages/dms-media test:playground
         pnpm --dir packages/dms-media test
         pnpm --dir packages/dms-media test:reload
-        pnpm --dir packages/dms-media test:frontend
       extra-commands-job: true
+      extra-commands-shards: 2
       module-locks: true
       renovate-sync: false
       test-job: true
