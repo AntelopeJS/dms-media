@@ -6,6 +6,7 @@ import {
   applyFolderDeletion,
   applyFolderVisibility,
   assertCanPlaceUnder,
+  assertFieldTakesTree,
   assertUniqueSiblingName,
   buildChildPath,
   planFolderDeletion,
@@ -147,6 +148,7 @@ export class MediaFoldersController extends MediaApiController {
       "$dms_media.refusals.folder_move_into_itself",
     );
     assertUniqueSiblingName(context, folder.name, targetParentId, folderId);
+    await assertFieldTakesTree(context, folder, newParent);
     await applyFolderMove(context, folder, newParent);
     await this.record(context, {
       kind: "folder.move",

@@ -39,6 +39,7 @@ export function createMoveCommands(
       right: "write",
       recentIds: [...prefs.value.recentDestinations],
       createFolder: createFolderForMove,
+      canCreateAtRoot: library.tree.tree.value?.root.manage,
     });
     if (!target) return;
     rememberDestination(target);

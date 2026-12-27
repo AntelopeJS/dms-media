@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ASSET_TYPE_GROUPS } from "../library/type-groups";
+import { nameSchema } from "./media.schema";
 
 const DEFAULT_PAGE_SIZE = 100;
 const MAX_PAGE_SIZE = 500;
@@ -123,7 +124,7 @@ export const starterFoldersSchema = z.object({
   folders: z
     .array(
       z.object({
-        name: z.string().trim().min(1).max(MAX_BATCH_ID_LENGTH),
+        name: nameSchema,
         visibility: z.enum(["private", "public"]),
       }),
     )

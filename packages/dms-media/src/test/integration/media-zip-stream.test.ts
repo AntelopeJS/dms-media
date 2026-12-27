@@ -18,10 +18,13 @@ const FILES_PER_SIZE = 6;
 const HELD_LIMIT_BYTES = 20 * MEBIBYTE;
 const SETTLE_MS = 1500;
 
-/** Bytes of file content the process still references. */
+/**
+ * Bytes of file content the process still references. One collection may leave
+ * freed buffers counted; a second one settles the count.
+ */
 function heldBytes(): number {
   setFlagsFromString("--expose-gc");
-  runInNewContext("gc")();
+  runInNewContext("gc(); gc();");
   return process.memoryUsage().arrayBuffers;
 }
 

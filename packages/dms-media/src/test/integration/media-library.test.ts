@@ -156,6 +156,27 @@ function describeListings(): void {
       ).not.to.include(ids["walnut.png"]);
     });
 
+    it("unstars at once a file starred by several requests at the same time", async () => {
+      const targetId = ids["oak-a.png"];
+      const star = (starred: boolean) =>
+        client.post("/api/media/favorites", {
+          kind: "asset",
+          targetId,
+          starred,
+        });
+      const answers = await Promise.all(
+        Array.from({ length: 5 }, () => star(true)),
+      );
+      expect(answers.map((answer) => answer.status)).to.deep.equal(
+        Array.from({ length: 5 }, () => HTTP_OK),
+      );
+      await star(false);
+      const view = await client.get("/api/media/views/starred");
+      expect(
+        view.data.assets.map((asset: AssetRow) => asset.id),
+      ).not.to.include(targetId);
+    });
+
     it("lists recent files newest first and images without alt text", async () => {
       const recent = await client.get("/api/media/views/recent");
       expect(recent.data.assets[0].id).to.equal(ids["notes.txt"]);

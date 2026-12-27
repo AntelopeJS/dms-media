@@ -264,6 +264,29 @@ function describeContentChecks(): void {
       expect(asset.height ?? undefined).to.equal(undefined);
     });
 
+    it("stores a JPEG where only its image/jpg alias is allowed", async () => {
+      configureMediaModule({
+        ...initialConfig,
+        allowedMimetypes: ["image/jpg"],
+      });
+      try {
+        const jpeg = await sharp({
+          create: { width: 4, height: 4, channels: 3, background: "red" },
+        })
+          .jpeg()
+          .toBuffer();
+        const staged = await stage("photo.jpg", "image/jpg", jpeg);
+        const confirm = await client.post("/api/media/upload/confirm", {
+          folderId,
+          resourceKey: staged.resourceKey,
+          filename: "photo.jpg",
+        });
+        expect(confirm.status).to.equal(HTTP_OK);
+      } finally {
+        configureMediaModule(initialConfig);
+      }
+    });
+
     it("confirms a text file declared with the name of an Object.prototype member", async () => {
       configureMediaModule({ ...initialConfig, allowedMimetypes: ["*"] });
       try {

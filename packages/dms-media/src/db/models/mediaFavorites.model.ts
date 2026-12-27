@@ -13,13 +13,13 @@ export class MediaFavoriteModel extends BasicDataModel(
     return this.getBy("userId", userId);
   }
 
-  async findForUser(
+  async listForTarget(
     userId: string,
     kind: MediaFavoriteKind,
     targetId: string,
-  ): Promise<MediaFavorite | undefined> {
+  ): Promise<MediaFavorite[]> {
     const favorites = await this.listForUser(userId);
-    return favorites.find(
+    return favorites.filter(
       (favorite) => favorite.kind === kind && favorite.targetId === targetId,
     );
   }

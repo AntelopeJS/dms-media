@@ -37,6 +37,7 @@ import {
   typeGroupPredicate,
 } from "../../library/listing";
 import { searchAssets, searchFolders, searchWords } from "../../library/search";
+import { assertFreeRootNames } from "../../services/folders";
 import { folderPathName } from "../../services/listing";
 import {
   NEWEST_FIRST,
@@ -71,7 +72,6 @@ import {
 } from "./dto";
 
 const HTTP_FORBIDDEN = 403;
-const HTTP_CONFLICT = 409;
 /** What a search without any word answers: nothing, rather than the whole library. */
 const EMPTY_SEARCH = { assets: [], total: 0, facets: { all: 0 }, folders: [] };
 
@@ -426,15 +426,9 @@ export class MediaLibraryController extends MediaApiController {
     );
     if (folders.some((folder) => folder.visibility === "public"))
       assertMediaOwner(context);
-    const rootNames = new Set(
-      context.folders
-        .filter((folder) => !folder.parentId)
-        .map((folder) => folder.name),
-    );
-    assert(
-      folders.every((folder) => !rootNames.has(folder.name)),
-      HTTP_CONFLICT,
-      "$dms_media.refusals.root_name_taken",
+    assertFreeRootNames(
+      context,
+      folders.map((folder) => folder.name),
     );
     const ids = await context.folderModel.insert(
       folders.map((folder) => ({

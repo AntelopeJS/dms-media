@@ -294,6 +294,7 @@ function describeLinkAnswers(): void {
       expect(old.status).to.equal(HTTP_FOUND);
       expect(old.headers.get("location")).to.equal(canonical);
       expect(old.headers.get("cache-control")).to.equal("no-cache");
+      expect(old.headers.get("access-control-allow-origin")).to.not.equal("*");
       const current = await deliver(canonical, asOwner());
       expect(current.status).to.equal(HTTP_FOUND);
       expect(current.headers.get("location")).to.contain("/file-storage/");
@@ -301,6 +302,28 @@ function describeLinkAnswers(): void {
       expect(nameless.status).to.equal(HTTP_NOT_FOUND);
       const unknown = await deliver("/media/no-such-asset/x.png", asOwner());
       expect(unknown.status).to.equal(HTTP_NOT_FOUND);
+    });
+
+    it("opens a public file's stale links to any origin, the file's and an image size's", async () => {
+      const folderId = await newFolder("Stale public names");
+      const file = await uploadAsset(
+        contractClient,
+        folderId,
+        "avant.png",
+        "image/png",
+        await solidPng(8),
+      );
+      await setVisibility("folders", folderId, "public");
+      for (const stale of ["old.png", "thumb/avant-thumb.webp"]) {
+        const answer = await deliver(`/media/${file.id}/${stale}`, {
+          Origin: FOREIGN_ORIGIN,
+        });
+        expect(answer.status, stale).to.equal(HTTP_FOUND);
+        expect(
+          answer.headers.get("access-control-allow-origin"),
+          stale,
+        ).to.equal("*");
+      }
     });
   });
 }
