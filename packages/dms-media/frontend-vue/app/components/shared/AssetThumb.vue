@@ -11,20 +11,18 @@ const props = withDefaults(
 );
 
 const previews = useMediaPreviews();
-const hasFailed = ref(false);
+/** The URL that did not load; the file's next thumbnail has another one. */
+const failedSource = ref<string>();
 
 onMounted(() => previews.request([props.asset]));
-watch(
-  () => props.asset.id,
-  () => {
-    hasFailed.value = false;
-    previews.request([props.asset]);
-  },
+watch([() => props.asset.id, () => props.asset.updatedAt], () =>
+  previews.request([props.asset]),
 );
 
-const source = computed(() =>
-  hasFailed.value ? undefined : previews.previewOf(props.asset.id),
-);
+const source = computed(() => {
+  const url = previews.previewOf(props.asset.id);
+  return url === failedSource.value ? undefined : url;
+});
 const effectiveFit = computed(() =>
   props.asset.typeGroup === "vector" ? "contain" : props.fit,
 );
@@ -57,7 +55,7 @@ const iconClass = computed(() =>
       :class="effectiveFit === 'cover' ? 'object-cover' : 'object-contain'"
       loading="lazy"
       draggable="false"
-      @error="hasFailed = true"
+      @error="failedSource = source"
     />
     <div v-else class="text-dimmed flex flex-col items-center gap-1">
       <UIcon :name="assetIconOf(asset)" :class="iconClass" />
