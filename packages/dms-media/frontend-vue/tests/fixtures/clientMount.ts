@@ -2,6 +2,7 @@ import { strict as assert } from "node:assert";
 import * as vue from "vue";
 import type { Component } from "vue";
 import { z } from "zod";
+import type { CropperChange } from "../../app/build/imageEditor/editorShapes";
 import { type Backend, equipBrowserApp } from "./serverRender";
 
 /** What the browser gives a listener, as far as the components read it. */
@@ -9,7 +10,7 @@ interface DomEvent {
   preventDefault: () => void;
   stopPropagation: () => void;
 }
-type EventPayload = string | DomEvent | File[];
+type EventPayload = string | DomEvent | File[] | CropperChange;
 type Listener = (payload: EventPayload) => void;
 
 const attributeValue = z.union([z.string(), z.number(), z.boolean()]);

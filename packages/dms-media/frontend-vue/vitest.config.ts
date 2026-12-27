@@ -23,8 +23,20 @@ const BROWSER_ONLY_FIXTURES = {
   "@unhead/vue": resolve(__dirname, "tests/fixtures/unhead.ts"),
 };
 
+/** The image cropper, which needs a DOM; its style sheet stays its own. */
+const CROPPER_FIXTURE = {
+  "vue-advanced-cropper/dist/style.css": resolve(
+    __dirname,
+    "node_modules/vue-advanced-cropper/dist/style.css",
+  ),
+  "vue-advanced-cropper": resolve(__dirname, "tests/fixtures/cropper.ts"),
+};
+
 /** One Vue for the renderer and the components. */
 const SHARED_VUE = resolve(__dirname, "node_modules/vue");
+
+/** The tests on `clientMount`, whose components compile for the browser instead of the server. */
+const BROWSER_BUILD_TESTS = "**/*.client.test.ts";
 
 export default defineConfig({
   plugins: [vue()],
@@ -39,11 +51,13 @@ export default defineConfig({
       "#dms-ui": resolve(root, "dms/frontend-vue/layers/dms-ui"),
       vue: SHARED_VUE,
       ...BROWSER_ONLY_FIXTURES,
+      ...CROPPER_FIXTURE,
     },
   },
   test: {
     ...testTimeouts,
     environment: "node",
     include: ["tests/**/*.test.ts"],
+    testTransformMode: { web: [BROWSER_BUILD_TESTS] },
   },
 });

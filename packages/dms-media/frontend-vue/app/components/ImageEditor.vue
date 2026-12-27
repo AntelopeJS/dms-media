@@ -327,11 +327,10 @@ const notEditableDescription = computed(() =>
 );
 
 watch(
-  () =>
-    [
-      isMounted.value && isEditable.value ? asset.value?.id : undefined,
-      attempt.value,
-    ] as const,
+  [
+    () => (isMounted.value && isEditable.value ? asset.value?.id : undefined),
+    attempt,
+  ],
   ([id]) => {
     source.value = null;
     sourceFailed.value = false;
