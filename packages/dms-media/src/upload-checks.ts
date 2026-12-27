@@ -7,6 +7,7 @@ import {
   expectedImageFormat,
   isUploadTypeAllowed,
   mimetypeMatches,
+  mimetypeOfFormat,
 } from "./upload-policy";
 
 const HTTP_PAYLOAD_TOO_LARGE = 413;
@@ -120,6 +121,23 @@ export function assertUploadTypeAllowed(
       `This folder feeds a field that only accepts ${accepted.join(", ")}`,
       { accepted },
     );
+}
+
+/**
+ * The type to store: the one the image decoded as, checked like the declared
+ * type when the two are not the same format, else the declared one.
+ */
+export function checkedStoredType(
+  bindingId: string | undefined,
+  filename: string,
+  declared: string,
+  { format }: ImageProbe,
+): string {
+  const decoded = mimetypeOfFormat(format);
+  if (!decoded) return declared;
+  if (format !== expectedImageFormat(declared))
+    assertUploadTypeAllowed(bindingId, filename, decoded);
+  return decoded;
 }
 
 /** Refuses a write that adds `size` stored bytes past the plan; one that adds none always fits. */

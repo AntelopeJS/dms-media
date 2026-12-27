@@ -22,12 +22,12 @@ import { discardStagedUpload } from "../../staged-uploads";
 import {
   assertUploadTypeAllowed,
   assertWithinQuota,
+  checkedStoredType,
   type ImageProbe,
   probeImage,
   UploadRefusedError,
 } from "../../upload-checks";
 import { copyStem, suggestFreeNames } from "../../upload-names";
-import { mimetypeOfFormat } from "../../upload-policy";
 import {
   confirmUploadSchema,
   presignSchema,
@@ -80,6 +80,13 @@ async function readImage(
   );
 }
 
+function fieldBindingOf(
+  { foldersById }: MediaRequestContext,
+  folderId: string,
+): string | undefined {
+  return feedingBinding(foldersById.get(folderId), foldersById);
+}
+
 async function assertUploadAccepted(
   context: MediaRequestContext,
   folderId: string,
@@ -87,7 +94,7 @@ async function assertUploadAccepted(
   file: Pick<FileMetadata, "mimetype" | "size">,
 ): Promise<void> {
   assertUploadTypeAllowed(
-    feedingBinding(context.foldersById.get(folderId), context.foldersById),
+    fieldBindingOf(context, folderId),
     filename,
     file.mimetype,
   );
@@ -221,9 +228,16 @@ export class MediaUploadController extends MediaApiController {
     requireFolderRight(context, folderId, "write");
     const storage = getMediaConfig().storage;
     const metadata = await GetFileMetadata(resourceKey, storage);
-    const image = await answerRefusal(async () => {
+    const { image, mimetype } = await answerRefusal(async () => {
       await assertUploadAccepted(context, folderId, filename, metadata);
-      return readImage(resourceKey, metadata);
+      const image = await readImage(resourceKey, metadata);
+      const mimetype = checkedStoredType(
+        fieldBindingOf(context, folderId),
+        filename,
+        metadata.mimetype,
+        image,
+      );
+      return { image, mimetype };
     });
     const promoted = await PromoteFile(resourceKey, storage);
     await this.uploadModel.forgetKey(resourceKey);
@@ -232,7 +246,7 @@ export class MediaUploadController extends MediaApiController {
       mediaRevision: randomUUID(),
       json_retiredFiles: "[]",
       name: filename,
-      mimetype: mimetypeOfFormat(image.format) ?? metadata.mimetype,
+      mimetype,
       size: metadata.size,
       storageKey: promoted.resourceKey,
       storage,

@@ -12,10 +12,10 @@ import {
 import {
   assertUploadTypeAllowed,
   assertWithinQuota,
+  checkedStoredType,
   type ImageProbe,
   probeImage,
 } from "../upload-checks";
-import { mimetypeOfFormat } from "../upload-policy";
 
 /** A file's bytes, checked against the library's rules. */
 export interface PreparedFile {
@@ -67,7 +67,12 @@ export async function prepareFile(
   );
   return {
     bytes,
-    mimetype: mimetypeOfFormat(image.format) ?? check.mimetype,
+    mimetype: checkedStoredType(
+      check.fieldBinding,
+      check.name,
+      check.mimetype,
+      image,
+    ),
     image,
   };
 }

@@ -8,6 +8,7 @@ import {
   RegisterAssetBinding,
   UnregisterAssetBinding,
 } from "@antelopejs/interface-dms-media";
+import sharp from "sharp";
 import { CONTENT_ROOT_BINDING } from "../../bindings";
 import {
   MediaAssetModel,
@@ -24,12 +25,14 @@ import { createdBody, readBody } from "../helpers/bodies";
 import { type FolderNode, fetchFolderNodes } from "../helpers/folders";
 import { authorizedClient } from "../helpers/http";
 import { ensureOwnerSession } from "../helpers/owner";
+import { confirm, stage } from "../helpers/uploads";
 
 const HTTP_OK = 200;
 const HTTP_FORBIDDEN = 403;
 const HTTP_UNSUPPORTED_MEDIA_TYPE = 415;
 const OPEN_BINDING_ID = "subfolders.photos";
 const LOCKED_BINDING_ID = "subfolders.locked";
+const PNG_BINDING_ID = "subfolders.png-only";
 const KEY_PREFIX = "subfolders.";
 const ERRORS = "$dms_media.errors";
 
@@ -55,6 +58,7 @@ async function removeLinkedFolders(): Promise<void> {
     "binding",
     OPEN_BINDING_ID,
     LOCKED_BINDING_ID,
+    PNG_BINDING_ID,
   );
   const all = await folderModel.getAll();
   const doomed = all.filter((folder) =>
@@ -161,6 +165,43 @@ function describeSubfolderCreation(): void {
       expect((await presign("photo.png", "image/png")).status).to.equal(
         HTTP_OK,
       );
+    });
+  });
+}
+
+function describeDecodedTypes(): void {
+  describe("an image that is not of its declared type", () => {
+    it("refuses a WebP declared as PNG where the field takes PNG only, uploaded or declared", async () => {
+      const linked = await treeFolder(PNG_BINDING_ID);
+      const webp = await sharp({
+        create: { width: 4, height: 4, channels: 3, background: "red" },
+      })
+        .webp()
+        .toBuffer();
+      const { resourceKey } = await stage(client, linked.id, {
+        filename: "photo.png",
+        mimetype: PNG_MIMETYPE,
+        body: webp,
+      });
+      const uploaded = await confirm(
+        client,
+        linked.id,
+        resourceKey,
+        "photo.png",
+      );
+      expect(uploaded.status).to.equal(HTTP_UNSUPPORTED_MEDIA_TYPE);
+      expect(uploaded.data.reason).to.equal("field_type");
+      const declared = await rejectionOf(
+        ImportMediaAsset({
+          tenantId: DEFAULT_TENANT_ID,
+          key: "subfolders.webp-as-png",
+          folder: { binding: PNG_BINDING_ID },
+          name: "photo.png",
+          mimetype: PNG_MIMETYPE,
+          source: { bytes: webp },
+        }),
+      );
+      expect(declared.message).to.contain("only accepts image/png");
     });
   });
 }
@@ -300,16 +341,23 @@ describe("[integration] media linked subfolders — bindings that allow them", (
       field: { mimetypes: ["image/*"] },
     });
     RegisterAssetBinding({ id: LOCKED_BINDING_ID, folderName: "Locked" });
+    RegisterAssetBinding({
+      id: PNG_BINDING_ID,
+      folderName: "Png only",
+      field: { mimetypes: [PNG_MIMETYPE] },
+    });
     client = authorizedClient((await ensureOwnerSession()).accessToken);
   });
 
   after(async () => {
     UnregisterAssetBinding(OPEN_BINDING_ID);
     UnregisterAssetBinding(LOCKED_BINDING_ID);
+    UnregisterAssetBinding(PNG_BINDING_ID);
     await removeLinkedFolders();
   });
 
   describeSubfolderCreation();
+  describeDecodedTypes();
   describeAssetMoves();
   describeDeclaredFolders();
 });
