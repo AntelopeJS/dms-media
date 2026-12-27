@@ -481,7 +481,7 @@ const dropText = computed(() => {
     <FilePicker
       ref="filePicker"
       :multiple="multiple"
-      :accept="mimetypes?.join(',')"
+      :accept="fileAcceptAttribute(mimetypes) || undefined"
       @select="onFilesChosen"
     />
     <div

@@ -4,6 +4,7 @@ import { clientMount, fire, only, settle } from "./fixtures/clientMount";
 import { mediaFolder } from "./fixtures/mediaFolder";
 import { answerUpload, droppedFiles, stubStorage } from "./fixtures/uploads";
 import AssetPicker from "../app/components/AssetPicker.vue";
+import { fieldTypesLabel } from "../app/utils/fieldTypes";
 
 vi.stubGlobal("useFormField", () => ({
   color: ref(),
@@ -60,4 +61,20 @@ it("refuses the files that find no room once the running uploads end", async () 
   }
   expect(held.value).toEqual(["1.txt", "2.txt", "3.txt"]);
   expect(puts).toHaveLength(3);
+});
+
+it("offers Office files in the browser's chooser when the field takes them", async () => {
+  const { chooser } = await mountField({
+    mimetypes: ["application/vnd.openxmlformats-officedocument.*", "image/*"],
+  });
+  expect(chooser().attributes.get("accept")).toBe(".docx,.xlsx,.pptx,image/*");
+});
+
+it("names the Office files a field takes", () => {
+  expect(
+    fieldTypesLabel(
+      ["application/vnd.openxmlformats-officedocument.*"],
+      (key) => key,
+    ),
+  ).toBe("dms_media.types.document");
 });

@@ -10,7 +10,7 @@ const PATTERN_FAMILIES: [RegExp, string][] = [
   [/csv|excel|spreadsheet/, "spreadsheet"],
   [/zip|compressed|tar|rar|7z/, "archive"],
   [
-    /msword|wordprocessing|presentation|powerpoint|opendocument|rtf|^text\//,
+    /msword|wordprocessing|presentation|powerpoint|opendocument|officedocument|rtf|^text\//,
     "document",
   ],
 ];
