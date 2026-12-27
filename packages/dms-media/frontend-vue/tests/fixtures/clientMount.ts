@@ -9,6 +9,7 @@ import { type Backend, equipBrowserApp } from "./serverRender";
 interface DomEvent {
   preventDefault: () => void;
   stopPropagation: () => void;
+  target?: object;
 }
 type EventPayload = string | DomEvent | File[] | CropperChange;
 type Listener = (payload: EventPayload) => void;
@@ -19,7 +20,7 @@ function isListener(value: unknown): value is Listener {
   return typeof value === "function";
 }
 
-const DOM_EVENT: DomEvent = {
+export const DOM_EVENT: DomEvent = {
   preventDefault: () => undefined,
   stopPropagation: () => undefined,
 };
@@ -33,6 +34,8 @@ export interface RenderedNode {
   listeners: Map<string, Listener>;
   children: RenderedNode[];
   parent: RenderedNode | null;
+  /** What a component asks of its own element, which has no DOM to search. */
+  querySelector: () => null;
 }
 
 const createNode = (tag: string, text = ""): RenderedNode => ({
@@ -42,6 +45,7 @@ const createNode = (tag: string, text = ""): RenderedNode => ({
   listeners: new Map(),
   children: [],
   parent: null,
+  querySelector: () => null,
 });
 
 function detach(node: RenderedNode): void {
