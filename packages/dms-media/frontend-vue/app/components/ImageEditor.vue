@@ -451,6 +451,7 @@ definePageShortcuts(() => ({
             auto-zoom
             :default-size="fullImage"
             @ready="onCropperReady"
+            @error="sourceFailed = true"
             @change="change = $event"
           />
           <USkeleton v-else class="h-[56vh] w-full" />

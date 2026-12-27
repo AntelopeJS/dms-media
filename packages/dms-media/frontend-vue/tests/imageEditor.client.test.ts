@@ -69,3 +69,11 @@ it("previews a size that names no fit cropped, as it is delivered", async () => 
     128, 96,
   ]);
 });
+
+it("offers a retry when the storage does not give the image", async () => {
+  const { root } = await mountEditor();
+  await fire(only(root, "Cropper"), "onError");
+  expect(only(root, "DmsEmptyState").attributes.get("title")).toBe(
+    "dms_media.editor.load_failed",
+  );
+});
