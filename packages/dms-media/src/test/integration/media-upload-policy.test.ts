@@ -14,7 +14,12 @@ import { CONTENT_ROOT_BINDING } from "../../bindings";
 import { configureMediaModule, type DmsMediaConfig } from "../../config";
 import { runPurgeStaging } from "../../crons/purge-staging";
 import { MediaFolderModel, MediaUploadModel } from "../../db";
-import { putPresigned, uploadAsset, uploadPixelPng } from "../helpers/assets";
+import {
+  putPresigned,
+  uploadAsset,
+  uploadPixelPng,
+  uploadTextAsset,
+} from "../helpers/assets";
 import { createdBody, presignBody, readBody } from "../helpers/bodies";
 import { snapshotConfig } from "../helpers/config";
 import { fetchFolderNodes } from "../helpers/folders";
@@ -411,6 +416,17 @@ function describeStoredMetadata(): void {
         "pixel (2).png",
         "PIXEL (3).png",
         null,
+      ]);
+    });
+
+    it("suggests a free name for one taken in another Unicode form", async () => {
+      await uploadTextAsset(client, folderId, "Été.txt".normalize("NFC"));
+      const response = await client.post("/api/media/upload/names", {
+        folderId,
+        filenames: ["Été.txt".normalize("NFD")],
+      });
+      expect(response.data.names).to.deep.equal([
+        "Été (2).txt".normalize("NFD"),
       ]);
     });
 

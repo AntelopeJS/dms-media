@@ -219,8 +219,9 @@ export async function loadAssetsInFolders(
 
 /**
  * The names of the folder's live assets that hold one of the fragments,
- * ignoring case, filtered in the query. Every name that collides with a
- * fragment's copy names ("photo (2).jpg" for "photo") is among them.
+ * ignoring case and Unicode form, filtered in the query. Every name that
+ * collides with a fragment's copy names ("photo (2).jpg" for "photo") is
+ * among them.
  */
 export async function loadNamesContaining(
   model: AssetsTableModel,
@@ -228,7 +229,7 @@ export async function loadNamesContaining(
   fragments: string[],
 ): Promise<string[]> {
   const matches = await Promise.all(
-    namePatterns(fragments).map((pattern) =>
+    namePatterns(fragments.flatMap(unicodeForms)).map((pattern) =>
       liveAssetsIn(model, [folderId])
         .filter((row) => row.key("name").match(pattern))
         .pluck("name")
@@ -236,6 +237,11 @@ export async function loadNamesContaining(
     ),
   );
   return [...new Set(matches.flat().map((row) => row.name))];
+}
+
+/** A composed and a decomposed accent are two spellings to the database. */
+function unicodeForms(fragment: string): string[] {
+  return [fragment.normalize("NFC"), fragment.normalize("NFD")];
 }
 
 /** Keeps each pattern well under the length MongoDB accepts for a regular expression. */
