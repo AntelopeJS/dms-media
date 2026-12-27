@@ -2,12 +2,15 @@ import { assert } from "@antelopejs/interface-api-util";
 import { IsDuplicateKeyError } from "@antelopejs/interface-database";
 import { randomUUID } from "node:crypto";
 import { deleteMediaAsset } from "../asset-lifecycle";
-import { holdsSubfolders } from "../bindings";
+import { feedingBinding, holdsSubfolders } from "../bindings";
 import { type MediaAsset, type MediaFolder, MediaFolderModel } from "../db";
 import { fixedId } from "../fixed-id";
+import { bindingAccepts } from "../library/binding-labels";
 import { recordMediaEvent } from "../library/events";
 import { forgetFavorites } from "../library/favorites";
+import { countMimetypes } from "../library/listing";
 import type { FolderVisibility } from "../types";
+import { mimetypeMatches } from "../upload-policy";
 import { comparableName, MEDIA_ERRORS } from "../validation/media.schema";
 import {
   assertMediaOwner,
@@ -19,6 +22,7 @@ import {
 
 const HTTP_FORBIDDEN = 403;
 const HTTP_CONFLICT = 409;
+const HTTP_UNSUPPORTED_MEDIA_TYPE = 415;
 
 type FolderTreeModels = Pick<MediaRequestContext, "folderModel" | "assetModel">;
 
@@ -84,6 +88,29 @@ export function assertCanPlaceUnder(
   const parent = requireFolderRight(context, parentId, "manage");
   assert(holdsSubfolders(parent), HTTP_FORBIDDEN, MEDIA_ERRORS.boundParent);
   return parent;
+}
+
+/** Refuses a folder move that brings files to a field that does not take their type. */
+export async function assertFieldTakesTree(
+  context: MediaRequestContext,
+  folder: MediaFolder,
+  parent: MediaFolder | undefined,
+): Promise<void> {
+  const binding = feedingBinding(parent, context.foldersById);
+  const accepted = bindingAccepts(binding);
+  if (!accepted || binding === feedingBinding(folder, context.foldersById))
+    return;
+  const tree = [folder, ...getDescendantFolders(context, folder._id)];
+  const mimetypes = await countMimetypes(
+    context.assetModel,
+    tree.map(({ _id }) => _id),
+    [],
+  );
+  assert(
+    [...mimetypes.keys()].every((type) => mimetypeMatches(type, accepted)),
+    HTTP_UNSUPPORTED_MEDIA_TYPE,
+    MEDIA_ERRORS.fieldType,
+  );
 }
 
 export function buildChildPath(parent: MediaFolder | undefined): string[] {

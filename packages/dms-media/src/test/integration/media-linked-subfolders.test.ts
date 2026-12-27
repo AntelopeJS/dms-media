@@ -246,6 +246,32 @@ function describeAssetMoves(): void {
       expect((await assetModel.get(notes.id))?.folderId).to.equal(libraryId);
       await client.delete(`/api/media/folders/${libraryId}`);
     });
+
+    it("refuses to move a folder that holds, at any depth, a file the field does not take", async () => {
+      const linked = await treeFolder(OPEN_BINDING_ID);
+      const album = readBody(
+        await client.post("/api/media/folders", { name: "Loose album" }),
+        createdBody,
+      ).id;
+      const nested = readBody(
+        await client.post("/api/media/folders", {
+          name: "Notes",
+          parentId: album,
+        }),
+        createdBody,
+      ).id;
+      await uploadPixelPng(client, album);
+      const notes = await uploadTextAsset(client, nested, "notes.txt");
+      const move = (parentId: string | null) =>
+        client.post(`/api/media/folders/${album}/move`, { parentId });
+      const refused = await move(linked.id);
+      expect(refused.status).to.equal(HTTP_UNSUPPORTED_MEDIA_TYPE);
+      expect(refused.data).to.equal(`${ERRORS}.field_type`);
+      expect((await folders().get(album))?.parentId ?? null).to.equal(null);
+      await client.delete(`/api/media/assets/${notes.id}`);
+      expect((await move(linked.id)).status).to.equal(HTTP_OK);
+      expect((await folders().get(album))?.parentId).to.equal(linked.id);
+    });
   });
 }
 
