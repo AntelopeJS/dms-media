@@ -53,7 +53,7 @@ importers:
         version: 22.20.8
       rimraf:
         specifier: ^6.0.1
-        version: 6.1.4
+        version: 6.1.6
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
@@ -323,8 +323,8 @@ packages:
   '@ioredis/commands@2.4.0':
     resolution: {integrity: sha512-fyu7ZM5RvtsYZ3pz4DFlPqSGB3aoVD9ir0vL6/TLtRo8EMuC7f0Z+qGBskDkUL/gJs5fzelxityZAfNNUCrVrQ==}
 
-  '@isaacs/nonrecursive-glob-match@1.1.10':
-    resolution: {integrity: sha512-pQMvZGBgtTvvolXXMI9LP5wlvBWgSXYV9tsjn46E7oh6+LSm+xKCLwBEGblk6XUlyjcbKd1m4khoIwaiMCXs+w==}
+  '@isaacs/nonrecursive-glob-match@1.1.13':
+    resolution: {integrity: sha512-ap2HdFYRGVOtvlEWco4U6rroKG8eFIjVCZPggbCBzctGQ/b/U6AFpfYiQazEkpo7aHxf6e7rJjjuRttbcgCylQ==}
 
   '@jitl/quickjs-ffi-types@0.32.0':
     resolution: {integrity: sha512-v9T+GQpmk43VDJ7d72sf0Nexhk+ArvtUihW27dy7lqAl0zBObFKtSBBIm5RBjwIhE8VwsPPm9PNuvPvNqLWUEg==}
@@ -706,9 +706,9 @@ packages:
     engines: {node: 18 || 20 || >=22}
     deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
-  glob@14.0.6:
-    resolution: {integrity: sha512-OwXjVP2svY5EyLY75Vek96C8qK43gqrt4xsZ+qSILdnaEiJPXkd62mcfUSNx/TQErQRdu5uM5kF67sfONragKw==}
-    engines: {node: 18 || 20 || >=22}
+  glob@15.0.15:
+    resolution: {integrity: sha512-pCsvw1D5SH+xXpdQlJvTeWpC7KaiRK0B5odOKqhtRa5UgOOWlsfdT62vjwNqALiNhRpsy9EY9WhlkTmdtE2lZg==}
+    engines: {node: 20 || >=22}
 
   graceful-fs@4.2.12:
     resolution: {integrity: sha512-iuyGF2E4oafQfPsRrG2wtY2ILupMhvtdrhzrxB+0VcjsPpSPttpfYdjnGFGsTi5MaJFjI1jOKHPQ6UTbTj9TAw==}
@@ -809,6 +809,10 @@ packages:
     resolution: {integrity: sha512-Heyr7jU6mBSH7OHibrSrq9YqnGbWmIoYpJgGwhht+5bKBRHK1yPNf/OFk+1MnWTewID1IoALBqctcte5zvu/Kw==}
     engines: {node: 20 || >=22}
 
+  lru-cache@11.6.8:
+    resolution: {integrity: sha512-i5hM0ZXY5JtjWdztpdosleuUR+K6aeGoSVFH/Z7lDjIqUnnBtE/2HtDUvlunLvWM1o/iGRUmjzV6mN1iDgtCyA==}
+    engines: {node: 20 || >=22}
+
   mdn-data@2.27.1:
     resolution: {integrity: sha512-9Yubnt3e8A0OKwxYSXyhLymGW4sCufcLG6VdiDdUGVkPhpqLxlvP5vl1983gQjJl3tqbrM731mjaZaP68AgosQ==}
 
@@ -816,8 +820,8 @@ packages:
     resolution: {integrity: sha512-vpLQEs+VLCr1nU0BXS07maYoFwlDAH0gngQuuttxIwutDFEMHq2blX+8vpgxDdK3J1PwjCJiep77OitTZ4Ll1A==}
     engines: {node: 18 || 20 || >=22}
 
-  minimatch@11.0.22:
-    resolution: {integrity: sha512-1/hfIjxy9W/DwrhEJSixQiEok82IMlLFK8Wsov3AkQrDz4nYD2jkRhSApxw0enJAodDGUf6Z14aS0IFj5f9SxA==}
+  minimatch@11.0.27:
+    resolution: {integrity: sha512-HQaSFmoT5Cy7s1cXEk2XeYHHywac41rzs7TKboATQgUyaXmgEt+V+MEBknUdMkDTSaEdjUm4UPmOCrWUafR9/Q==}
     engines: {node: 20 || >=22}
 
   minipass@7.1.3:
@@ -865,9 +869,9 @@ packages:
     resolution: {integrity: sha512-3O/iVVsJAPsOnpwWIeD+d6z/7PmqApyQePUtCndjatj/9I5LylHvt5qluFaBT3I5h3r1ejfR056c+FCv+NnNXg==}
     engines: {node: 18 || 20 || >=22}
 
-  path-scurry@3.0.0:
-    resolution: {integrity: sha512-1pTbQqH1wIwMi/eleQ5leFTTCkzFsPcgXNjwOA8YGGW/W4/kHT3dssE7Z6NH+zuqNLOzOB0uaD61yl7cAcVhgg==}
-    engines: {node: 18 || 20 || >=22}
+  path-scurry@4.1.6:
+    resolution: {integrity: sha512-s/ShmLvkGuw2IJ86bTLN+/CdttmMGWtmRjpgeaWCgisossA+iAxvIGuwaQvmTjNap7GXDgoN6Dan+X9G7z8I1g==}
+    engines: {node: 20 || >=22}
 
   picocolors@1.1.1:
     resolution: {integrity: sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==}
@@ -944,8 +948,8 @@ packages:
     resolution: {integrity: sha512-9LkiTwjUh6rT555DtE9rTX+BKByPfrMzEAtnlEtdEwr3Nkffwiihqe2bWADg+OQRjt9gl6ICdmB/ZFDCGAtSow==}
     engines: {node: '>= 4'}
 
-  rimraf@6.1.4:
-    resolution: {integrity: sha512-Fk3reQDVPZUMbEm7Zwxz03BWQMW3V5buSk9aU8OckTrO8A1nQtbqvYsAantGNermwsIsXcuOBqcoJ3HuMELctw==}
+  rimraf@6.1.6:
+    resolution: {integrity: sha512-pM3zwgzD1R0teSBwc/fPtyCmfdrU/xz6eS/3zK0obbTmDV1Pg50ep2qnSiXO4On71AMBgsSSrnET5U12OtYdlw==}
     engines: {node: 20 || >=22}
     hasBin: true
 
@@ -1409,7 +1413,7 @@ snapshots:
   '@ioredis/commands@2.4.0':
     optional: true
 
-  '@isaacs/nonrecursive-glob-match@1.1.10': {}
+  '@isaacs/nonrecursive-glob-match@1.1.13': {}
 
   '@jitl/quickjs-ffi-types@0.32.0': {}
 
@@ -1448,7 +1452,7 @@ snapshots:
 
   '@ts-morph/common@0.29.1':
     dependencies:
-      minimatch: 11.0.22
+      minimatch: 11.0.27
       path-browserify: 1.0.1
       tinyglobby: 0.2.17
 
@@ -1695,11 +1699,10 @@ snapshots:
       path-scurry: 2.0.2
     optional: true
 
-  glob@14.0.6:
+  glob@15.0.15:
     dependencies:
-      minimatch: 11.0.22
-      minipass: 7.1.3
-      path-scurry: 3.0.0
+      minimatch: 11.0.27
+      path-scurry: 4.1.6
 
   graceful-fs@4.2.12: {}
 
@@ -1816,18 +1819,22 @@ snapshots:
 
   lru-cache@11.6.6: {}
 
+  lru-cache@11.6.8:
+    optional: true
+
   mdn-data@2.27.1: {}
 
   minimatch@10.2.6:
     dependencies:
       brace-expansion: 5.1.6
 
-  minimatch@11.0.22:
+  minimatch@11.0.27:
     dependencies:
-      '@isaacs/nonrecursive-glob-match': 1.1.10
+      '@isaacs/nonrecursive-glob-match': 1.1.13
       brace-expansion: 5.1.6
 
-  minipass@7.1.3: {}
+  minipass@7.1.3:
+    optional: true
 
   mmdb-lib@3.0.5: {}
 
@@ -1873,14 +1880,11 @@ snapshots:
 
   path-scurry@2.0.2:
     dependencies:
-      lru-cache: 11.6.6
+      lru-cache: 11.6.8
       minipass: 7.1.3
     optional: true
 
-  path-scurry@3.0.0:
-    dependencies:
-      lru-cache: 11.6.6
-      minipass: 7.1.3
+  path-scurry@4.1.6: {}
 
   picocolors@1.1.1: {}
 
@@ -1951,9 +1955,9 @@ snapshots:
 
   retry@0.12.0: {}
 
-  rimraf@6.1.4:
+  rimraf@6.1.6:
     dependencies:
-      glob: 14.0.6
+      glob: 15.0.15
       package-json-from-dist: 1.0.1
 
   safe-buffer@5.2.1: {}
