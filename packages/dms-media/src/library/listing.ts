@@ -9,11 +9,15 @@ import type {
 import { type AssetPredicate, isOneOf } from "./asset-filters";
 import { type AssetTypeGroup, resolveTypeGroup } from "./type-groups";
 
-/** The fields the library sorts, searches and counts facets on. */
+/** The fields the library sorts and counts facets on. */
 export type AssetSortFields = Pick<
   MediaAsset,
-  "_id" | "folderId" | "name" | "alt" | "mimetype" | "createdAt" | "size"
+  "_id" | "name" | "mimetype" | "createdAt" | "size"
 >;
+
+/** The sort fields, with those a search looks for its words in. */
+export type AssetSearchFields = AssetSortFields &
+  Pick<MediaAsset, "folderId" | "alt">;
 
 export interface AssetPage<T extends AssetSortFields> {
   assets: T[];
@@ -80,6 +84,18 @@ export async function loadSortFields(
 ): Promise<AssetSortFields[]> {
   if (folderIds.length === 0) return [];
   return liveAssetsIn(model, folderIds, where)
+    .pluck("_id", "name", "mimetype", "createdAt", "size")
+    .run();
+}
+
+/** The same rows as `loadSortFields`, with what a search reads. */
+export async function loadSearchFields(
+  model: AssetsTableModel,
+  folderIds: string[],
+  where: AssetPredicate[],
+): Promise<AssetSearchFields[]> {
+  if (folderIds.length === 0) return [];
+  return liveAssetsIn(model, folderIds, where)
     .pluck("_id", "folderId", "name", "alt", "mimetype", "createdAt", "size")
     .run();
 }
@@ -88,6 +104,11 @@ const DATABASE_SORT_FIELDS = new Map<AssetSortKey, "createdAt" | "size">([
   ["date", "createdAt"],
   ["size", "size"],
 ]);
+
+/** Whether the database orders and cuts the page; a name or a type is compared in JavaScript, over every row. */
+export function isSortedInDatabase(sort: AssetSortKey): boolean {
+  return DATABASE_SORT_FIELDS.has(sort);
+}
 
 const EVERY_ROW = 2 ** 31 - 1;
 const RETHINKDB_LIMIT_ERROR = "ReqlResourceError";
