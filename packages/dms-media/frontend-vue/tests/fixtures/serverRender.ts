@@ -132,6 +132,7 @@ const UI_COMPONENTS = [
   "UInput",
   "UKbd",
   "ULink",
+  "UModal",
   "USkeleton",
   "UTooltip",
 ];
