@@ -1,4 +1,4 @@
-import { ValueProxy } from "@antelopejs/interface-database";
+import { type Stream, ValueProxy } from "@antelopejs/interface-database";
 import type { MediaAsset, MediaAssetModel, MediaFolder } from "../db";
 import type { AssetVisibility } from "../types";
 import { type AssetTypeGroup, resolveTypeGroup } from "./type-groups";
@@ -23,10 +23,14 @@ const LARGE_FILE_MEGABYTES = 20;
 /** Above this size the overview lists a file as heavy. */
 export const LARGE_FILE_BYTES = LARGE_FILE_MEGABYTES * BYTES_PER_MEGABYTE;
 
-/** The live assets of one folder that a query kept, counted and summed by the database. */
-export interface FolderCount {
+/** The live assets of one folder that a query kept, counted by the database. */
+export interface FolderFiles {
   folderId: string;
   files: number;
+}
+
+/** The live assets of one folder that a query kept, counted and summed by the database. */
+export interface FolderCount extends FolderFiles {
   /** Bytes of the current files. */
   size: number;
   /** Bytes of the originals that edits keep. */
@@ -70,15 +74,11 @@ export const LIBRARY_SUBSETS = [
   "missingAltOwnPublic",
   "missingAltInherited",
   "createdSince",
-  "large",
 ] as const;
 
 export type FolderSubset = (typeof LIBRARY_SUBSETS)[number];
 
-/**
- * Whether a row belongs to the subset. The provider runs a filter inside a
- * group before grouping, so each subset is a query of its own.
- */
+/** Whether a row belongs to the subset. */
 function inSubset(
   subset: FolderSubset,
   row: AssetRow,
@@ -97,51 +97,57 @@ function inSubset(
       return isMissingAlt(row).and(hasOwnVisibility(row, "inherit"));
     case "createdSince":
       return row.key("createdAt").ge(since);
-    case "large":
-      return row.key("size").gt(LARGE_FILE_BYTES);
   }
 }
 
-/** One row per folder holding a live asset: for every live asset, and for each subset that was asked for. */
+/** One row per folder holding a live asset. */
 export interface FolderCounts {
   all: FolderCount[];
-  subsets: Partial<Record<FolderSubset, FolderCount[]>>;
+  /** The files above `LARGE_FILE_BYTES`. */
+  large: FolderCount[];
+  /** The files of each subset that was asked for. */
+  subsets: Partial<Record<FolderSubset, FolderFiles[]>>;
 }
 
-async function countPerFolder(
-  model: AssetsTableModel,
-  folderIds: string[],
-  keep?: (row: AssetRow) => ValueProxy<boolean>,
-): Promise<FolderCount[]> {
-  const live = liveAssetsIn(model, folderIds);
-  return (keep ? live.filter(keep) : live)
-    .group("folderId", (assets, folderId) => ({
-      folderId,
-      files: assets.count(),
-      size: assets.sum("size"),
-      originalSize: assets.sum("originalSize"),
-    }))
-    .run();
+function figuresOf(assets: Stream<MediaAsset>) {
+  return {
+    files: assets.count(),
+    size: assets.sum("size"),
+    originalSize: assets.sum("originalSize"),
+  };
 }
 
-/** Counts and sums the live assets of each folder in the query, for every live asset and for each subset asked for. */
+/** Counts and sums the live assets of each folder, and counts each subset asked for, in one query. */
 export async function loadFolderCounts(
   model: AssetsTableModel,
   folderIds: string[],
   subsets: readonly FolderSubset[] = [],
   since: Date = new Date(0),
 ): Promise<FolderCounts> {
-  if (folderIds.length === 0) return { all: [], subsets: {} };
-  const [all, ...kept] = await Promise.all([
-    countPerFolder(model, folderIds),
-    ...subsets.map((subset) =>
-      countPerFolder(model, folderIds, (row) => inSubset(subset, row, since)),
-    ),
-  ]);
+  if (folderIds.length === 0) return { all: [], large: [], subsets: {} };
+  const rows = await liveAssetsIn(model, folderIds)
+    .group("folderId", (assets, folderId) => ({
+      folderId,
+      all: figuresOf(assets),
+      large: figuresOf(
+        assets.filter((row) => row.key("size").gt(LARGE_FILE_BYTES)),
+      ),
+      files: subsets.map((subset) =>
+        assets.filter((row) => inSubset(subset, row, since)).count(),
+      ),
+    }))
+    .run();
   return {
-    all: all ?? [],
+    all: rows.map(({ folderId, all }) => ({ folderId, ...all })),
+    large: rows.map(({ folderId, large }) => ({ folderId, ...large })),
     subsets: Object.fromEntries(
-      subsets.map((subset, index) => [subset, kept[index] ?? []]),
+      subsets.map((subset, index) => [
+        subset,
+        rows.map(({ folderId, files }) => ({
+          folderId,
+          files: files[index] ?? 0,
+        })),
+      ]),
     ),
   };
 }
@@ -150,7 +156,7 @@ export async function loadFolderCounts(
 export function subsetRows(
   counts: FolderCounts,
   subset: FolderSubset,
-): FolderCount[] {
+): FolderFiles[] {
   return counts.subsets[subset] ?? [];
 }
 
@@ -235,7 +241,7 @@ export interface LibraryTotals {
 }
 
 /** Files of the rows. */
-export function sumFiles(rows: FolderCount[]): number {
+export function sumFiles(rows: FolderFiles[]): number {
   return rows.reduce((total, row) => total + row.files, 0);
 }
 
@@ -250,8 +256,8 @@ function sumStoredSize(rows: FolderCount[]): number {
 
 /** Files that are public, by their own visibility or else by their folder's. */
 export function countPublicFiles(
-  ownPublic: FolderCount[],
-  inherited: FolderCount[],
+  ownPublic: FolderFiles[],
+  inherited: FolderFiles[],
   foldersById: ReadonlyMap<string, MediaFolder>,
 ): number {
   return (
@@ -286,8 +292,8 @@ export function sumLibraryTotals(
       foldersById,
     ),
     createdSince: sumFiles(rows("createdSince")),
-    largeFiles: sumFiles(rows("large")),
-    largeStoredSize: sumStoredSize(rows("large")),
+    largeFiles: sumFiles(counts.large),
+    largeStoredSize: sumStoredSize(counts.large),
   };
 }
 

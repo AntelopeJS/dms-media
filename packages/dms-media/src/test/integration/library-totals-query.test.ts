@@ -6,6 +6,7 @@ import {
   countLiveAssets,
   countPublicFiles,
   countRenderedSizes,
+  type FolderFiles,
   LIBRARY_SUBSETS,
   loadFolderCounts,
   loadMimetypeTotals,
@@ -34,6 +35,7 @@ import { folder } from "../unit/library/fixtures";
 import { patchMethod } from "../helpers/prototype";
 
 const TENANT = "library-totals-query";
+const OTHER_TENANT = "library-totals-query-other";
 const MB = 1000 * 1000;
 const SINCE = new Date("2026-05-02T12:00:00Z");
 const RECENT = 6;
@@ -286,8 +288,8 @@ describe("[integration] library counts and sizes in the query", () => {
     expect(sumLibraryTotals(counts, FOLDERS_BY_ID)).to.deep.equal(
       expected.totals,
     );
-    expect(stages).to.have.length(LIBRARY_SUBSETS.length + 1);
-    for (const stage of stages) expect(stage).to.include("group");
+    expect(stages).to.have.length(1);
+    expect(stages[0]).to.include("group");
     expect(
       Object.fromEntries(computeFolderStats(FOLDERS, counts.all)),
     ).to.deep.equal(
@@ -319,6 +321,7 @@ describe("[integration] library counts and sizes in the query", () => {
     });
     expect(await loadFolderCounts(model, [], ["ownPublic"])).to.deep.equal({
       all: [],
+      large: [],
       subsets: {},
     });
   });
@@ -340,6 +343,47 @@ describe("[integration] library counts and sizes in the query", () => {
         ).length,
       );
     }
+  });
+});
+
+describe("[integration] library subsets in one query", () => {
+  seedLibrary();
+
+  it("counts each subset apart from the others and from the folder's total", async () => {
+    const neighbour = GetModel(MediaAssetModel, OTHER_TENANT);
+    await neighbour.insert(
+      SEEDS.map((seed) => record({ ...seed, id: `other-${seed.id}` })),
+    );
+    let counts;
+    try {
+      counts = await loadFolderCounts(model, FOLDER_IDS, [
+        "missingAlt",
+        "ownPublic",
+      ]);
+    } finally {
+      await neighbour.table.delete().run();
+    }
+    const filesByFolder = (rows: FolderFiles[]) =>
+      Object.fromEntries(rows.map(({ folderId, files }) => [folderId, files]));
+    expect(filesByFolder(counts.all)).to.deep.equal({
+      root: 2,
+      child: 2,
+      grandchild: 2,
+      other: 1,
+    });
+    expect(filesByFolder(subsetRows(counts, "missingAlt"))).to.deep.equal({
+      root: 2,
+      child: 1,
+      grandchild: 1,
+      other: 0,
+    });
+    expect(filesByFolder(subsetRows(counts, "ownPublic"))).to.deep.equal({
+      root: 0,
+      child: 1,
+      grandchild: 0,
+      other: 1,
+    });
+    expect(subsetRows(counts, "inherited")).to.deep.equal([]);
   });
 });
 
