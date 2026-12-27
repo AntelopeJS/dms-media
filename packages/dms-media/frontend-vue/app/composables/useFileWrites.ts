@@ -4,7 +4,7 @@ import type { AssetDetails, AssetVisibility, MediaAsset } from "../types/media";
 export interface FileWritesSource {
   asset: ComputedRef<AssetDetails["asset"] | undefined>;
   load: (rereadSiblings?: boolean) => Promise<void>;
-  patch: (changes: Partial<MediaAsset>) => void;
+  patch: (id: string, changes: Partial<MediaAsset>) => void;
 }
 
 /** The writes on the file a page shows: its name, alt text, visibility, folder and deletion. */
@@ -17,13 +17,13 @@ export function useFileWrites({ asset, load, patch }: FileWritesSource) {
   async function rename(name: string): Promise<boolean> {
     const current = asset.value;
     if (!current || !name || name === current.name) return false;
-    patch({ name });
+    patch(current.id, { name });
     try {
       await api.updateAsset(current.id, { name });
       await load(true);
       return true;
     } catch (cause) {
-      patch({ name: current.name });
+      patch(current.id, { name: current.name });
       errors.presentError(cause, {
         fallbackKey: "dms_media.toasts.rename_failed",
       });
@@ -36,7 +36,7 @@ export function useFileWrites({ asset, load, patch }: FileWritesSource) {
     if (!current) return false;
     try {
       await api.updateAsset(current.id, { alt });
-      patch({ alt });
+      patch(current.id, { alt });
       return true;
     } catch (cause) {
       errors.presentError(cause, {

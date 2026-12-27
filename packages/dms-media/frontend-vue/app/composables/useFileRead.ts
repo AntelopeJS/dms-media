@@ -161,20 +161,16 @@ export function useFileRead(
     return read.refresh({ dedupe: "defer" });
   }
 
-  function patch(changes: Partial<MediaAsset>): void {
+  function patch(id: string, changes: Partial<MediaAsset>): void {
     const shown = read.data.value;
     if (!shown || error.value) return;
-    const id = shown.details.asset.id;
+    const patched = (entry: MediaAsset) =>
+      entry.id === id ? { ...entry, ...changes } : entry;
     read.data.value = {
-      details: {
-        ...shown.details,
-        asset: { ...shown.details.asset, ...changes },
-      },
+      details: { ...shown.details, asset: patched(shown.details.asset) },
       siblings: {
         ...shown.siblings,
-        assets: shown.siblings.assets.map((entry) =>
-          entry.id === id ? { ...entry, ...changes } : entry,
-        ),
+        assets: shown.siblings.assets.map(patched),
       },
     };
   }
