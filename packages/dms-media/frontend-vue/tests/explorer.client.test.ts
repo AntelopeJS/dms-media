@@ -59,3 +59,10 @@ it("searches the words typed after a pause that follows a space", async () => {
   await typeMore("car");
   await vi.waitFor(() => expect(searched()).toEqual(["red", "red car"]));
 });
+
+it("says that the filters hide every file a search finds", async () => {
+  const { root } = await mountExplorer("?q=red&type=video");
+  const { attributes } = only(root, "DmsEmptyState");
+  expect(attributes.get("title")).toBe("dms_media.empty.filters_title");
+  expect(attributes.get("description")).toContain("red");
+});

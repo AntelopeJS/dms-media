@@ -56,13 +56,11 @@ const isNarrowed = computed(() => {
   );
 });
 const isFilteredOut = computed(
-  () =>
-    hasNoFiles.value &&
-    isNarrowed.value &&
-    (location.value.kind === "folder" || location.value.kind === "view"),
+  () => hasNoFiles.value && isNarrowed.value && location.value.kind !== "root",
 );
 const filteredPlace = computed(() => {
   const current = location.value;
+  if (current.kind === "search") return current.query;
   return current.kind === "view"
     ? t(`dms_media.smart_views.${current.view}`)
     : (folder.value?.name ?? "");
