@@ -32,13 +32,9 @@ export class MediaEventModel extends BasicDataModel(
   }
 
   async deleteOlderThan(cutoff: Date): Promise<number> {
-    const rows = await this.table
+    return this.table
       .filter((row) => row.key("createdAt").lt(cutoff))
+      .delete()
       .run();
-    const ids = rows
-      .map((row) => MediaEventModel.fromDatabase(row)?._id)
-      .filter((id): id is string => id !== undefined);
-    await Promise.all(ids.map((id) => this.delete(id)));
-    return ids.length;
   }
 }
