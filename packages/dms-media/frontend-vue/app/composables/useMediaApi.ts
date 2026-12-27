@@ -148,17 +148,8 @@ export function useMediaApi() {
       inChunks(ids, (chunk) =>
         post<BulkOutcome>("/assets/bulk/delete", { ids: chunk }),
       ),
-    zip: (ids: string[]) =>
-      $authFetch<Blob, "blob">(`${API}/assets/zip`, {
-        method: "POST",
-        body: { ids },
-        responseType: "blob",
-      }),
-    zipFolder: (folderId: string) =>
-      $authFetch<Blob, "blob">(`${API}/folders/${folderId}/zip`, {
-        method: "POST",
-        responseType: "blob",
-      }),
+    zip: (ids: string[]) => post<Blob>("/assets/zip", { ids }),
+    zipFolder: (folderId: string) => post<Blob>(`/folders/${folderId}/zip`),
     transform: (assetId: string, operations: TransformOperations) =>
       post<{ asset: MediaAsset }>(`/assets/${assetId}/transform`, operations),
     transformCopy: (assetId: string, operations: TransformOperations) =>

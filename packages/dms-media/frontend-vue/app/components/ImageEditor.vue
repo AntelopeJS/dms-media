@@ -39,6 +39,9 @@ import ImageEditorAspects from "./ImageEditorAspects.vue";
 import ImageEditorFooter from "./ImageEditorFooter.vue";
 import ImageEditorToolbar from "./ImageEditorToolbar.vue";
 
+/** The fit a size is delivered with when its configuration names none. */
+const DEFAULT_FIT = "cover";
+
 const route = useDmsRoute();
 const api = useMediaApi();
 const { t } = useI18n();
@@ -184,7 +187,7 @@ const presetPreviews = computed<PresetPreview[]>(() => {
   return presets.value.map((preset) => {
     const { width, height } = preset;
     const region =
-      preset.fit === "cover" && width && height
+      (preset.fit ?? DEFAULT_FIT) === DEFAULT_FIT && width && height
         ? centeredRegion(coordinates, width / height)
         : coordinates;
     const scale = PRESET_PREVIEW_SIZE / Math.max(region.width, region.height);
@@ -327,11 +330,10 @@ const notEditableDescription = computed(() =>
 );
 
 watch(
-  () =>
-    [
-      isMounted.value && isEditable.value ? asset.value?.id : undefined,
-      attempt.value,
-    ] as const,
+  [
+    () => (isMounted.value && isEditable.value ? asset.value?.id : undefined),
+    attempt,
+  ],
   ([id]) => {
     source.value = null;
     sourceFailed.value = false;
@@ -449,6 +451,7 @@ definePageShortcuts(() => ({
             auto-zoom
             :default-size="fullImage"
             @ready="onCropperReady"
+            @error="sourceFailed = true"
             @change="change = $event"
           />
           <USkeleton v-else class="h-[56vh] w-full" />

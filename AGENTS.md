@@ -17,8 +17,8 @@ Run a package script from its own directory: `pnpm --dir packages/dms-media <scr
 ## Versioning
 
 - The module implements the interface and names it with a `workspace:` range (`workspace:~` today), so `pnpm pack` writes that range on the interface version and no release hook rewrites it.
-- `release.yml` releases both packages: a preview of each on a push to `next`, and one stable package per dispatch of the release train. Release the interface before the module, since the module's floor on the interface must be on npm for the module to install.
-- `frontend-vue/package.json` pins the `@antelopejs/dms-frontend` minor it builds against in `engines`. Move it together with the `@antelopejs/dms-frontend` versions in `packages/dms-media/package.json` and `playground/package.json` and the compatibility table in `packages/dms-media/README.md`.
+- `release.yml` releases both packages: a preview of each on a dispatch with `preview: true` from `main` or a `work/*` branch, and one stable package per dispatch of the release train. Release the interface before the module, since the module's floor on the interface must be on npm for the module to install.
+- `frontend-vue/package.json` pins the `@antelopejs/dms-frontend` minor it builds against in `engines`. Move it together with the same range in `playground/frontend-vue/package.json` and the `@antelopejs/dms-frontend` versions in the root `package.json`, `packages/dms-media/package.json` and `playground/package.json`.
 - Both published packages compile to CommonJS in `dist`. Of the root and those two, only the private root sets `"type": "module"`, for its tool configs. `frontend-vue` is ESM source and keeps its own `"type": "module"`.
 
 ## What `pnpm run checks` does not run

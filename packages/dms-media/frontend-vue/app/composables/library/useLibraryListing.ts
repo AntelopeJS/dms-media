@@ -42,7 +42,7 @@ const NARROWING_FILTERS: Omit<ListingFilters, keyof ListingSort> = {
   orientation: "any",
 };
 /** The order a smart view opens in, whatever the caller sorts folders by. */
-const VIEW_SORTS: Partial<Record<SmartView, ListingSort>> = {
+export const VIEW_SORTS: Partial<Record<SmartView, ListingSort>> = {
   recent: { sort: "date", direction: "desc" },
   largest: { sort: "size", direction: "desc" },
 };
@@ -109,14 +109,7 @@ export function useLibraryListing(options: LibraryListingOptions = {}) {
   watch(assets, (shown) => previews.request(shown));
 
   async function refresh(): Promise<void> {
-    const before = new Map(
-      assets.value.map((asset) => [asset.id, asset.updatedAt]),
-    );
     await read.refresh({ dedupe: "defer" });
-    for (const asset of assets.value) {
-      const previous = before.get(asset.id);
-      if (previous && previous !== asset.updatedAt) previews.forget(asset.id);
-    }
     previews.request(assets.value);
   }
 

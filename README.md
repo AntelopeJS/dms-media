@@ -116,7 +116,7 @@ pnpm run checks     # typecheck, lint, format, knip, tests, size, suppressions a
 - The frontend entry is `frontend-vue/dms.frontend.ts`. It declares the `DmsMedia` component prefix and registers the blocks of `app/components/*.vue` by file name (`Explorer` is served as `DmsMediaExplorer`). The parts in subfolders are imported by path. `dms.frontend.build.ts` auto-imports `app/composables` and `app/utils`. Use relative imports for module-local files, because the renderer copies the frontend separately from the backend.
 - The blocks read the data they render with the DMS's `useApiData`, and the explorer's file listing with `useApiPagedData`. Writes, downloads, the asset field's entries, the dialogs and the image editor's canvas stay `$authFetch` calls in the browser.
 - The backend serves the file links (`/media/<id>/<name>`). The module declares `/media/**` as a backend prefix with the session (`backendProxies`), so a private file opens for a signed-in member.
-- `release.yml` releases both packages. A push to `next` publishes a preview of each under the npm dist-tag `next`, and the release train dispatches it once per package for a stable release. Release the interface before the module. `pnpm --dir packages/dms-media test:reload` checks the hot reload of a consumer and of the module in a real project.
+- `release.yml` releases both packages. A dispatch with `preview: true` from `main` or a `work/*` branch publishes a preview of each under the npm dist-tag `next`, and the release train dispatches it once per package for a stable release. Release the interface before the module. `pnpm --dir packages/dms-media test:reload` checks the hot reload of a consumer and of the module in a real project.
 
 </details>
 

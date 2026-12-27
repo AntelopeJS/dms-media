@@ -160,9 +160,10 @@ function createDetailActions(library: LibraryCore) {
   ): NameOutcome {
     const fieldError = nameFieldError(t, error);
     if (fieldError) return { isDone: false, fieldError };
-    if (isNotFoundError(error)) forgetGone([asset.id]);
+    const isGone = isNotFoundError(error);
+    if (isGone) forgetGone([asset.id]);
     else library.notifyFailure(error, titleKey);
-    return { isDone: false };
+    return { isDone: isGone };
   }
 
   async function renameAsset(
@@ -237,15 +238,18 @@ function createMoveActions(
   ): Promise<void> {
     try {
       const groups = [...groupByOrigin(ids, origins)];
-      await Promise.all(
+      const outcomes = await Promise.all(
         groups.map(([folderId, group]) => api.moveAssets(group, folderId)),
       );
       await Promise.all([tree.refresh(), listing.load()]);
-      library.toast.add({
-        title: t("dms_media.toasts.move_undone"),
-        color: "success",
-        icon: "i-ph-arrow-counter-clockwise",
-      });
+      reportOutcome(
+        library,
+        {
+          done: outcomes.flatMap((outcome) => outcome.done),
+          refused: outcomes.flatMap((outcome) => outcome.refused),
+        },
+        { doneKey: "dms_media.toasts.move_undone" },
+      );
     } catch (error) {
       library.notifyFailure(error, "dms_media.toasts.undo_failed");
     }
@@ -292,7 +296,10 @@ function createStarActions(library: LibraryCore) {
     starred: boolean,
   ): void {
     if (kind === "asset") listing.patchAsset(target.id, { starred });
-    else tree.patchFolder(target.id, { starred });
+    else {
+      tree.patchFolder(target.id, { starred });
+      listing.patchExtraFolder(target.id, { starred });
+    }
     tree.adjustView("starred", starred ? 1 : -1);
   }
 
@@ -326,7 +333,7 @@ function createStarActions(library: LibraryCore) {
   ): Promise<void> {
     try {
       await api.star(kind, target.id, true);
-      tree.adjustView("starred", 1);
+      patchStar(target, kind, true);
       await listing.load();
     } catch (error) {
       library.notifyFailure(error, "dms_media.toasts.star_failed");

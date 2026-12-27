@@ -334,7 +334,7 @@ defineExpose({
     <FilePicker
       ref="filePicker"
       multiple
-      :accept="accept?.join(',')"
+      :accept="fileAcceptAttribute(accept) || undefined"
       @select="onFilesChosen"
     />
     <div

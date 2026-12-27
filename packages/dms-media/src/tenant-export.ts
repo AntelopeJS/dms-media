@@ -29,7 +29,7 @@ async function* readRowPages<This extends typeof Table>(
     const rows = await table
       .table(tenantId)
       .orderBy("_id")
-      .slice(start, start + ROWS_PER_ENTRY)
+      .slice(start, ROWS_PER_ENTRY)
       .run();
     if (rows.length === 0) return;
     yield rows;

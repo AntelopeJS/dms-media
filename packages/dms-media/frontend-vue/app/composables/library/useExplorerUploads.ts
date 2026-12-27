@@ -9,7 +9,7 @@ export interface UploadTarget {
 
 export interface ExplorerUploadOptions {
   accept?: string[];
-  /** Ticks a file the picker uploaded, so it is ready to insert. */
+  /** Ticks a file the picker uploaded, so it is ready to insert; unticks a ticked one. */
   pick: (asset: MediaAsset) => void;
 }
 
@@ -59,7 +59,9 @@ export function useExplorerUploads(
     );
     if (uploaded.length === 0 || isShowing(outcome.folderId)) return;
     await library.openFolder(outcome.folderId);
-    uploaded.forEach((asset) => options.pick(asset));
+    uploaded
+      .filter((asset) => !library.selection.selectedIds.value.has(asset.id))
+      .forEach((asset) => options.pick(asset));
   }
 
   const stopSettled = uploads.onBatchSettled((outcome) => {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { NameOutcome } from "../../composables/library/useMediaLibrary";
 import MediaDialog from "../shared/MediaDialog.vue";
 
 const props = defineProps<{
@@ -11,8 +12,8 @@ const props = defineProps<{
   confirmLabel: string;
   /** Names already used next to this one, compared regardless of case. */
   takenNames?: string[];
-  /** Saves the name; a refusal it returns stays under the field, the dialog open. */
-  submit?: (name: string) => Promise<string | undefined>;
+  /** Saves the name; the dialog stays open until it is done, a refusal under the field. */
+  submit?: (name: string) => Promise<NameOutcome>;
 }>();
 const emit = defineEmits<{ close: [string | null] }>();
 const attrs = useAttrs();
@@ -75,11 +76,12 @@ async function save(): Promise<void> {
   if (!props.submit) return emit("close", fullName.value);
   isSaving.value = true;
   try {
-    serverError.value = await props.submit(fullName.value);
+    const outcome = await props.submit(fullName.value);
+    serverError.value = outcome.fieldError;
+    if (outcome.isDone) emit("close", fullName.value);
   } finally {
     isSaving.value = false;
   }
-  if (!serverError.value) emit("close", fullName.value);
 }
 </script>
 

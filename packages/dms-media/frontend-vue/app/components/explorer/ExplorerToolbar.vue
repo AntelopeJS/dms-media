@@ -87,7 +87,7 @@ const isNarrow = computed(() => layout.width.value === "narrow");
 
 watch(location, (next) => {
   if (next.kind !== "search") query.value = "";
-  else query.value = next.query;
+  else if (query.value.trim() !== next.query) query.value = next.query;
 });
 
 const runSearch = useDebounceFn((value: string) => {

@@ -1,3 +1,5 @@
+import { comparableName } from "./validation/media.schema";
+
 const EXTENSION_SEPARATOR = ".";
 const COPY_SUFFIX = /^(.*) \((\d+)\)$/;
 const FIRST_COPY_NUMBER = 2;
@@ -23,15 +25,11 @@ function splitName(filename: string): NameParts {
   return { stem: match[1] ?? base, extension, copy: Number(match[2]) };
 }
 
-function nameKey(filename: string): string {
-  return filename.trim().toLowerCase();
-}
-
 function nextFreeName(filename: string, taken: Set<string>): string {
   const { stem, extension, copy } = splitName(filename);
   let number = Math.max(copy + 1, FIRST_COPY_NUMBER);
   let candidate = `${stem} (${number})${extension}`;
-  while (taken.has(nameKey(candidate))) {
+  while (taken.has(comparableName(candidate))) {
     number += 1;
     candidate = `${stem} (${number})${extension}`;
   }
@@ -40,21 +38,21 @@ function nextFreeName(filename: string, taken: Set<string>): string {
 
 /**
  * For each incoming name, the free name "Keep both" would use when the folder
- * (or an earlier file of the same batch) already holds it, ignoring case;
- * `null` when the name is free.
+ * (or an earlier file of the same batch) already holds it, ignoring case and
+ * Unicode form; `null` when the name is free.
  */
 export function suggestFreeNames(
   existing: string[],
   incoming: string[],
 ): (string | null)[] {
-  const taken = new Set(existing.map(nameKey));
+  const taken = new Set(existing.map(comparableName));
   return incoming.map((filename) => {
-    if (!taken.has(nameKey(filename))) {
-      taken.add(nameKey(filename));
+    if (!taken.has(comparableName(filename))) {
+      taken.add(comparableName(filename));
       return null;
     }
     const free = nextFreeName(filename, taken);
-    taken.add(nameKey(free));
+    taken.add(comparableName(free));
     return free;
   });
 }

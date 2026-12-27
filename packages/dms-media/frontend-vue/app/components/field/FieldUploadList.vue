@@ -77,6 +77,7 @@ function statusText(item: UploadItem): string {
         @click="emit('retry', item.id)"
       />
       <UButton
+        v-if="item.status !== 'checking'"
         icon="i-ph-x"
         color="neutral"
         variant="ghost"

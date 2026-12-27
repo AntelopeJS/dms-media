@@ -15,7 +15,7 @@ export default defineConfig({
         path: ".",
         watchDir: ["src"],
         /** Not `pnpm build`: it starts with `rimraf dist`, and the running module is loaded from dist. */
-        reloadCommand: ["pnpm exec tsc"],
+        reloadCommand: ["pnpm exec tsc -p tsconfig.build.json"],
       },
     },
     "dms-media": {

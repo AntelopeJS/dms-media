@@ -45,8 +45,9 @@ export function useAssetFieldUploads(options: AssetFieldUploadOptions) {
         !HIDDEN_STATUSES.has(item.status),
     ),
   );
-  const isUploading = computed(() =>
-    items.value.some((item) => !FAILED_STATUSES.has(item.status)),
+  const runningCount = computed(
+    () =>
+      items.value.filter((item) => !FAILED_STATUSES.has(item.status)).length,
   );
 
   function splitByRoom(files: File[]): FileSplit {
@@ -129,7 +130,7 @@ export function useAssetFieldUploads(options: AssetFieldUploadOptions) {
 
   return {
     items,
-    isUploading,
+    runningCount,
     upload,
     failureText,
     isFailed: (item: UploadItem) => FAILED_STATUSES.has(item.status),

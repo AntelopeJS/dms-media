@@ -76,12 +76,12 @@ Replay the counterexample against the code, one action per step, using the cover
 
 | Model action | Code |
 | --- | --- |
-| `FFind`, `FList`, `FInsert`, `FEvent`, `FRecord` | `ensureDeclaredFolder`, `applyFolderDeclaration`, `createFolder` (declared/folders.ts), `hasSiblingNamed` (services/folders.ts) |
+| `FFind`, `FList`, `FInsert`, `FEvent`, `FRecord` | `ensureDeclaredFolder`, `applyFolderDeclaration`, `createFolder` (declared/folders.ts), `hasSiblingNamed`, `findSiblingNamed` (services/folders.ts) |
 | `AFind`, `AWrite`, `AInsert`, `AGet`, `ADrop`, `AEvent`, `ARecord` | `importDeclaredAsset`, `applyAssetDeclaration`, `createAsset` (declared/assets.ts), `storeNewFile`, `insertAsset` (services/add-file.ts) |
 | `FolderId`, `AssetId`, `BindId`, `FolderRecordId`, `AssetRecordId` | `declaredId`, `rememberDeclaration` (declared/records.ts), `bindingFolderId` (bindings.ts), `fixedId` (fixed-id.ts) |
 | `PRoot`, `PLink`, `PGet`, `PUpd` | `ensureTenantBindings`, `provisionTenant`, `ensureBindingFolder`, `insertOnce` (bindings.ts) |
 
-`coverage-record.mjs` holds each covered function's fingerprint and the sync commit, `aef11f2`. That is the last commit that changed the covered code when the model was confirmed against it.
+`coverage-record.mjs` holds each covered function's fingerprint and the sync commit, in its `sync` field. That is the last commit that changed the covered code when the model was confirmed against it.
 
 ## Bounds and what is left out
 

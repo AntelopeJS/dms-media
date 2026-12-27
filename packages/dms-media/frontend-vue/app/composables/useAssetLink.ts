@@ -39,6 +39,16 @@ function resolveLinksOrigin(fetchOrigin: OriginFetch): Promise<string> {
   return linksOrigin;
 }
 
+/** False when the browser refuses, or has no clipboard: it gives one to https pages only. */
+async function writeToClipboard(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Copying a file's stable link, warning when the link only opens for
  * signed-in members, and saving or opening the file itself.
@@ -100,11 +110,7 @@ export function useAssetLink() {
     options: CopyAssetLinkOptions = {},
   ): Promise<void> {
     const link = await linkOf(asset).catch(() => asset.url);
-    const copied = await navigator.clipboard.writeText(link).then(
-      () => true,
-      () => false,
-    );
-    if (!copied) {
+    if (!(await writeToClipboard(link))) {
       toast.add({
         title: t("dms_media.asset_link.copy_failed"),
         description: link,

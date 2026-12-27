@@ -25,7 +25,7 @@ export interface MediaLibraryOptions {
   initialFilters?: Partial<ListingFilters>;
 }
 
-/** What a name dialog learns from a write: whether it is done, or the refusal to show under the field. */
+/** What a name dialog learns from a write: whether it has nothing left to save, or the refusal to show under the field. */
 export interface NameOutcome {
   isDone: boolean;
   id?: string;

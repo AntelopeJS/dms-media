@@ -4,13 +4,18 @@ const PREVIEW_LIFETIME_MS = 11 * 60 * 60 * 1000;
 const BATCH_DELAY_MS = 30;
 const MAX_BATCH = 200;
 
+type PreviewedAsset = Pick<MediaAsset, "id" | "typeGroup" | "updatedAt">;
+
 interface CachedPreview {
   url: string;
+  /** The file's `updatedAt` the thumbnail was asked for. */
+  version: string;
   expiresAt: number;
 }
 
 const cache = reactive(new Map<string, CachedPreview>());
-const pending = new Set<string>();
+/** The files to ask a thumbnail for, by id, with their `updatedAt`. */
+const pending = new Map<string, string>();
 let flushTimer: ReturnType<typeof setTimeout> | undefined;
 
 function isFresh(entry: CachedPreview | undefined): boolean {
@@ -26,29 +31,33 @@ export function useMediaPreviews() {
 
   async function flush(): Promise<void> {
     flushTimer = undefined;
-    const ids = [...pending].slice(0, MAX_BATCH);
+    const versions = new Map([...pending].slice(0, MAX_BATCH));
+    const ids = [...versions.keys()];
     ids.forEach((id) => pending.delete(id));
     if (ids.length === 0) return;
     try {
       const { previews } = await api.previews(ids);
       const expiresAt = Date.now() + PREVIEW_LIFETIME_MS;
       for (const [id, url] of Object.entries(previews))
-        cache.set(id, { url, expiresAt });
-    } catch {
-      return;
+        cache.set(id, { url, expiresAt, version: versions.get(id) ?? "" });
+    } finally {
+      if (pending.size > 0) schedule();
     }
-    if (pending.size > 0) schedule();
   }
 
   function schedule(): void {
-    flushTimer ??= setTimeout(() => void flush(), BATCH_DELAY_MS);
+    flushTimer ??= setTimeout(
+      () => void flush().catch(() => undefined),
+      BATCH_DELAY_MS,
+    );
   }
 
-  function request(assets: Array<Pick<MediaAsset, "id" | "typeGroup">>): void {
+  function request(assets: PreviewedAsset[]): void {
     for (const asset of assets) {
       if (asset.typeGroup !== "image" && asset.typeGroup !== "vector") continue;
-      if (isFresh(cache.get(asset.id))) continue;
-      pending.add(asset.id);
+      const entry = cache.get(asset.id);
+      if (isFresh(entry) && entry?.version === asset.updatedAt) continue;
+      pending.set(asset.id, asset.updatedAt);
     }
     if (pending.size > 0) schedule();
   }

@@ -3,6 +3,7 @@ import {
   type LibraryLocation,
   type ListingFilters,
   sameLocation,
+  VIEW_SORTS,
 } from "../composables/library/useLibraryListing";
 import type { AssetSortKey, SmartView, SortDirection } from "../types/media";
 import ExplorerShell from "./explorer/ExplorerShell.vue";
@@ -85,10 +86,16 @@ function locationQuery(location: LibraryLocation): RouteQuery {
   return {};
 }
 
-function filtersQuery(filters?: ListingFilters): RouteQuery {
+/** Whether the location opens in the order an address without one names. */
+function opensInDefaultOrder(location: LibraryLocation): boolean {
+  return !(location.kind === "view" && VIEW_SORTS[location.view]);
+}
+
+function filtersQuery({ location, filters }: ShownState): RouteQuery {
   if (!filters) return {};
   const query: RouteQuery = filters.type ? { type: filters.type } : {};
   if (
+    !opensInDefaultOrder(location) ||
     filters.sort !== DEFAULT_ORDER.sort ||
     filters.direction !== DEFAULT_ORDER.direction
   )
@@ -120,7 +127,7 @@ function isNewStep(previous: LibraryLocation, next: LibraryLocation): boolean {
 }
 
 function shownQuery(): RouteQuery {
-  return { ...locationQuery(shown.location), ...filtersQuery(shown.filters) };
+  return { ...locationQuery(shown.location), ...filtersQuery(shown) };
 }
 
 function syncRoute(isStep: boolean): void {

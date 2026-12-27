@@ -23,6 +23,7 @@ const contents = useAssetContent();
 const assetLink = useAssetLink();
 const format = useMediaFormat();
 const index = ref(startIndex());
+/** What this opening loaded: a failed load or an expired link does not outlive it. */
 const loaded = reactive(new Map<string, AssetContent>());
 
 const asset = computed(() => props.assets[index.value]);
@@ -62,7 +63,15 @@ async function load(target: MediaAsset | undefined): Promise<void> {
   loaded.set(contentKey(target), await contents.load(target));
 }
 
-watch(asset, (target) => void load(target), { immediate: true });
+watch(
+  [asset, () => props.open],
+  ([target, isOpen], [, wasOpen]) => {
+    if (!isOpen) return;
+    if (!wasOpen) loaded.clear();
+    void load(target);
+  },
+  { immediate: true },
+);
 
 function step(delta: number): void {
   const next = index.value + delta;

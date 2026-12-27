@@ -14,6 +14,8 @@ export interface BackendRead {
   url: string;
   method: string;
   query: Query;
+  /** What a write sends. */
+  body?: object;
 }
 
 export type Backend = (read: BackendRead) => object;
@@ -26,12 +28,13 @@ const givenQueries = new WeakMap<BackendRead, Query | undefined>();
 
 const $authFetch = async (
   url: string,
-  options: { method?: string; query?: Query } = {},
+  options: { method?: string; query?: Query; body?: object } = {},
 ) => {
   const read = {
     url,
     method: (options.method ?? "GET").toUpperCase(),
     query: options.query ?? {},
+    body: options.body,
   };
   givenQueries.set(read, options.query);
   reads.push(read);
@@ -75,7 +78,7 @@ provideGlobal("useI18n", () => ({
 provideGlobal("useRegionalFormat", () => ({
   formatNumber: (value: number) => String(value),
 }));
-provideGlobal("useToast", () => ({ add: noop }));
+provideGlobal("useToast", () => ({ add: noop, remove: noop }));
 provideGlobal("useConfirm", () => ({ confirm: async () => false }));
 provideGlobal("useOverlay", () => ({
   create: () => ({ open: async () => undefined }),
@@ -100,6 +103,7 @@ provideGlobal("navigateDms", noop);
 for (const util of [
   await import("#dms-core/app/utils/http-status"),
   await import("#dms-core/app/composables/useFieldErrors"),
+  await import("#dms-core/app/composables/translation/useTranslation"),
 ])
   for (const [name, value] of Object.entries(util)) provideGlobal(name, value);
 const own = import.meta.glob<object>([
@@ -128,6 +132,7 @@ const UI_COMPONENTS = [
   "UInput",
   "UKbd",
   "ULink",
+  "UModal",
   "USkeleton",
   "UTooltip",
 ];
@@ -224,8 +229,31 @@ export async function serverRender(
   };
 }
 
-function equip(app: App): void {
-  for (const name of UI_COMPONENTS) app.component(name, uiStub(name));
+/** Prepares `app` as the browser application at `url`, `stub` standing for each UI component; `visit` moves it to another address. */
+export function equipBrowserApp(
+  app: App,
+  stub: (name: string) => Component,
+  options: { url?: string; respond?: Backend } = {},
+) {
+  backend = options.respond ?? (() => ({}));
+  reads.length = 0;
+  const runtime = engine.createDmsFrontendRuntime(undefined, {}, false);
+  const visit = (url: string) => {
+    const { pathname, searchParams } = new URL(url, "http://localhost");
+    Object.assign(runtime.route, {
+      fullPath: url,
+      path: pathname,
+      query: Object.fromEntries(searchParams),
+    });
+  };
+  visit(options.url ?? "/");
+  engine.provideDmsFrontendRuntime(app, runtime);
+  equip(app, stub);
+  return { visit };
+}
+
+function equip(app: App, stub = uiStub): void {
+  for (const name of UI_COMPONENTS) app.component(name, stub(name));
   for (const provide of globalProviders) provide(app);
   app.config.warnHandler = noop;
 }

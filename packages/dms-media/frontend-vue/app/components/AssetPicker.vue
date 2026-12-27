@@ -81,16 +81,22 @@ const fieldKey = computed(() => field.name.value ?? props.bindingId ?? "");
 const uploads = useAssetFieldUploads({
   accept: () => props.mimetypes,
   destination: () => uploadTarget(),
-  room: () => room.value,
+  room: uploadRoom,
   onUploaded: addUploaded,
 });
 
 const form = useEnclosingForm();
 form?.addValidator(() => {
-  if (!uploads.isUploading.value) return true;
+  if (uploads.runningCount.value === 0) return true;
   if (field.id.value) void form.focusField(field.id.value);
   return false;
 });
+
+/** What is left of the field's `max` once its running uploads are in. */
+function uploadRoom(): number | undefined {
+  if (!props.multiple || room.value === undefined) return room.value;
+  return Math.max(room.value - uploads.runningCount.value, 0);
+}
 
 function uploadTarget(): { folderId: string; folderName: string } | null {
   const folder = boundFolder.value;
@@ -475,7 +481,7 @@ const dropText = computed(() => {
     <FilePicker
       ref="filePicker"
       :multiple="multiple"
-      :accept="mimetypes?.join(',')"
+      :accept="fileAcceptAttribute(mimetypes) || undefined"
       @select="onFilesChosen"
     />
     <div
