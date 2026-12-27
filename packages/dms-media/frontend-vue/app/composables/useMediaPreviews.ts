@@ -40,14 +40,16 @@ export function useMediaPreviews() {
       const expiresAt = Date.now() + PREVIEW_LIFETIME_MS;
       for (const [id, url] of Object.entries(previews))
         cache.set(id, { url, expiresAt, version: versions.get(id) ?? "" });
-    } catch {
-      return;
+    } finally {
+      if (pending.size > 0) schedule();
     }
-    if (pending.size > 0) schedule();
   }
 
   function schedule(): void {
-    flushTimer ??= setTimeout(() => void flush(), BATCH_DELAY_MS);
+    flushTimer ??= setTimeout(
+      () => void flush().catch(() => undefined),
+      BATCH_DELAY_MS,
+    );
   }
 
   function request(assets: PreviewedAsset[]): void {
