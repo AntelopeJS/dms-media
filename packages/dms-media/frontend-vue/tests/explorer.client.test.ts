@@ -132,3 +132,13 @@ it("gives Tab a place in the tree once the folder it was on is deleted", async (
   await refreshTree();
   expect(folderTree(root).tabStops).toEqual(["a"]);
 });
+
+it("keeps Recent sorted by name in the address, for a reload", async () => {
+  await mountExplorer("?view=recent&sort=name&direction=asc&type=image");
+  expect(goTo.mock.lastCall?.[0].query).toEqual({
+    view: "recent",
+    type: "image",
+    sort: "name",
+    direction: "asc",
+  });
+});

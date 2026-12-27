@@ -42,7 +42,7 @@ const NARROWING_FILTERS: Omit<ListingFilters, keyof ListingSort> = {
   orientation: "any",
 };
 /** The order a smart view opens in, whatever the caller sorts folders by. */
-const VIEW_SORTS: Partial<Record<SmartView, ListingSort>> = {
+export const VIEW_SORTS: Partial<Record<SmartView, ListingSort>> = {
   recent: { sort: "date", direction: "desc" },
   largest: { sort: "size", direction: "desc" },
 };
