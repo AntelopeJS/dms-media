@@ -420,7 +420,9 @@ async function verifyDeleteEditorAndParentKeys(
     .getByRole("button", { name: /^Clavier/ })
     .dblclick({ timeout: 15_000 })
     .catch(() => undefined);
-  await tab.visible({ role: "option", name: /^a\.png/ }, { timeoutMs: 15_000 });
+  await ctx.verify("the folder is open", [
+    tab.visible({ role: "option", name: /^renomme/ }, { timeoutMs: 15_000 }),
+  ]);
   await tab.press("Control+ArrowUp");
   await tab.page.waitForTimeout(1500);
   await ctx.verify("Ctrl ↑ opens the parent folder", [
