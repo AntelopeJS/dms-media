@@ -188,13 +188,17 @@ export function latestBatchReports(
   return reports;
 }
 
-/** Events recorded since a date, newest first, whatever else happened since. */
+/** Events recorded since a date, of one kind when it is given, newest first, whatever else happened since. */
 export async function listEventsSince(
   tenantId: string,
   since: Date,
+  kind?: MediaEventKind,
 ): Promise<MediaEvent[]> {
   const rows = await GetModel(MediaEventModel, tenantId)
-    .table.filter((row) => row.key("createdAt").ge(since))
+    .table.filter((row) => {
+      const isRecent = row.key("createdAt").ge(since);
+      return kind ? isRecent.and(row.key("kind").eq(kind)) : isRecent;
+    })
     .run();
   return rows
     .map((row) => MediaEventModel.fromDatabase(row))
