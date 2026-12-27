@@ -73,3 +73,14 @@ it("keeps the name being typed when the alt text is saved", async () => {
   await fire(alt(), "onBlur");
   expect(name().attributes.get("modelValue")).toBe("harbour at n");
 });
+
+it("keeps the case of the extension: leaving the field renames nothing, a new name keeps it", async () => {
+  const { name, writes } = await mountProperties([
+    mediaFile({ id: "a", name: "DSC_0001.JPG" }),
+  ]);
+  await fire(name(), "onBlur");
+  expect(writes).toEqual([]);
+  await type(name(), "harbour");
+  await fire(name(), "onBlur");
+  expect(writes).toEqual([{ name: "harbour.JPG" }]);
+});

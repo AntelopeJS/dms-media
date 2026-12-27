@@ -58,15 +58,14 @@ export function createNamingCommands(
   }
 
   async function renameAsset(asset: MediaAsset): Promise<void> {
-    const extension = extensionOf(asset);
-    const hasExtension = asset.name.toLowerCase().endsWith(`.${extension}`);
+    const baseName = baseNameOf(asset);
     await nameDialog.open({
       title: t("dms_media.dialogs.rename.title"),
       description: t("dms_media.dialogs.rename.file_description"),
       icon: "i-ph-pencil-simple",
       label: t("dms_media.dialogs.rename.label"),
-      initial: baseNameOf(asset),
-      suffix: hasExtension ? `.${extension}` : undefined,
+      initial: baseName,
+      suffix: asset.name.slice(baseName.length),
       confirmLabel: t("dms_media.dialogs.rename.confirm"),
       takenNames: neighbourNames(asset),
       submit: (name: string) =>

@@ -25,15 +25,14 @@ const nameDraft = computed({
   },
 });
 const extension = computed(() => (asset.value ? extensionOf(asset.value) : ""));
-const hasExtension = computed(() =>
-  Boolean(asset.value?.name.toLowerCase().endsWith(`.${extension.value}`)),
+/** The dot and the extension as the file's name writes them; empty for a name without one. */
+const suffix = computed(
+  () => asset.value?.name.slice(baseNameOf(asset.value).length) ?? "",
 );
-const nameMaxLength = computed(
-  () => NAME_MAX_LENGTH - (hasExtension.value ? extension.value.length + 1 : 0),
-);
+const nameMaxLength = computed(() => NAME_MAX_LENGTH - suffix.value.length);
 const typedExtension = computed(() => {
   const dot = nameDraft.value.lastIndexOf(".");
-  return hasExtension.value && dot > 0
+  return suffix.value && dot > 0
     ? nameDraft.value
         .slice(dot + 1)
         .trim()
@@ -55,12 +54,11 @@ watch([() => asset.value?.id, () => asset.value?.name], () => {
 /** `banner.jpg` typed on a JPG keeps one `.jpg`, rather than saving `banner.jpg.jpg`. */
 function draftBaseName(): string {
   const name = nameDraft.value.trim();
-  const suffix = `.${extension.value}`;
   const typedSameExtension =
-    hasExtension.value &&
-    name.toLowerCase().endsWith(suffix) &&
-    name.length > suffix.length;
-  return typedSameExtension ? name.slice(0, -suffix.length) : name;
+    suffix.value &&
+    name.toLowerCase().endsWith(suffix.value.toLowerCase()) &&
+    name.length > suffix.value.length;
+  return typedSameExtension ? name.slice(0, -suffix.value.length) : name;
 }
 
 async function saveName(): Promise<void> {
@@ -71,7 +69,7 @@ async function saveName(): Promise<void> {
     return;
   }
   nameDraft.value = name;
-  await file.rename(hasExtension.value ? `${name}.${extension.value}` : name);
+  await file.rename(name + suffix.value);
 }
 
 async function move(): Promise<void> {
@@ -138,8 +136,8 @@ async function changeVisibility(visibility: AssetVisibility): Promise<void> {
           @blur="saveName"
           @keydown.enter.prevent="saveName"
         >
-          <template v-if="hasExtension" #trailing>
-            <span class="text-muted font-label text-xs">.{{ extension }}</span>
+          <template v-if="suffix" #trailing>
+            <span class="text-muted font-label text-xs">{{ suffix }}</span>
           </template>
         </UInput>
       </UFormField>
