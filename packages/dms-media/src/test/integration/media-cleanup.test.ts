@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type AtomicMutation, Table } from "@antelopejs/interface-database";
 import { GetModel } from "@antelopejs/interface-database-decorators";
+import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
 import * as storage from "@antelopejs/interface-file-storage";
 import { assert, expect } from "chai";
 import sharp from "sharp";
@@ -11,7 +12,10 @@ import {
   updateAssetMedia,
 } from "../../asset-lifecycle";
 import { getMediaConfig } from "../../config";
-import { sweepAssetDerivatives } from "../../crons/sweep-derivatives";
+import {
+  runSweepStaleDerivatives,
+  sweepAssetDerivatives,
+} from "../../crons/sweep-derivatives";
 import { type MediaAsset, MediaAssetModel } from "../../db";
 import { commitDerivative, uploadStorageBytes } from "../../derivatives";
 import { presetCacheKey } from "../../presets";
@@ -259,6 +263,57 @@ describe("[integration] replayable media cleanup — sweep and replay", () => {
     model.compareMedia = compare;
     await cleanupAssetFiles(model, asset._id);
     expect(retiredFiles(await reload(model, asset._id))).to.deep.equal([]);
+  });
+});
+
+describe("[integration] nightly media sweep", () => {
+  it("cleans each file with something left to clean, and keeps the others", async () => {
+    const library = GetModel(MediaAssetModel, DEFAULT_TENANT_ID);
+    const insertWith = async (patch: Partial<MediaAsset>) => {
+      const inserted = await insertAsset(library);
+      await library.table.get(inserted._id).update(patch).run();
+      return reload(library, inserted._id);
+    };
+    const preset = [...getMediaConfig().presets.values()][0];
+    const cacheKey = presetCacheKey(preset);
+    const [current, obsolete, queued] = await Promise.all([
+      upload(),
+      upload(),
+      upload(),
+    ]);
+    const clean = await insertWith({});
+    const outdated = await insertWith({
+      json_derivatives: JSON.stringify({ [cacheKey]: current, obsolete }),
+    });
+    const pending = await insertWith({
+      json_retiredFiles: JSON.stringify([queued]),
+    });
+    const leaving = await insertAsset(library);
+    await updateAssetMedia(library, leaving, { isDeleting: true });
+    const emptied = await insertWith({ isDeleting: true });
+    try {
+      await runSweepStaleDerivatives();
+      expect(await library.get(clean._id)).to.deep.equal(clean);
+      expect(
+        parseDerivatives(await reload(library, outdated._id)),
+      ).to.deep.equal({ [cacheKey]: current });
+      expect(retiredFiles(await reload(library, pending._id))).to.deep.equal(
+        [],
+      );
+      expect(await library.get(leaving._id)).to.equal(undefined);
+      expect(await library.get(emptied._id)).to.equal(undefined);
+      for (const key of [obsolete, queued, leaving.storageKey])
+        expect(await storage.FileExists(key), key).to.equal(false);
+      for (const key of [clean, outdated, pending].map(
+        ({ storageKey }) => storageKey,
+      ))
+        expect(await storage.FileExists(key), key).to.equal(true);
+      expect(await storage.FileExists(current)).to.equal(true);
+    } finally {
+      for (const { _id } of [clean, outdated, pending, leaving, emptied])
+        await deleteMediaAsset(library, _id);
+      await storage.DeleteFile(emptied.storageKey);
+    }
   });
 });
 
