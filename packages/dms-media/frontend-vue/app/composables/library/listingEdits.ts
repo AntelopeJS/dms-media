@@ -3,6 +3,7 @@ import type {
   AssetPage,
   AssetSortKey,
   MediaAsset,
+  MediaFolder,
   SortDirection,
 } from "../../types/media";
 import type { ListingSort } from "../useMediaPrefs";
@@ -110,6 +111,20 @@ export function createListingEdits({
     );
   }
 
+  function patchExtraFolder(
+    folderId: string,
+    changes: Partial<MediaFolder>,
+  ): void {
+    rewritePages((shown) =>
+      shown.map((page) => ({
+        ...page,
+        folders: page.folders?.map((folder) =>
+          folder.id === folderId ? { ...folder, ...changes } : folder,
+        ),
+      })),
+    );
+  }
+
   function removeExtraFolder(folderId: string): void {
     rewritePages((shown) =>
       shown.map((page) => ({
@@ -139,6 +154,7 @@ export function createListingEdits({
     patchAsset,
     reorderAssets,
     removeAssets,
+    patchExtraFolder,
     removeExtraFolder,
     insertAsset,
   };

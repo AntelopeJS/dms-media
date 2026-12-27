@@ -295,7 +295,10 @@ function createStarActions(library: LibraryCore) {
     starred: boolean,
   ): void {
     if (kind === "asset") listing.patchAsset(target.id, { starred });
-    else tree.patchFolder(target.id, { starred });
+    else {
+      tree.patchFolder(target.id, { starred });
+      listing.patchExtraFolder(target.id, { starred });
+    }
     tree.adjustView("starred", starred ? 1 : -1);
   }
 
@@ -329,7 +332,7 @@ function createStarActions(library: LibraryCore) {
   ): Promise<void> {
     try {
       await api.star(kind, target.id, true);
-      tree.adjustView("starred", 1);
+      patchStar(target, kind, true);
       await listing.load();
     } catch (error) {
       library.notifyFailure(error, "dms_media.toasts.star_failed");
