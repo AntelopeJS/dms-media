@@ -48,8 +48,8 @@ jobs:
       # when a test run recorded a module it installed without a committed
       # record in `antelope-lock/`. `test:exports` also packs both packages and checks the tarballs
       # and the README compatibility table, `test:e2e-suite` checks
-      # that the e2e kit loads every journey, and `test:formal` model-checks
-      # the TLA+ specs of the formal skills. `test:frontend` typechecks the
+      # that the e2e kit loads every journey. `formal-checks` model-checks the
+      # TLA+ specs, each in a job of its own. `test:frontend` typechecks the
       # frontend layer against the DMS layer from the `@antelopejs/dms`
       # devDependency.
       extra-commands: |
@@ -58,7 +58,6 @@ jobs:
         pnpm --dir packages/interface-dms-media check:exports
         pnpm --dir packages/dms-media test:exports
         pnpm --dir packages/dms-media test:e2e-suite
-        pnpm --dir packages/dms-media test:formal
         pnpm --dir packages/dms-media test:playground
         pnpm --dir packages/dms-media test
         pnpm --dir packages/dms-media test:reload

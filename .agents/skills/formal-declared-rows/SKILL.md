@@ -24,7 +24,7 @@ It needs Node 24 and `pnpm install` done, because the runner comes from `@antelo
 - Exit 1 has three causes. `BROKEN <rule>` names a rule that breaks, followed by TLC's shortest counterexample as a list of actions. `STALE <file>#<function>` names a covered function whose text changed since the model was last confirmed against it. Under `--seeded`, `HOLDS` or `CHANGED` on a line names a seeded bug the check no longer catches as recorded, and `MOVED` a mutation whose text left the spec. The runner prints the folder that keeps TLC's output.
 - Exit 2 means TLC or Java could not run.
 
-CI runs it on every pull request through `pnpm --dir packages/dms-media test:formal`.
+CI runs it on every pull request in the `ci / Formal (formal-declared-rows)` job, from the `formal-checks` input of `ci.yml`.
 
 ## The rules
 
