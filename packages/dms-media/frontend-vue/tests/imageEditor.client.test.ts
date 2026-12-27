@@ -1,5 +1,5 @@
 import { defineComponent, h } from "vue";
-import { assert, it } from "vitest";
+import { assert, expect, it } from "vitest";
 import { allOf, clientMount, fire, only, settle } from "./fixtures/clientMount";
 import { mediaFile } from "./fixtures/mediaFile";
 import { mediaFolder } from "./fixtures/mediaFolder";
@@ -49,4 +49,23 @@ it("keeps a rotation when the file's details are read again", async () => {
   await refreshDetails();
   await settle();
   only(root, "UButton", "dms_media.editor.save 1");
+});
+
+it("previews a size that names no fit cropped, as it is delivered", async () => {
+  const { root } = await mountEditor({
+    presets: [{ id: "card", width: 400, height: 300 }],
+  });
+  await fire(only(root, "Cropper"), "onChange", {
+    coordinates: { left: 0, top: 0, width: 100, height: 100 },
+    image: {
+      src: "https://storage.test/a",
+      width: 100,
+      height: 100,
+      transforms: { rotate: 0, flip: { horizontal: false, vertical: false } },
+    },
+  });
+  const { attributes } = only(root, "Preview");
+  expect([attributes.get("width"), attributes.get("height")]).toEqual([
+    128, 96,
+  ]);
 });
