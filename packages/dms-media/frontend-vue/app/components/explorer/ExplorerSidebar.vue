@@ -39,10 +39,15 @@ const starredFolders = computed(() =>
 );
 const tabStopId = computed(
   () =>
-    focusedId.value ??
-    activeId.value ??
+    [focusedId.value, activeId.value].find(isInTree) ??
     (layout.scopeFolderId ? roots.value[0]?.id : ROOT_DROP_ID),
 );
+
+function isInTree(id: string | null | undefined): boolean {
+  return Boolean(
+    id && (id === ROOT_DROP_ID || library.tree.foldersById.value.has(id)),
+  );
+}
 
 interface SmartViewEntry {
   view: SmartView;
@@ -72,8 +77,12 @@ function toggle(folderId: string): void {
 }
 
 watch(
-  () => library.currentFolder.value,
-  (folder) => {
+  [
+    () => library.currentFolder.value?.id,
+    () => library.currentFolder.value?.parentId,
+  ],
+  () => {
+    const folder = library.currentFolder.value;
     const ancestors = folderAncestors(folder, library.tree.foldersById.value);
     const next = new Set(expanded.value);
     ancestors.slice(0, -1).forEach((entry) => next.add(entry.id));
