@@ -48,12 +48,9 @@ const keepsFormatHint = computed(() =>
     : t("dms_media.dialogs.rename.file_description"),
 );
 
-watch(
-  () => [asset.value?.id, asset.value?.name],
-  () => {
-    typedName.value = null;
-  },
-);
+watch([() => asset.value?.id, () => asset.value?.name], () => {
+  typedName.value = null;
+});
 
 /** `banner.jpg` typed on a JPG keeps one `.jpg`, rather than saving `banner.jpg.jpg`. */
 function draftBaseName(): string {

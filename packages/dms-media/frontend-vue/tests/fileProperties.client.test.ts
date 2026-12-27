@@ -65,3 +65,11 @@ it("leaves the next file's name as it is when the rename of the one before is re
   await settle();
   expect(name().attributes.get("modelValue")).toBe("b");
 });
+
+it("keeps the name being typed when the alt text is saved", async () => {
+  const { name, alt } = await mountProperties([mediaFile({ id: "a" })]);
+  await type(alt(), "Red car");
+  await type(name(), "harbour at n");
+  await fire(alt(), "onBlur");
+  expect(name().attributes.get("modelValue")).toBe("harbour at n");
+});
