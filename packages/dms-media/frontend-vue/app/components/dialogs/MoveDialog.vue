@@ -24,6 +24,8 @@ const props = defineProps<{
     name: string,
     parentId: string | null,
   ) => Promise<NameOutcome>;
+  /** Whether that folder may be at the root. */
+  canCreateAtRoot?: boolean;
 }>();
 const emit = defineEmits<{ close: [string | null | undefined] }>();
 const { t } = useI18n();
@@ -61,10 +63,18 @@ const canConfirm = computed(() =>
     : target.value !== undefined,
 );
 
+const parent = computed(() =>
+  props.folders.find((folder) => folder.id === target.value),
+);
 const parentName = computed(
+  () => parent.value?.name ?? t("dms_media.library.root"),
+);
+const canCreate = computed(
   () =>
-    props.folders.find((folder) => folder.id === target.value)?.name ??
-    t("dms_media.library.root"),
+    props.createFolder !== undefined &&
+    (parent.value
+      ? parent.value.rights.manage && parent.value.acceptsSubfolders
+      : props.canCreateAtRoot),
 );
 
 function confirm(folderId: string | null): void {
@@ -130,7 +140,7 @@ async function create(): Promise<void> {
         @choose="confirm"
       />
       <form
-        v-if="isCreating"
+        v-if="isCreating && canCreate"
         class="flex items-start gap-2"
         @submit.prevent="create"
       >
@@ -163,7 +173,7 @@ async function create(): Promise<void> {
     </div>
     <template #footer>
       <UButton
-        v-if="createFolder && !isCreating"
+        v-if="canCreate && !isCreating"
         class="me-auto"
         color="neutral"
         variant="ghost"
