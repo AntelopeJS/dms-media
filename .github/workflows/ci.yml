@@ -26,8 +26,8 @@ concurrency:
 # frontend unit tests and the extra commands in parallel jobs, at the tier the
 # event picks: Linux only, and Windows too in the nightly. A draft pull request
 # runs lint and typecheck only and fails `ci / checks`. The extra commands run
-# what `checks` does not. The branch rulesets require the `ubuntu` check, which
-# aggregates them.
+# what `checks` does not. The branch rulesets require `ci / checks` and
+# `verdict / verdict`, which aggregates every job of this file.
 jobs:
   ci:
     uses: AntelopeJS/.github/.github/workflows/ci-node.yml@v2
@@ -235,17 +235,6 @@ jobs:
           path: e2e/playwright-report
           retention-days: 14
 
-  # The single check the branch rulesets require: green only when every job
-  # above succeeded, or the scope skipped e2e.
-  ubuntu:
-    if: always()
-    needs: [select, ci, e2e, e2e-report]
-    runs-on: ${{ vars.RUNNER_CI || (github.event.repository.visibility == 'public' && 'ubuntu-latest' || vars.RUNNER_CI_PRIVATE || 'blacksmith-2vcpu-ubuntu-2404') }}
-    timeout-minutes: 5
-    steps:
-      - if: >-
-          needs.select.result != 'success' || contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || needs.ci.result == 'skipped' || (needs.select.outputs.e2e != 'none' && needs.e2e.result == 'skipped')
-        run: exit 1
   renovate-sync:
     if: >-
       github.event_name == 'pull_request' && startsWith(github.head_ref, 'renovate/') && github.event.pull_request.head.repo.full_name == github.repository
@@ -278,7 +267,6 @@ jobs:
       - select
       - e2e
       - e2e-report
-      - ubuntu
       - renovate-sync
       - module-locks
       - interface-dms-media-consumers
