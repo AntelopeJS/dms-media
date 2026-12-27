@@ -7,13 +7,16 @@ import { buildTenantExportArchive } from "@antelopejs/interface-dms/base/tenant-
 import { DeleteFile } from "@antelopejs/interface-file-storage";
 import { assert, expect } from "chai";
 import { z } from "zod";
-import { MediaAssetModel } from "../../db";
+import { MediaAssetModel, MediaEventModel } from "../../db";
 import { uploadStorageBytes } from "../../derivatives";
 import { newTenant } from "../helpers/automation";
 import { readZip, type ZipEntry } from "../helpers/zip";
 
 const FILES_PREFIX = "modules/dms-media/files/";
 const ASSETS_ROWS = "modules/dms-media/media_assets/1.json";
+const EVENTS_PREFIX = "modules/dms-media/media_events/";
+
+const rowsSchema = z.array(z.object({ _id: z.string() }));
 
 const manifestSchema = z.object({
   partial: z.boolean(),
@@ -147,6 +150,28 @@ describe("[integration] tenant data export of asset files", () => {
     expect(manifest.partial).to.equal(true);
     expect(media.failed).to.equal(true);
     expect(media.error).to.include(missingKey);
+  });
+
+  it("holds each row once when a table spans several entries", async () => {
+    const tenantId = await newTenant();
+    const inserted = Array.from({ length: 2500 }, () => randomUUID());
+    await GetModel(MediaEventModel, tenantId).insert(
+      inserted.map((_id) => ({
+        _id,
+        kind: "asset.upload" as const,
+        actorId: "test",
+        actorName: "Test",
+        targetName: "asset",
+      })),
+    );
+
+    const { entries } = await exportTenant(tenantId);
+
+    const exported = entries
+      .filter((entry) => entry.name.startsWith(EVENTS_PREFIX))
+      .flatMap((entry) => rowsSchema.parse(JSON.parse(String(entry.bytes))))
+      .map((row) => row._id);
+    expect(exported.toSorted()).to.deep.equal(inserted.toSorted());
   });
 
   it("skips the files of an asset being deleted without making the export partial", async () => {
