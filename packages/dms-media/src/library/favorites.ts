@@ -1,5 +1,7 @@
+import { IsDuplicateKeyError } from "@antelopejs/interface-database";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { MediaFavoriteModel, type MediaFavoriteKind } from "../db";
+import { fixedId } from "../fixed-id";
 
 export interface FavoriteOwner {
   tenantId: string;
@@ -39,13 +41,23 @@ export async function setStarred(
   targetId: string,
   starred: boolean,
 ): Promise<void> {
+  const { tenantId, userId } = owner;
   const model = favoriteModel(owner);
-  const existing = await model.findForUser(owner.userId, kind, targetId);
-  if (starred && !existing) {
-    await model.insert({ userId: owner.userId, kind, targetId });
+  const existing = await model.listForTarget(userId, kind, targetId);
+  if (!starred) {
+    await Promise.all(existing.map((favorite) => model.delete(favorite._id)));
+    return;
   }
-  if (!starred && existing) {
-    await model.delete(existing._id);
+  if (existing.length > 0) return;
+  try {
+    await model.insert({
+      _id: fixedId("dms-media:favorite", tenantId, userId, kind, targetId),
+      userId,
+      kind,
+      targetId,
+    });
+  } catch (error) {
+    if (!IsDuplicateKeyError(error)) throw error;
   }
 }
 
