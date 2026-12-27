@@ -1,12 +1,6 @@
 import NameDialog from "../../components/dialogs/NameDialog.vue";
 import type { MediaAsset, MediaFolder } from "../../types/media";
-import type { MediaLibrary, NameOutcome } from "./useMediaLibrary";
-
-function fieldErrorOf(
-  write: Promise<NameOutcome>,
-): Promise<string | undefined> {
-  return write.then((outcome) => outcome.fieldError);
-}
+import type { MediaLibrary } from "./useMediaLibrary";
 
 /** The commands that ask for a name: a new folder, and the renaming of a file or a folder. */
 export function createNamingCommands(
@@ -51,9 +45,7 @@ export function createNamingCommands(
       confirmLabel: t("dms_media.dialogs.new_folder.confirm"),
       takenNames: siblingNames(parentKey),
       submit: (name: string) =>
-        fieldErrorOf(
-          library.actions.createFolder(name, parentKey ?? undefined),
-        ),
+        library.actions.createFolder(name, parentKey ?? undefined),
     });
   }
 
@@ -68,8 +60,7 @@ export function createNamingCommands(
       suffix: asset.name.slice(baseName.length),
       confirmLabel: t("dms_media.dialogs.rename.confirm"),
       takenNames: neighbourNames(asset),
-      submit: (name: string) =>
-        fieldErrorOf(library.actions.renameAsset(asset, name)),
+      submit: (name: string) => library.actions.renameAsset(asset, name),
     });
   }
 
@@ -82,8 +73,7 @@ export function createNamingCommands(
       initial: folder.name,
       confirmLabel: t("dms_media.dialogs.rename.confirm"),
       takenNames: siblingNames(folder.parentId, folder.id),
-      submit: (name: string) =>
-        fieldErrorOf(library.actions.renameFolder(folder, name)),
+      submit: (name: string) => library.actions.renameFolder(folder, name),
     });
   }
 

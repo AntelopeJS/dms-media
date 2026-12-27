@@ -160,9 +160,10 @@ function createDetailActions(library: LibraryCore) {
   ): NameOutcome {
     const fieldError = nameFieldError(t, error);
     if (fieldError) return { isDone: false, fieldError };
-    if (isNotFoundError(error)) forgetGone([asset.id]);
+    const isGone = isNotFoundError(error);
+    if (isGone) forgetGone([asset.id]);
     else library.notifyFailure(error, titleKey);
-    return { isDone: false };
+    return { isDone: isGone };
   }
 
   async function renameAsset(
