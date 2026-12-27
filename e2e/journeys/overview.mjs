@@ -109,9 +109,13 @@ async function verifyStatistics(ctx, library) {
     ),
     check(
       "added in the last 30 days",
-      JSON.stringify(
+      pick(
         list(kpis.body, "items").find((row) => pick(row, "id") === "files"),
-      ).includes('"value":5'),
+        "detail",
+        "params",
+        "files",
+        "value",
+      ) === 5,
       kpis.body,
     ),
     check("public files", itemValue(kpis.body, "public") === 1, kpis.body),
