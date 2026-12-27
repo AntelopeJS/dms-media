@@ -19,13 +19,9 @@ import {
 } from "@antelopejs/interface-api";
 import { getMediaConfig } from "../../config";
 import { type MediaAsset, MediaAssetModel } from "../../db";
-import { ensureDerivative } from "../../derivatives";
+import { resolveDerivative } from "../../derivatives";
 import { loadAssetsById } from "../../library/listing";
-import {
-  type MediaPresetConfig,
-  presetCacheKey,
-  SVG_MIMETYPE,
-} from "../../presets";
+import { type MediaPresetConfig, SVG_MIMETYPE } from "../../presets";
 import { signedReadUrl } from "../../read-urls";
 import { createFileReadUrl } from "../../services/reads";
 import {
@@ -39,7 +35,6 @@ import { PREVIEW_URL_TTL_SECONDS } from "./constants";
 import { type MediaRequestContext, requireFolderRight } from "./context";
 import { isActiveContent } from "./delivery-headers";
 import { buildAssetDto, buildDeliveryPath } from "./dto";
-import { parseDerivatives } from "./storage-keys";
 
 const MAX_SEARCH_RESULTS = 100;
 const MAX_LISTING_RESULTS = 1000;
@@ -85,9 +80,11 @@ async function buildPreviewEntry(
   if (!asset.mimetype.startsWith("image/")) return null;
   const preset = previewPresetOf(asset, presets);
   try {
-    const derivativeKey =
-      parseDerivatives(asset)[presetCacheKey(preset)] ??
-      (await ensureDerivative(context.assetModel, asset, preset));
+    const derivativeKey = await resolveDerivative(
+      context.assetModel,
+      asset,
+      preset,
+    );
     const url = await signedReadUrl(
       derivativeKey,
       asset.storage,
