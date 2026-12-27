@@ -410,21 +410,27 @@ function retryFailed(): void {
 }
 
 /** Only before the server starts checking: past that point the file is already being added. */
-function cancel(id: string): void {
-  const item = findItem(id);
-  if (!item || !CANCELLABLE_STATUSES.has(item.status)) return;
-  patch(id, { status: "cancelled" });
-  requests.get(id)?.abort();
-  discardStaged(item);
-  files.delete(id);
+function cancelWhere(isChosen: (item: UploadItem) => boolean): void {
+  const cancelled = items.value.filter(
+    (item) => CANCELLABLE_STATUSES.has(item.status) && isChosen(item),
+  );
+  if (!cancelled.length) return;
+  for (const item of cancelled) {
+    patch(item.id, { status: "cancelled" });
+    requests.get(item.id)?.abort();
+    discardStaged(item);
+    files.delete(item.id);
+  }
   reportSettledBatches();
   pump();
 }
 
+function cancel(id: string): void {
+  cancelWhere((item) => item.id === id);
+}
+
 function cancelRemaining(): void {
-  items.value
-    .filter((item) => CANCELLABLE_STATUSES.has(item.status))
-    .forEach((item) => cancel(item.id));
+  cancelWhere(() => true);
 }
 
 function setPaused(paused: boolean): void {
