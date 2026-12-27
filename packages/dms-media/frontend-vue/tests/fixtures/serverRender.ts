@@ -103,6 +103,7 @@ provideGlobal("navigateDms", noop);
 for (const util of [
   await import("#dms-core/app/utils/http-status"),
   await import("#dms-core/app/composables/useFieldErrors"),
+  await import("#dms-core/app/composables/translation/useTranslation"),
 ])
   for (const [name, value] of Object.entries(util)) provideGlobal(name, value);
 const own = import.meta.glob<object>([
