@@ -9,7 +9,7 @@ interface DomEvent {
   preventDefault: () => void;
   stopPropagation: () => void;
 }
-type EventPayload = string | DomEvent;
+type EventPayload = string | DomEvent | File[];
 type Listener = (payload: EventPayload) => void;
 
 const attributeValue = z.union([z.string(), z.number(), z.boolean()]);
