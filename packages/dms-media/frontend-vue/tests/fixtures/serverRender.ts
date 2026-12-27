@@ -78,7 +78,7 @@ provideGlobal("useI18n", () => ({
 provideGlobal("useRegionalFormat", () => ({
   formatNumber: (value: number) => String(value),
 }));
-provideGlobal("useToast", () => ({ add: noop }));
+provideGlobal("useToast", () => ({ add: noop, remove: noop }));
 provideGlobal("useConfirm", () => ({ confirm: async () => false }));
 provideGlobal("useOverlay", () => ({
   create: () => ({ open: async () => undefined }),
