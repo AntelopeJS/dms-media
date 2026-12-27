@@ -51,12 +51,12 @@ jobs:
       # that the e2e kit loads every journey, and `test:formal` model-checks
       # the TLA+ specs of the formal skills. `test:frontend` typechecks the
       # frontend layer against the DMS layer from the `@antelopejs/dms`
-      # devDependency. It needs no build, so it is the second Extra shard.
+      # devDependency. It needs no build, so it is the second Extra shard. A
+      # local run sets no shard and runs every command.
       extra-commands: |
-        if [ "$ANTELOPEJS_CI_SHARD" = 2/2 ]; then
-          pnpm --dir packages/dms-media test:frontend
-          exit
-        fi
+        shard=${ANTELOPEJS_CI_SHARD:-}
+        if [ "$shard" != 1/2 ]; then pnpm --dir packages/dms-media test:frontend; fi
+        if [ "$shard" = 2/2 ]; then exit; fi
         export DMS_PREBUILT=1
         pnpm --dir packages/dms-media build
         pnpm --dir packages/interface-dms-media check:exports
