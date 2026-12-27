@@ -161,10 +161,12 @@ function redirectTo(
 function canonicalRedirect(
   ctx: RequestContext,
   canonicalPath: string,
+  isPublic: boolean,
 ): HTTPResult | undefined {
   if (safeDecode(ctx.url.pathname) === safeDecode(canonicalPath)) {
     return undefined;
   }
+  if (isPublic) openPublicCors(ctx.response);
   return redirectTo(ctx, canonicalPath, PUBLIC_REDIRECT_CACHE_CONTROL);
 }
 
@@ -262,7 +264,7 @@ async function deliverAsset(
   ctx: RequestContext,
   { asset, isPublic }: DeliverableAsset,
 ): Promise<HTTPResult | undefined> {
-  const redirect = canonicalRedirect(ctx, assetPath(asset));
+  const redirect = canonicalRedirect(ctx, assetPath(asset), isPublic);
   if (redirect) return redirect;
   if (!isActiveContent(asset.mimetype)) {
     return redirectToStorage(ctx, asset.storageKey, asset.storage, isPublic);
@@ -283,7 +285,11 @@ async function deliverDerivativeOf(
 ): Promise<HTTPResult> {
   const preset = requirePreset(presetId);
   assertDerivableAsset(asset);
-  const redirect = canonicalRedirect(ctx, assetPath(asset, preset.id));
+  const redirect = canonicalRedirect(
+    ctx,
+    assetPath(asset, preset.id),
+    isPublic,
+  );
   if (redirect) return redirect;
   const derivativeKey = await requireDerivative(assetModel, asset, preset);
   return redirectToStorage(ctx, derivativeKey, asset.storage, isPublic);
