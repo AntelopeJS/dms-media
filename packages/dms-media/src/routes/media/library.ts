@@ -23,7 +23,7 @@ import {
   sumFiles,
   sumSize,
 } from "../../library/asset-totals";
-import { computeFolderStats } from "../../library/folder-stats";
+import { computeFolderStats, foldersWithin } from "../../library/folder-stats";
 import {
   type AssetPage,
   type AssetSortFields,
@@ -99,7 +99,7 @@ function filterPredicates(
   });
 }
 
-/** Folder DTOs with counts over every live asset of `scope`. */
+/** Folder DTOs with counts over the live assets that `scope` holds in them and below them. */
 async function buildFolderDtos(
   context: MediaRequestContext,
   folders: MediaFolder[],
@@ -107,7 +107,10 @@ async function buildFolderDtos(
   starredIds: Set<string>,
 ) {
   if (folders.length === 0) return [];
-  const counts = await loadFolderCounts(context.assetModel, scope);
+  const counts = await loadFolderCounts(
+    context.assetModel,
+    foldersWithin(folders, scope, context.foldersById),
+  );
   const stats = computeFolderStats(context.folders, counts.all);
   return folders.map((folder) =>
     buildFolderDto(context, folder, {
