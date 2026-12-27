@@ -8,8 +8,14 @@ import { setFileVisibilityAction } from "../../automation/actions/file-visibilit
 import { quotaAlertId } from "../../automation/quota-alerts";
 import { libraryEventTrigger } from "../../automation/triggers/library-event";
 import { storageThresholdTrigger } from "../../automation/triggers/storage-threshold";
-import { MediaEventModel, MediaQuotaAlertModel } from "../../db";
-import { uploadTextAsset } from "../helpers/assets";
+import {
+  MediaAssetModel,
+  MediaEventModel,
+  MediaQuotaAlertModel,
+} from "../../db";
+import { sumStoredBytes } from "../../library/listing";
+import type { ImageTransformOps } from "../../transform-ops";
+import { uploadAsset, uploadTextAsset } from "../helpers/assets";
 import {
   asStep,
   capture,
@@ -22,6 +28,7 @@ import { authorizedClient } from "../helpers/http";
 import { createFolder, postOk } from "../helpers/media-api";
 import { withMediaConfig } from "../helpers/media-config";
 import { ensureOwnerSession } from "../helpers/owner";
+import { noisePng } from "../helpers/png";
 
 const TEST_TIMEOUT_MS = 30_000;
 const PLAN_BYTES = 1000;
@@ -265,6 +272,42 @@ function describeStorageThreshold(): void {
   });
 }
 
+function describeStorageThresholdEdits(): void {
+  describe("media.storage-threshold after image edits", () => {
+    it("re-arms when an image edit shrinks the library, and fires again on the next crossing", async () => {
+      const noise = await noisePng();
+      const upload = () =>
+        uploadAsset(client, rootId, "noise.png", "image/png", noise);
+      const image = await upload();
+      const usedBytes = await sumStoredBytes(
+        GetModel(MediaAssetModel, DEFAULT_TENANT_ID),
+      );
+      const storageQuotaBytes = usedBytes + Math.ceil(noise.byteLength * 1.2);
+      await withMediaConfig({ storageQuotaBytes }, async () => {
+        const watching = await capture(storageThresholdTrigger, {
+          tenantId: DEFAULT_TENANT_ID,
+          percent: 80,
+        });
+        const edit = async (operations: ImageTransformOps) => {
+          const path = `/api/media/assets/${image.id}/transform`;
+          expect((await client.post(path, operations)).status).to.equal(200);
+        };
+        try {
+          await edit({ rotate: 90 });
+          expect(watching.received, "the edit crosses").to.have.length(1);
+          await edit({ crop: { x: 0, y: 0, width: 0.1, height: 0.1 } });
+          await upload();
+          expect(
+            watching.received.map((payload) => payload.triggeringKind),
+          ).to.deep.equal(["asset.transform", "asset.upload"]);
+        } finally {
+          await watching.stop();
+        }
+      });
+    });
+  });
+}
+
 function describeStorageThresholdMore(): void {
   describe("media.storage-threshold", () => {
     it("fires for each tenant crossing the same threshold: alert rows of two tenants do not collide", async () => {
@@ -369,5 +412,6 @@ describe("[integration] media automation — activity and storage triggers", fun
   describeLibraryEvent();
   describeLibraryEventMore();
   describeStorageThreshold();
+  describeStorageThresholdEdits();
   describeStorageThresholdMore();
 });

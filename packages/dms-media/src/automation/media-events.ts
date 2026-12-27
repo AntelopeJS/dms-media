@@ -27,6 +27,7 @@ const SHRINKING_KINDS = new Set<MediaEventKind>([
   "asset.delete",
   "folder.delete",
   "asset.revert",
+  "asset.transform",
 ]);
 const DELETING_KINDS = new Set<MediaEventKind>([
   "asset.delete",
