@@ -99,7 +99,7 @@ jobs:
           if [[ "$TIER" == none || "$TIER" == draft ]]; then
             e2e=none shards='[1]'
           elif [[ "$EVENT" =~ ^(merge_group|schedule|workflow_dispatch)$ || "$FULL_LABEL" == true ]]; then
-            e2e=full shards='[1, 2, 3]'
+            e2e=full shards='[1, 2, 3, 4, 5]'
           else
             e2e=smoke shards='[1]'
           fi
@@ -108,7 +108,7 @@ jobs:
           echo "Tier \`${TIER}\`, e2e \`${e2e}\`" >> "$GITHUB_STEP_SUMMARY"
 
   # The journeys of e2e/ as a Playwright suite, at the scope `select` picks:
-  # the @smoke ones in one job, or every journey in three shards whose blob
+  # the @smoke ones in one job, or every journey in five shards whose blob
   # reports e2e-report merges. Its global setup prepares and starts one
   # run per shard from e2e/journeys.config.ts.
   e2e:
@@ -168,7 +168,7 @@ jobs:
       # cut --shard by the seconds of e2e/test-weights.json. To refresh that
       # file, run the kit's weights.mjs on the e2e-durations-* artifacts.
       - if: env.E2E == 'full'
-        run: pnpm e2e --shard=${{ matrix.shard }}/3 --add-reporter=blob
+        run: pnpm e2e --shard=${{ matrix.shard }}/${{ strategy.job-total }} --add-reporter=blob
         env:
           DMS_E2E_DURATIONS: ${{ runner.temp }}/e2e-durations-${{ matrix.shard }}.json
           PLAYWRIGHT_BLOB_OUTPUT_DIR: e2e/blob-report
