@@ -72,6 +72,23 @@ export function assertFreeRootNames(
   assert(isFree, HTTP_CONFLICT, "$dms_media.refusals.root_name_taken");
 }
 
+/** Inserts folders at the root, their names already checked, and records each one. */
+export async function createRootFolders(
+  context: MediaRequestContext,
+  folders: Pick<MediaFolder, "name" | "visibility">[],
+): Promise<string[]> {
+  const ids = await context.folderModel.insert(
+    folders.map(({ name, visibility }) => ({ name, path: [], visibility })),
+  );
+  for (const [index, { name }] of folders.entries())
+    await recordMediaEvent(context, {
+      kind: "folder.create",
+      targetName: name,
+      details: { targetId: ids[index] },
+    });
+  return ids;
+}
+
 /** The parent a new or moved folder goes under, checked: root needs root `manage`, a linked parent must hold subfolders. */
 export function assertCanPlaceUnder(
   context: MediaRequestContext,

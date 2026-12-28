@@ -198,7 +198,8 @@ export async function requireFile(
 ): Promise<MediaAsset> {
   try {
     return await requireReadableAsset(context, assetId);
-  } catch {
+  } catch (error) {
+    if (!IsHTTPResult(error)) throw error;
     throw new Error(`File ${assetId} not found in tenant ${context.tenantId}`);
   }
 }

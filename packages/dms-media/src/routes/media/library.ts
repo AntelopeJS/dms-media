@@ -39,7 +39,7 @@ import {
   typeGroupPredicate,
 } from "../../library/listing";
 import { searchAssets, searchFolders, searchWords } from "../../library/search";
-import { assertFreeRootNames } from "../../services/folders";
+import { assertFreeRootNames, createRootFolders } from "../../services/folders";
 import { folderPathName } from "../../services/listing";
 import {
   NEWEST_FIRST,
@@ -430,14 +430,7 @@ export class MediaLibraryController extends MediaApiController {
       context,
       folders.map((folder) => folder.name),
     );
-    const ids = await context.folderModel.insert(
-      folders.map((folder) => ({
-        name: folder.name,
-        path: [],
-        visibility: folder.visibility,
-      })),
-    );
-    return { ids };
+    return { ids: await createRootFolders(context, folders) };
   }
 
   /**
