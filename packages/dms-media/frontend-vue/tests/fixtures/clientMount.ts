@@ -36,17 +36,26 @@ export interface RenderedNode {
   parent: RenderedNode | null;
   /** What a component asks of its own element, which has no DOM to search. */
   querySelector: () => null;
+  /** The nodes under this one that have the attribute of a `[name]` selector. */
+  querySelectorAll: (selector: string) => RenderedNode[];
 }
 
-const createNode = (tag: string, text = ""): RenderedNode => ({
-  tag,
-  text,
-  attributes: new Map(),
-  listeners: new Map(),
-  children: [],
-  parent: null,
-  querySelector: () => null,
-});
+const createNode = (tag: string, text = ""): RenderedNode => {
+  const node: RenderedNode = {
+    tag,
+    text,
+    attributes: new Map(),
+    listeners: new Map(),
+    children: [],
+    parent: null,
+    querySelector: () => null,
+    querySelectorAll: (selector) =>
+      withDescendants(node).filter(({ attributes }) =>
+        attributes.has(selector.slice(1, -1)),
+      ),
+  };
+  return node;
+};
 
 function detach(node: RenderedNode): void {
   const siblings = node.parent?.children;
