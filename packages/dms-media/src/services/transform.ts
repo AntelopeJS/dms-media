@@ -19,6 +19,7 @@ import {
   requireFolderRight,
 } from "../routes/media/context";
 import { assertEditableAsset } from "../routes/media/delivery";
+import { insertStoredAsset } from "./add-file";
 import { requireReadableAsset } from "./files";
 
 const HTTP_BAD_REQUEST = 400;
@@ -97,7 +98,7 @@ async function createEditedCopy(
     `media/${context.tenantId}/${asset.folderId}/${randomUUID()}`,
     asset.storage,
   );
-  const [copyId] = await context.assetModel.insert({
+  const copyId = await insertStoredAsset(context.assetModel, {
     folderId: asset.folderId,
     mediaRevision: randomUUID(),
     json_retiredFiles: "[]",

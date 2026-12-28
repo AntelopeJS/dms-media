@@ -2,7 +2,7 @@ import { HTTPResult } from "@antelopejs/interface-api";
 import { z, ZodError } from "zod";
 
 const HTTP_BAD_REQUEST = 400;
-const MAX_NAME_LENGTH = 255;
+export const MAX_NAME_LENGTH = 255;
 const MIN_PRINTABLE_CHAR_CODE = 32;
 const PATH_SEPARATORS = new Set(["/", "\\"]);
 const NON_PORTABLE_CHARS = new Set(["<", ">", ":", '"', "|", "?", "*"]);

@@ -77,6 +77,20 @@ export async function prepareFile(
   };
 }
 
+/** Inserts the row of a file just stored; when that fails, deletes the file, which no row points to. */
+export async function insertStoredAsset(
+  assetModel: MediaAssetModel,
+  row: Partial<MediaAsset> & Pick<MediaAsset, "storageKey">,
+): Promise<string> {
+  try {
+    const [id] = await assetModel.insert(row);
+    return id;
+  } catch (error) {
+    await DeleteFile(row.storageKey, row.storage).catch(() => undefined);
+    throw error;
+  }
+}
+
 async function insertAsset(
   target: NewFileTarget,
   file: PreparedFile,
