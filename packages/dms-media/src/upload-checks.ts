@@ -67,10 +67,10 @@ function orientedSize(metadata: sharp.Metadata): ImageProbe {
 }
 
 async function readMetadata(
-  read: () => Promise<Buffer>,
+  bytes: Buffer,
 ): Promise<sharp.Metadata | undefined> {
   try {
-    return await sharp(await read()).metadata();
+    return await sharp(bytes).metadata();
   } catch {
     return undefined;
   }
@@ -79,7 +79,7 @@ async function readMetadata(
 /**
  * Reads an image's displayed size. A file declared as a raster type sharp
  * decodes must decode; any other file, and an image too large to probe, has
- * no size.
+ * no size. A failure of `read` is thrown as it is: it says nothing of the file.
  */
 export async function probeImage(
   read: () => Promise<Buffer>,
@@ -88,7 +88,7 @@ export async function probeImage(
 ): Promise<ImageProbe> {
   if (!mimetypeMatches(mimetype, ["image/*"]) || size > MAX_PROBE_SIZE_BYTES)
     return {};
-  const metadata = await readMetadata(read);
+  const metadata = await readMetadata(await read());
   if (metadata?.format) return orientedSize(metadata);
   if (expectedImageFormat(mimetype))
     throw new UploadRefusedError(

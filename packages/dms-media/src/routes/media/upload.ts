@@ -1,7 +1,12 @@
 import { MediaApiController } from "./controller";
 import { randomUUID } from "node:crypto";
 import { buffer } from "node:stream/consumers";
-import { HTTPResult, JSONBody, Post } from "@antelopejs/interface-api";
+import {
+  HTTPResult,
+  IsHTTPResult,
+  JSONBody,
+  Post,
+} from "@antelopejs/interface-api";
 import { assert, assertValidation } from "@antelopejs/interface-api-util";
 import {
   CreateUploadUrl,
@@ -18,6 +23,7 @@ import { getMediaConfig } from "../../config";
 import { ORIGINAL_FILENAME_METADATA_KEY } from "../../constants";
 import { MediaUploadModel } from "../../db";
 import { loadNamesContaining } from "../../library/listing";
+import { insertStoredAsset } from "../../services/add-file";
 import { discardStagedUpload } from "../../staged-uploads";
 import {
   assertUploadTypeAllowed,
@@ -31,6 +37,7 @@ import { copyStem, suggestFreeNames } from "../../upload-names";
 import {
   confirmUploadSchema,
   presignSchema,
+  rejectInvalid,
 } from "../../validation/media.schema";
 import {
   abortUploadSchema,
@@ -107,8 +114,8 @@ export class MediaUploadController extends MediaApiController {
 
   @Post("/upload/presign")
   async presign(@JSONBody() body: unknown) {
-    const { folderId, filename, size, mimetype } = assertValidation(body, (v) =>
-      presignSchema.parse(v),
+    const { folderId, filename, size, mimetype } = rejectInvalid(() =>
+      presignSchema.parse(body),
     );
     const context = await this.resolveContext();
     requireFolderRight(context, folderId, "write");
@@ -138,8 +145,8 @@ export class MediaUploadController extends MediaApiController {
   /** Free names for files about to land in a folder, for "Keep both". */
   @Post("/upload/names")
   async names(@JSONBody() body: unknown) {
-    const { folderId, filenames } = assertValidation(body, (v) =>
-      uploadNamesSchema.parse(v),
+    const { folderId, filenames } = rejectInvalid(() =>
+      uploadNamesSchema.parse(body),
     );
     const context = await this.resolveContext();
     requireFolderRight(context, folderId, "write");
@@ -164,11 +171,14 @@ export class MediaUploadController extends MediaApiController {
     return { ok: true };
   }
 
+  /**
+   * Adds a staged file to the library. A refused file is deleted; an outage
+   * keeps it staged, so the same confirm can be sent again.
+   */
   @Post("/upload/confirm")
   async confirm(@JSONBody() body: unknown) {
-    const { folderId, resourceKey, filename, batchId } = assertValidation(
-      body,
-      (v) => confirmUploadSchema.parse(v),
+    const { folderId, resourceKey, filename, batchId } = rejectInvalid(() =>
+      confirmUploadSchema.parse(body),
     );
     const context = await this.resolveContext();
     await this.assertStagedFor(context, folderId, resourceKey);
@@ -180,7 +190,7 @@ export class MediaUploadController extends MediaApiController {
         batchId,
       });
     } catch (error) {
-      if (this.mayDiscard(context, folderId))
+      if (IsHTTPResult(error) && this.mayDiscard(context, folderId))
         await this.discardStaged(resourceKey);
       throw error;
     }
@@ -241,7 +251,7 @@ export class MediaUploadController extends MediaApiController {
     });
     const promoted = await PromoteFile(resourceKey, storage);
     await this.uploadModel.forgetKey(resourceKey);
-    const [assetId] = await context.assetModel.insert({
+    const assetId = await insertStoredAsset(context.assetModel, {
       folderId,
       mediaRevision: randomUUID(),
       json_retiredFiles: "[]",

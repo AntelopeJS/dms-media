@@ -16,6 +16,7 @@ const HTTP_REDIRECT_BOUNDARY = 300;
 const STAGING_PREFIX = "__staging__/";
 const STORAGE_UPLOAD_PATH = "/file-storage/upload/";
 const LONG_TEXT_LINES = 60_000;
+const MAX_NAME_LENGTH = 255;
 const JPEG_WIDTH = 10;
 const JPEG_HEIGHT = 6;
 const BROKEN_IMAGE_FORMATS = ["png", "jpeg", "webp", "gif", "avif", "tiff"];
@@ -172,6 +173,37 @@ function describeThreeSteps(): void {
   });
 }
 
+function describeRefusedNames(): void {
+  it("refuses a file name with a key the dashboard translates, at each step", async () => {
+    const tooLong = `${"a".repeat(MAX_NAME_LENGTH)}.png`;
+    const { resourceKey } = await stage(client, folderId, {
+      filename: "renamed.txt",
+      mimetype: "text/plain",
+      body: Buffer.from("x"),
+    });
+    const names = await client.post("/api/media/upload/names", {
+      folderId,
+      filenames: [tooLong],
+    });
+    const refusals = [
+      [
+        await presign(client, folderId, "a\\b.png", "image/png"),
+        "name_forbidden",
+      ],
+      [await presign(client, folderId, tooLong, "image/png"), "name_too_long"],
+      [names, "name_too_long"],
+      [
+        await confirm(client, folderId, resourceKey, "a\u0001b.txt"),
+        "name_forbidden",
+      ],
+    ] as const;
+    for (const [response, key] of refusals) {
+      expect(response.status, key).to.equal(HTTP_BAD_REQUEST);
+      expect(response.data).to.equal(`$dms_media.errors.${key}`);
+    }
+  });
+}
+
 describe("[integration] media upload content — decoding and the three steps", () => {
   before(async function () {
     this.timeout(40_000);
@@ -189,4 +221,5 @@ describe("[integration] media upload content — decoding and the three steps", 
 
   describeDecoding();
   describeThreeSteps();
+  describeRefusedNames();
 });

@@ -39,6 +39,7 @@ describe("[unit] upload rules — free names and accepted types", () => {
       mimetypeMatches("text/plain; charset=utf-8", ["text/plain"]),
     ).to.equal(true);
     expect(mimetypeMatches("application/pdf", ["image/*"])).to.equal(false);
+    expect(mimetypeMatches("application/pdf", ["*/*"])).to.equal(true);
   });
 
   it("refuses HTML and PHP by type or extension, whatever the configuration", () => {

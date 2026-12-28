@@ -2,6 +2,7 @@ import { getMediaConfig } from "./config";
 import { namedTypes } from "./routes/media/delivery-headers";
 
 const WILDCARD = "*";
+const ANY_TYPE = "*/*";
 const PARAMETER_SEPARATOR = ";";
 const EXTENSION_SEPARATOR = ".";
 
@@ -61,6 +62,7 @@ function normalizeMimetype(mimetype: string): string {
 
 function matchesPattern(mimetype: string, pattern: string): boolean {
   const normalized = normalizeMimetype(pattern);
+  if (normalized === ANY_TYPE) return true;
   if (!normalized.endsWith(WILDCARD)) return mimetype === normalized;
   return mimetype.startsWith(normalized.slice(0, -WILDCARD.length));
 }
