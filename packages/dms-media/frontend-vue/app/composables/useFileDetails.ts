@@ -13,7 +13,6 @@ export function useFileDetails(
   assetId: Ref<string | undefined>,
   order: Ref<FileListingOrder> = ref({}),
 ) {
-  const { tree, refresh: refreshTree } = useLibraryTree();
   const {
     error,
     details,
@@ -48,7 +47,7 @@ export function useFileDetails(
   const canChangeVisibility = computed(
     () =>
       Boolean(details.value?.folder.rights.manage) &&
-      Boolean(tree.value?.isOwner),
+      Boolean(details.value?.isOwner),
   );
   const writes = useFileWrites({ asset, load, patch });
 
@@ -62,7 +61,6 @@ export function useFileDetails(
     details,
     asset,
     siblings,
-    tree,
     index,
     total,
     previous,
@@ -74,7 +72,6 @@ export function useFileDetails(
     canWrite,
     canChangeVisibility,
     refresh,
-    refreshTree,
     ...writes,
   };
 }

@@ -83,6 +83,7 @@ function backend({ url }: BackendRead) {
     return {
       asset: found,
       folder: folder("catalog", "Catalog"),
+      isOwner: true,
       path: [],
       uploadedBy: null,
       presets: [],
@@ -218,7 +219,6 @@ describe("server render: the file page reads once for its three blocks", () => {
     const page = await render(FilePage, {}, "/modules/media/file?asset=a2");
     expect(page.reads.sort()).toEqual(
       [
-        "GET /api/media/tree",
         "GET /api/media/assets/a2/details",
         "GET /api/media/folders/catalog/assets?sort=name&offset=0&limit=500",
         "GET /api/media/assets/a2/read-url?preset=preview",
@@ -226,7 +226,6 @@ describe("server render: the file page reads once for its three blocks", () => {
     );
     expect(page.handed).toEqual(
       expect.arrayContaining([
-        "GET /api/media/tree",
         "dms-media:file:a2:[null,null,null]",
         "dms-media:content:a2:2026-10-01T10:00:00.000Z",
       ]),

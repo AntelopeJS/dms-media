@@ -353,6 +353,7 @@ export class MediaLibraryController extends MediaApiController {
       folder: buildFolderDto(context, folder, {
         starredIds: starred.folderIds,
       }),
+      isOwner: isMediaOwner(context),
       path: [...folder.path, folder._id]
         .map((id) => context.foldersById.get(id))
         .filter((entry) => entry !== undefined)

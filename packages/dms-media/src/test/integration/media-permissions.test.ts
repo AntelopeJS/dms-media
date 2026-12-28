@@ -1,3 +1,4 @@
+import type { AxiosInstance } from "axios";
 import { assert, expect } from "chai";
 import { z } from "zod";
 import { ONE_PIXEL_PNG, rawGet, uploadTextAsset } from "../helpers/assets";
@@ -30,6 +31,11 @@ const SETUP_TIMEOUT_MS = 120_000;
 
 const namedAssetsBody = z.object({
   assets: z.array(z.object({ name: z.string() })),
+});
+
+const fileOwnershipBody = z.object({
+  folder: z.object({ rights: z.object({ manage: z.boolean() }) }),
+  isOwner: z.boolean(),
 });
 
 let stockAssetId: string;
@@ -185,6 +191,24 @@ function describeReadPaths(): void {
         `/api/media/assets/${assets.secretText.id}`,
       );
       expect(allowed.status).to.equal(HTTP_OK);
+    });
+
+    it("tells a file's reader who owns the library from who manages the folder", async () => {
+      const ownership = async (client: AxiosInstance) => {
+        const details = await client.get(
+          `/api/media/assets/${assets.libraryPng.id}/details`,
+        );
+        const { folder, isOwner } = readBody(details, fileOwnershipBody);
+        return { manages: folder.rights.manage, isOwner };
+      };
+      expect(await ownership(owner)).to.deep.equal({
+        manages: true,
+        isOwner: true,
+      });
+      expect(await ownership(sessions.folderManager.client)).to.deep.equal({
+        manages: true,
+        isOwner: false,
+      });
     });
 
     it("scopes search results to readable folders", async () => {
