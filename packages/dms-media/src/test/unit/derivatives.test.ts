@@ -1,10 +1,12 @@
 import { expect } from "chai";
 import {
+  derivativeFilename,
   partitionDerivatives,
   transformImage,
   UnreadableImageError,
 } from "../../derivatives";
 import { presetCacheKey, presetMimetype } from "../../presets";
+import { asset } from "./library/fixtures";
 
 const THUMB_PRESET = {
   id: "thumb",
@@ -67,6 +69,17 @@ describe("[unit] derivatives — a size without a format", () => {
       expect(presetMimetype({ id: "full" }, mimetype)).to.equal("image/png");
     });
   }
+
+  it("is named with the file's extension, or its type's when the name has none", () => {
+    const names = ["photo.final.JPG", "photo", "photo."].map((name) =>
+      derivativeFilename(asset("a", { name }), { id: "full" }),
+    );
+    expect(names).to.deep.equal([
+      "photo.final-full.JPG",
+      "photo-full.jpeg",
+      "photo.-full.jpeg",
+    ]);
+  });
 
   it("keeps the type of a photo", () => {
     expect(presetMimetype({ id: "full" }, "image/jpeg")).to.equal("image/jpeg");

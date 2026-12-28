@@ -5,6 +5,7 @@ import { configureMediaModule, type DmsMediaConfig } from "../../config";
 import { type UploadedAsset, uploadAsset } from "../helpers/assets";
 import { createdBody, readBody } from "../helpers/bodies";
 import { snapshotConfig } from "../helpers/config";
+import { deliver } from "../helpers/delivery";
 import { withUnwritableDerivatives } from "../helpers/derivative-storage";
 import { authorizedClient } from "../helpers/http";
 import { ensureOwnerSession } from "../helpers/owner";
@@ -142,6 +143,28 @@ function describeRenderings(): void {
           expect(keyAfter).to.match(/^thumb\./);
           expect(keyAfter).to.not.equal(keyBefore);
         },
+      );
+    });
+
+    it("hands out the storage URL at once for the link of the file page, as for the file's own name", async () => {
+      const photo = await upload(
+        "linked.png",
+        "image/png",
+        await noisyImage(20, 20, "png"),
+      );
+      const delivery = await client.get(
+        `/api/media/assets/${photo.id}/delivery`,
+      );
+      const link = readBody(delivery, cacheBody).items.find(
+        (item) => item.id === "thumb",
+      )?.value;
+      const linked = `/media/${photo.id}/thumb/linked-thumb.webp`;
+      expect(link).to.equal(linked);
+      const auth = { Authorization: `Bearer ${token}` };
+      const own = await deliver(`/media/${photo.id}/thumb/linked.png`, auth);
+      const answered = await deliver(linked, auth);
+      expect(answered.headers.get("location")).to.equal(
+        own.headers.get("location"),
       );
     });
 
