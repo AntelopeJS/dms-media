@@ -1,5 +1,11 @@
 import { MediaApiController } from "./controller";
-import { Delete, JSONBody, Parameter, Post } from "@antelopejs/interface-api";
+import {
+  Delete,
+  Get,
+  JSONBody,
+  Parameter,
+  Post,
+} from "@antelopejs/interface-api";
 import { assert } from "@antelopejs/interface-api-util";
 import { type MediaFolder } from "../../db";
 import {
@@ -25,6 +31,7 @@ import {
   type MediaRequestContext,
   requireFolderRight,
 } from "./context";
+import { buildFolderEntry, isFolderVisible, uploadLimits } from "./dto";
 
 const HTTP_BAD_REQUEST = 400;
 
@@ -83,6 +90,18 @@ export function isMoveInsideSubtree(
 }
 
 export class MediaFoldersController extends MediaApiController {
+  /** The folders of the tree without their counts and stars: what the uploads page needs until a folder is chosen. */
+  @Get("/folders")
+  async folders() {
+    const context = await this.resolveContext();
+    return {
+      folders: context.folders
+        .filter((folder) => isFolderVisible(context, folder))
+        .map((folder) => buildFolderEntry(context, folder)),
+      ...uploadLimits(),
+    };
+  }
+
   @Post("/folders")
   async createFolder(@JSONBody() body: unknown) {
     const { name, parentId } = rejectInvalid(() =>

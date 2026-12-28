@@ -104,6 +104,12 @@ function backend({ url }: BackendRead) {
         allowedMimetypes: [],
         quotaBytes: null,
       };
+    case "/api/media/folders":
+      return {
+        folders: [folder("catalog", "Catalog")],
+        maxUploadBytes: 1000,
+        allowedMimetypes: [],
+      };
     case "/api/media/stats/recent":
       return { assets: FILES };
     case "/api/media/presets":
@@ -399,7 +405,7 @@ const PAGE_BLOCKS: [
   [
     "upload queue",
     UploadQueue,
-    ["GET /api/media/tree"],
+    ["GET /api/media/folders"],
     "dms_media.queue.empty_description_drop",
   ],
   ["first run", FirstRun, ["GET /api/media/tree"], ""],

@@ -24,7 +24,8 @@ interface FolderLink {
   pageUrl: string | null;
 }
 
-export interface MediaFolder {
+/** A folder and the reader's rights on it, without the count of its files. */
+interface FolderEntry {
   id: string;
   name: string;
   parentId: string | null;
@@ -41,6 +42,9 @@ export interface MediaFolder {
   createdAt: string;
   updatedAt: string;
   rights: MediaRights;
+}
+
+export interface MediaFolder extends FolderEntry {
   fileCount: number;
   size: number;
   starred: boolean;
@@ -83,6 +87,13 @@ interface MediaViewCounts {
 /** The folder a field binding created (null when the user cannot see it), with the library's upload limits. */
 export interface BoundFolderAnswer {
   folder: MediaFolder | null;
+  maxUploadBytes: number;
+  allowedMimetypes: string[];
+}
+
+/** The folders the tree shows, without counts or stars, with the library's upload limits. */
+export interface FolderListAnswer {
+  folders: FolderEntry[];
   maxUploadBytes: number;
   allowedMimetypes: string[];
 }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { UploadItem, UploadStatus } from "../composables/useUploadQueue";
-import type { MediaFolder } from "../types/media";
+import type { FolderListAnswer, MediaFolder, MediaTree } from "../types/media";
 import DestinationDialog from "./dialogs/DestinationDialog.vue";
 import FilePicker from "./shared/FilePicker.vue";
 import UploadQueueRow from "./uploads/UploadQueueRow.vue";
@@ -10,14 +10,31 @@ const format = useMediaFormat();
 const overlay = useOverlay();
 const destinationDialog = overlay.create(DestinationDialog);
 const { prefs, update } = useMediaPrefs();
-const { tree, refresh: reload, ready } = useLibraryTree();
+const errors = useApiErrorPresenter();
+const folderList = useApiData<FolderListAnswer>(MEDIA_READS.folders, {
+  refreshOnPageRefresh: false,
+});
+/** The tree with its counts, read when a folder is to be chosen: the destination dialog shares it, and opens with the space left. */
+const treeRead = useApiData<MediaTree>(MEDIA_READS.tree, {
+  immediate: false,
+  refreshOnPageRefresh: false,
+});
+const tree = treeRead.data;
 const toasts = useUploadToasts();
 const route = useDmsRoute();
 const router = useDmsRouter();
 const { t } = useI18n();
-await ready();
+watch(
+  folderList.data,
+  (answer) => {
+    if (answer) rememberUploadLimits(answer);
+  },
+  { immediate: true },
+);
+onLibraryChange(() => folderList.refresh({ dedupe: "defer" }));
+await folderList;
 const canUpload = computed(() =>
-  Boolean(tree.value?.folders.some((folder) => folder.rights.write)),
+  Boolean(folderList.data.value?.folders.some((folder) => folder.rights.write)),
 );
 const filePicker = useTemplateRef("filePicker");
 const destination = ref<MediaFolder | null>(null);
@@ -71,7 +88,7 @@ const secondsLeft = computed(() =>
 );
 const acceptAttribute = computed(() =>
   fileAcceptAttribute(
-    destination.value?.accepts ?? tree.value?.allowedMimetypes,
+    destination.value?.accepts ?? folderList.data.value?.allowedMimetypes,
   ),
 );
 const failedRetryable = computed(
@@ -111,15 +128,22 @@ function timeLeftLabel(seconds: number): string {
 }
 
 async function chooseFolder(count?: number): Promise<MediaFolder | undefined> {
-  await reload();
+  await treeRead.refresh({ dedupe: "defer" });
+  if (!tree.value) {
+    if (treeRead.error.value)
+      errors.presentError(treeRead.error.value, {
+        fallbackKey: "dms_media.empty.error_title",
+      });
+    return undefined;
+  }
   const chosen = await destinationDialog.open({
-    folders: tree.value?.folders ?? [],
+    folders: tree.value.folders,
     initialId: prefs.value.lastFolderId,
     count,
   });
-  if (chosen && !tree.value?.folders.some((folder) => folder.id === chosen))
-    await reload();
-  const folder = tree.value?.folders.find((entry) => entry.id === chosen);
+  if (chosen && !tree.value.folders.some((folder) => folder.id === chosen))
+    await treeRead.refresh({ dedupe: "defer" });
+  const folder = tree.value.folders.find((entry) => entry.id === chosen);
   if (folder) update({ lastFolderId: folder.id });
   return folder;
 }
