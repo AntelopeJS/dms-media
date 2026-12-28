@@ -55,6 +55,7 @@ function reportOutcome(
   const { t } = library;
   const count = outcome.done.length;
   const isComplete = outcome.refused.length === 0;
+  if (count === 0 && isComplete) return;
   library.toast.add({
     title: isComplete
       ? t(report.doneKey, { count, ...report.params }, count)
@@ -241,15 +242,15 @@ function createMoveActions(
       const outcomes = await Promise.all(
         groups.map(([folderId, group]) => api.moveAssets(group, folderId)),
       );
+      const result = splitGone({
+        done: outcomes.flatMap((outcome) => outcome.done),
+        refused: outcomes.flatMap((outcome) => outcome.refused),
+      });
+      forgetGone(result.gone);
       await Promise.all([tree.refresh(), listing.load()]);
-      reportOutcome(
-        library,
-        {
-          done: outcomes.flatMap((outcome) => outcome.done),
-          refused: outcomes.flatMap((outcome) => outcome.refused),
-        },
-        { doneKey: "dms_media.toasts.move_undone" },
-      );
+      reportOutcome(library, result.outcome, {
+        doneKey: "dms_media.toasts.move_undone",
+      });
     } catch (error) {
       library.notifyFailure(error, "dms_media.toasts.undo_failed");
     }
