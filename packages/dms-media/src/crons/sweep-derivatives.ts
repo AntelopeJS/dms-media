@@ -60,10 +60,21 @@ export async function sweepAssetDerivatives(
   return cleanupAssetFiles(assetModel, asset._id);
 }
 
+/** Whether the row leaves the sweep nothing to do: no deletion, no queued file and no obsolete size. */
+function isClean(asset: MediaAsset): boolean {
+  if (asset.isDeleting || asset.json_retiredFiles !== "[]") return false;
+  const { stale } = partitionDerivatives(
+    parseDerivatives(asset),
+    getMediaConfig().presets.values(),
+  );
+  return Object.keys(stale).length === 0;
+}
+
 async function sweepTenantDerivatives(tenantId: string): Promise<number> {
   const assetModel = GetModel(MediaAssetModel, tenantId);
   let removed = 0;
   for await (const asset of assetModel.table) {
+    if (isClean(asset)) continue;
     removed += await sweepAssetDerivatives(assetModel, asset);
   }
   const cutoff = new Date(Date.now() - EVENT_RETENTION_DAYS * MS_PER_DAY);
