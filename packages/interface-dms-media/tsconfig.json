@@ -4,6 +4,8 @@
     // tsgolint resolves node: builtins to an error type acting as `any`
     // without this, which makes every type-aware rule blind to them.
     "types": ["node"],
+    // The published declarations carry the TSDoc that editors show.
+    "removeComments": false,
     "rootDir": "src",
     "outDir": "dist",
     "tsBuildInfoFile": "dist/.tsbuildinfo"
