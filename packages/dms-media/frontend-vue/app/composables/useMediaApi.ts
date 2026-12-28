@@ -71,6 +71,7 @@ interface MediaPreviews {
 /** The URLs of the reads the pages render, which `useApiData` reads and shares by URL. */
 export const MEDIA_READS = {
   tree: `${API}/tree`,
+  folders: `${API}/folders`,
   recent: `${API}/stats/recent`,
   presets: `${API}/presets`,
   boundFolder: (bindingId: string) =>

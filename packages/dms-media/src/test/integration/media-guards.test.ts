@@ -17,6 +17,7 @@ const HTTP_NOT_FOUND = 404;
 function anonymousAttempts(anonymous: AxiosInstance): Promise<AxiosResponse>[] {
   return [
     anonymous.get("/api/media/tree"),
+    anonymous.get("/api/media/folders"),
     anonymous.get("/api/media/assets"),
     anonymous.get("/api/media/assets/search?q=x"),
     anonymous.get("/api/media/search?q=x"),

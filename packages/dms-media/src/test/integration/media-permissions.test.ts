@@ -20,6 +20,7 @@ import {
   setUpPermissionsWorld,
   tearDownPermissionsWorld,
 } from "../helpers/permissions-world";
+import { folderListSuites } from "./permission-folder-list";
 import { permissionLevelSuites } from "./permission-levels";
 import { permissionReachSuites } from "./permission-reach";
 import {
@@ -486,6 +487,7 @@ describe("[integration] media permissions — multi-actor ACL enforcement", () =
   });
 
   describeTreeVisibility();
+  folderListSuites();
   describeReadPaths();
   describeUploadRights();
   describeAssetWriteRights();

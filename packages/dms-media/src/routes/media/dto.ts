@@ -24,7 +24,8 @@ export interface FolderRightsDto {
   manage: boolean;
 }
 
-export interface MediaFolderDto {
+/** A folder as its row and the caller's rights describe it, without what counting its files takes. */
+export interface FolderEntryDto {
   id: string;
   name: string;
   parentId: string | null;
@@ -41,6 +42,9 @@ export interface MediaFolderDto {
   createdAt: Date;
   updatedAt: Date;
   rights: FolderRightsDto;
+}
+
+export interface MediaFolderDto extends FolderEntryDto {
   fileCount: number;
   size: number;
   starred: boolean;
@@ -71,11 +75,10 @@ export interface FolderDtoExtras {
   starredIds?: Set<string>;
 }
 
-export function buildFolderDto(
+export function buildFolderEntry(
   context: MediaRequestContext,
   folder: MediaFolder,
-  extras: FolderDtoExtras = {},
-): MediaFolderDto {
+): FolderEntryDto {
   const shell = context.access.shells.has(folder._id);
   return {
     id: folder._id,
@@ -96,6 +99,16 @@ export function buildFolderDto(
       write: context.access.writable.has(folder._id),
       manage: context.access.manageable.has(folder._id),
     },
+  };
+}
+
+export function buildFolderDto(
+  context: MediaRequestContext,
+  folder: MediaFolder,
+  extras: FolderDtoExtras = {},
+): MediaFolderDto {
+  return {
+    ...buildFolderEntry(context, folder),
     fileCount: extras.stats?.fileCount ?? 0,
     size: extras.stats?.size ?? 0,
     starred: extras.starredIds?.has(folder._id) ?? false,
