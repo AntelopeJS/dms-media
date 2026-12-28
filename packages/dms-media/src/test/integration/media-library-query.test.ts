@@ -234,7 +234,11 @@ async function oldAnswer(
               right.createdAt.getTime() - left.createdAt.getTime(),
           )
           .slice(0, RECENT_VIEW_LIMIT),
-      starred: () => filtered.filter((asset) => STARRED.has(asset._id)),
+      // The module reads the starred files by id, so equal values keep that order.
+      starred: () =>
+        filtered
+          .filter((asset) => STARRED.has(asset._id))
+          .sort((left, right) => (left._id < right._id ? -1 : 1)),
       "missing-alt": () =>
         filtered.filter(
           (asset) => isDescribableImage(asset.mimetype) && !asset.alt?.trim(),
