@@ -122,6 +122,7 @@ export class MediaFilePage extends PageController(
     order: 3,
     noComponentPermissions: true,
     validation: ASSET_QUERY_VALIDATION,
+    live: {},
   },
   DefaultLayout({ hideHeader: true }),
 ) {

@@ -22,6 +22,7 @@ export class MediaFilesPage extends PageController(
     module: MEDIA_MODULE_ID,
     icon: "i-ph-folders",
     order: 1,
+    live: {},
   },
   DefaultLayout({ fillHeight: true }),
 ) {
