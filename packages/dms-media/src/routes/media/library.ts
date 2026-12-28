@@ -30,8 +30,10 @@ import {
   countByTypeGroup,
   countMimetypes,
   countTypeGroups,
+  isSortedInDatabase,
   loadAssetsById,
   loadSortedIds,
+  loadSearchFields,
   loadSortFields,
   pageAssets,
   typeGroupPredicate,
@@ -304,7 +306,7 @@ export class MediaLibraryController extends MediaApiController {
     const context = await this.resolveContext();
     const scope = searchScope(context, query.folderId);
     const [rows, starred] = await Promise.all([
-      loadSortFields(
+      loadSearchFields(
         context.assetModel,
         scope,
         filterPredicates(context, scope, query),
@@ -440,7 +442,10 @@ export class MediaLibraryController extends MediaApiController {
     return { ids };
   }
 
-  /** One page of the assets meeting `where`, with its facets counted in the database. */
+  /**
+   * One page of the assets meeting `where`. The database counts its facets,
+   * unless the page needs every row anyway: they are then counted from those.
+   */
   private async answerQuery(
     context: MediaRequestContext,
     scope: string[],
@@ -450,6 +455,10 @@ export class MediaLibraryController extends MediaApiController {
   ) {
     const model = context.assetModel;
     const type = query.type;
+    if (!type && !isSortedInDatabase(query.sort)) {
+      const rows = await loadSortFields(model, scope, where);
+      return this.answerRows(context, rows, query, starredIds);
+    }
     const mimetypes = countMimetypes(model, scope, where);
     const page = type
       ? mimetypes.then((counts) =>
