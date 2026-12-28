@@ -8,9 +8,8 @@ import type {
 } from "@antelopejs/interface-dms/page";
 import { MediaAssetModel, MediaFolderModel } from "../db";
 import { loadFolderCounts, sumLibraryTotals } from "./asset-totals";
-import { countFailedUploads } from "./batches";
 import { type ByteUnit, scaleBytes } from "./composed-text";
-import { loadUploadHistoryEvents } from "./upload-history";
+import { countTodayFailures } from "./upload-history";
 import { isObject, isString } from "../guards";
 
 const TEXTS = "$dms_media.readout";
@@ -52,13 +51,7 @@ async function countLibraryFailures(
   tenantId: string,
   folderIds: string[],
 ): Promise<number> {
-  const now = new Date();
-  const events = await loadUploadHistoryEvents(
-    tenantId,
-    new Set(folderIds),
-    now,
-  );
-  return countFailedUploads(events, now);
+  return countTodayFailures(tenantId, new Set(folderIds), new Date());
 }
 
 async function readLibraryHealth(tenantId: string): Promise<LibraryHealth> {

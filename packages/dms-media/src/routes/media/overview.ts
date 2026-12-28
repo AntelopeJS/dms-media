@@ -13,7 +13,6 @@ import {
   sumLibraryTotals,
   totalsByTypeGroup,
 } from "../../library/asset-totals";
-import { countFailedUploads } from "../../library/batches";
 import { fileLink } from "../../library/links";
 import { loadNewestAssets } from "../../library/listing";
 import {
@@ -24,7 +23,7 @@ import {
   recentUploadsSince,
 } from "../../library/overview";
 import { libraryVersion } from "../../library/realtime";
-import { loadUploadHistoryEvents } from "../../library/upload-history";
+import { countTodayFailures } from "../../library/upload-history";
 import { MEDIA_PAGE_PERMISSION } from "../../pages/files";
 import { requireReadableAsset } from "./assets";
 import { MediaApiController } from "./controller";
@@ -68,18 +67,6 @@ async function loadVisibleEvents(
     scanned,
   );
   return events.filter((event) => isEventVisible(context, event));
-}
-
-async function countTodayFailures(
-  context: MediaRequestContext,
-  now: Date,
-): Promise<number> {
-  const events = await loadUploadHistoryEvents(
-    context.tenantId,
-    context.access.readable,
-    now,
-  );
-  return countFailedUploads(events, now);
 }
 
 function clampFeedLength(raw: string | undefined): number {
@@ -184,7 +171,11 @@ export class MediaOverviewController extends MediaApiController {
     return {
       items: buildAttentionItems({
         ...figures,
-        failedUploads: await countTodayFailures(context, now),
+        failedUploads: await countTodayFailures(
+          context.tenantId,
+          context.access.readable,
+          now,
+        ),
       }),
     };
   }

@@ -186,8 +186,8 @@ export function buildUploadBatches(
 
 /**
  * Files still failed in the last 24 h: the newest report of each batch,
- * summed. Fed the same events as the upload history, it counts exactly the
- * rows that history flags for attention.
+ * summed. Fed every report of the last 24 h, it counts exactly the rows the
+ * upload history flags for attention.
  */
 export function countFailedUploads(
   events: MediaEvent[],
