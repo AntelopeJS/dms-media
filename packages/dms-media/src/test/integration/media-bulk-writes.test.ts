@@ -86,6 +86,31 @@ function describeBulkJourney(): void {
       }
     });
 
+    it("moves only the first of two files that share a name into one folder", async () => {
+      const source = await scratchFolder("Bulk twins source");
+      const other = await scratchFolder("Bulk twins other source");
+      const target = await scratchFolder("Bulk twins target");
+      try {
+        const first = await uploadTextAsset(client, source, "twin.txt");
+        const second = await uploadTextAsset(client, other, "Twin.txt");
+        const moved = await client.post("/api/media/assets/bulk/move", {
+          ids: [first.id, second.id],
+          folderId: target,
+        });
+        expect(moved.data.done).to.deep.equal([first.id]);
+        expect(moved.data.refused).to.deep.equal([
+          {
+            id: second.id,
+            status: HTTP_CONFLICT,
+            message: `${ERRORS}name_taken`,
+          },
+        ]);
+      } finally {
+        for (const folder of [source, other, target])
+          await client.delete(`/api/media/folders/${folder}`);
+      }
+    });
+
     it("takes up to 500 ids on every bulk route, refusing each unknown one, and 501 with an error key", async () => {
       const target = await scratchFolder("Bulk cap target");
       try {

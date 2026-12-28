@@ -80,7 +80,10 @@ async function assertFreeAssetName(
   name: string,
 ): Promise<void> {
   const wanted = comparableName(name);
-  const siblings = await context.assetModel.getBy("folderId", folderId);
+  const siblings = await context.assetModel.table
+    .getAll(folderId, "folderId")
+    .pluck("_id", "name", "isDeleting")
+    .run();
   const clash = siblings.some(
     (sibling) =>
       sibling._id !== asset._id &&

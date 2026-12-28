@@ -8,7 +8,7 @@ import {
   UnregisterAssetBinding,
 } from "@antelopejs/interface-dms-media";
 import { CONTENT_ROOT_BINDING } from "../../bindings";
-import { MediaEventModel, MediaFolderModel } from "../../db";
+import { MediaAssetModel, MediaEventModel, MediaFolderModel } from "../../db";
 import {
   uploadAsset,
   uploadPixelPng,
@@ -258,9 +258,22 @@ function describeFileNames(): void {
       await client.delete(`/api/media/assets/${mover.id}`);
     });
 
+    it("renames a file to the name of a file being deleted", async () => {
+      const folder = await folderIdOf("Deleting names", rootId);
+      const leaving = await uploadTextAsset(client, folder, "plan.txt");
+      const file = await uploadTextAsset(client, folder, "draft.txt");
+      await GetModel(MediaAssetModel, DEFAULT_TENANT_ID).update(leaving.id, {
+        isDeleting: true,
+      });
+      const renamed = await client.post(`/api/media/assets/${file.id}/update`, {
+        name: "plan.txt",
+      });
+      expect(renamed.status).to.equal(HTTP_OK);
+    });
+
     it("refuses a file name taken ignoring Unicode form, and reads back a name, an alt and an alt of 255 characters", async () => {
       const folder = await folderIdOf("File names", rootId);
-      await uploadTextAsset(client, folder, "Été.txt");
+      await uploadTextAsset(client, folder, `${NFD_SUMMER}.txt`);
       const file = await uploadTextAsset(client, folder, "a.txt");
       const update = (body: Record<string, string>) =>
         client.post(`/api/media/assets/${file.id}/update`, body);
