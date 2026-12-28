@@ -5,6 +5,7 @@ import { getFileAction } from "../../automation/actions/get-file";
 import { getStorageUsageAction } from "../../automation/actions/get-storage-usage";
 import { listFolderFilesAction } from "../../automation/actions/list-folder-files";
 import { searchFilesAction } from "../../automation/actions/search-files";
+import { MediaAssetModel } from "../../db";
 import { uploadAsset, uploadTextAsset } from "../helpers/assets";
 import {
   declaredFolder,
@@ -18,6 +19,7 @@ import { createFolder, postOk } from "../helpers/media-api";
 import { withMediaConfig } from "../helpers/media-config";
 import { ensureOwnerSession } from "../helpers/owner";
 import { solidPng } from "../helpers/png";
+import { patchMethod } from "../helpers/prototype";
 
 const TEST_TIMEOUT_MS = 30_000;
 
@@ -77,6 +79,26 @@ function describeFileReads(): void {
       ).to.match(
         new RegExp(`File ${file.id} not found in tenant ${otherTenant}`),
       );
+    });
+
+    it("fails with the database's own error when the file cannot be read", async () => {
+      const file = await uploadTextAsset(client, rootId, "unread.txt");
+      const restore = patchMethod<MediaAssetModel, "get">(
+        MediaAssetModel.prototype,
+        "get",
+        () => async () => {
+          throw new Error("connect ECONNREFUSED");
+        },
+      );
+      try {
+        expect(
+          await failureOf(
+            getFileAction.execute({ assetId: file.id }, stepCtx()),
+          ),
+        ).to.equal("media.get-file: connect ECONNREFUSED");
+      } finally {
+        restore();
+      }
     });
   });
 }

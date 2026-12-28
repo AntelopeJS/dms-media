@@ -185,6 +185,21 @@ describe("[unit] library — composed texts", () => {
     expect(composedBytes(1000).key).to.equal("dms_media.units.kb");
   });
 
+  it("moves to the next unit a size that rounds up to 1,000", () => {
+    const written = [999_499, 999_500, 999_500_000, 999_500_000_000_000].map(
+      (bytes) => {
+        const { key, params } = composedBytes(bytes);
+        return [key.split(".").pop(), params?.value];
+      },
+    );
+    expect(written).to.deep.equal([
+      ["kb", { type: "number", value: 999 }],
+      ["mb", { type: "number", value: 1 }],
+      ["gb", { type: "number", value: 1 }],
+      ["tb", { type: "number", value: 1000 }],
+    ]);
+  });
+
   it("drops the leading $ of a key", () => {
     expect(composedText("$dms_media.title")).to.deep.equal({
       key: "dms_media.title",

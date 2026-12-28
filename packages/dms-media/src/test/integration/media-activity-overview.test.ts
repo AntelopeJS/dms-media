@@ -86,6 +86,27 @@ async function countedFailures(client: AxiosInstance): Promise<number> {
   return item?.value ?? 0;
 }
 
+describe("[integration] media activity — starter folders", () => {
+  it("shows each starter folder in the activity, linked to its page", async () => {
+    const client = authorizedClient((await ensureOwnerSession()).accessToken);
+    const names = ["Starter one", "Starter two"];
+    const created = await client.post("/api/media/folders/starter", {
+      folders: names.map((name) => ({ name, visibility: "private" })),
+    });
+    const { ids } = readBody(created, z.object({ ids: z.array(z.string()) }));
+    try {
+      const feed = await client.get("/api/media/activity", {
+        params: { type: "folders" },
+      });
+      const links = readBody(feed, activityBody).items.map((item) => item.to);
+      for (const id of ids)
+        expect(links).to.include(`/modules/media/files?folder=${id}`);
+    } finally {
+      for (const id of ids) await client.delete(`/api/media/folders/${id}`);
+    }
+  });
+});
+
 describe("[integration] media activity and overview — figures, upload history and module catalog", () => {
   let client: AxiosInstance;
   let folderId: string;
