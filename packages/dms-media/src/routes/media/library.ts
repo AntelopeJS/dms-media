@@ -23,7 +23,7 @@ import {
   sumFiles,
   sumSize,
 } from "../../library/asset-totals";
-import { computeFolderStats } from "../../library/folder-stats";
+import { computeFolderStats, foldersWithin } from "../../library/folder-stats";
 import {
   type AssetPage,
   type AssetSortFields,
@@ -55,7 +55,6 @@ import {
   smartViewSchema,
   starterFoldersSchema,
 } from "../../validation/library.schema";
-import { MAX_UPLOAD_SIZE_BYTES } from "../../validation/media.schema";
 import { requireReadableAsset } from "./assets";
 import { MediaApiController } from "./controller";
 import {
@@ -71,6 +70,7 @@ import {
   buildFolderDto,
   isFolderVisible,
   listVisibleFolders,
+  uploadLimits,
 } from "./dto";
 
 const HTTP_FORBIDDEN = 403;
@@ -101,7 +101,7 @@ function filterPredicates(
   });
 }
 
-/** Folder DTOs with counts over every live asset of `scope`. */
+/** Folder DTOs with counts over the live assets that `scope` holds in them and below them. */
 async function buildFolderDtos(
   context: MediaRequestContext,
   folders: MediaFolder[],
@@ -109,7 +109,10 @@ async function buildFolderDtos(
   starredIds: Set<string>,
 ) {
   if (folders.length === 0) return [];
-  const counts = await loadFolderCounts(context.assetModel, scope);
+  const counts = await loadFolderCounts(
+    context.assetModel,
+    foldersWithin(folders, scope, context.foldersById),
+  );
   const stats = computeFolderStats(context.folders, counts.all);
   return folders.map((folder) =>
     buildFolderDto(context, folder, {
@@ -159,14 +162,6 @@ function searchScope(
     .map((folder) => folder._id)
     .filter((id) => context.access.readable.has(id));
   return [folderId, ...descendants];
-}
-
-/** What the library takes at all: every client checks an upload against it before sending. */
-function uploadLimits() {
-  return {
-    maxUploadBytes: MAX_UPLOAD_SIZE_BYTES,
-    allowedMimetypes: [...getMediaConfig().allowedMimetypes],
-  };
 }
 
 export class MediaLibraryController extends MediaApiController {

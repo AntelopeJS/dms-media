@@ -39,6 +39,20 @@ export function computeFolderStats(
   return stats;
 }
 
+/** The folders of `scope` that are one of `folders` or sit below one: those whose files its stats count. */
+export function foldersWithin(
+  folders: MediaFolder[],
+  scope: string[],
+  foldersById: ReadonlyMap<string, MediaFolder>,
+): string[] {
+  const roots = new Set(folders.map((folder) => folder._id));
+  return scope.filter(
+    (id) =>
+      roots.has(id) ||
+      foldersById.get(id)?.path.some((parentId) => roots.has(parentId)),
+  );
+}
+
 /** One file's share of its folder's content. */
 export function assetContent(asset: {
   folderId: string;
