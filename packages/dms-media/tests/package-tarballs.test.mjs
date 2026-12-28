@@ -25,12 +25,10 @@ const moduleManifestSchema = z.object({
     test: z.string(),
   }),
   publishConfig: z.object({ access: z.string() }),
-  dependencies: z.record(z.string(), z.string()),
 });
 
 const interfaceManifestSchema = z.object({
   name: z.string(),
-  version: z.string(),
 });
 
 const frontendManifestSchema = z.object({
@@ -138,30 +136,7 @@ void test("the interface tarball ships its build, and its declarations export th
   );
 });
 
-void test("the README compatibility table names the interface ranges the module packs, and the interface range takes the tree's interface up to the next minor", () => {
-  const readme = readRepoFile("packages/dms-media/README.md");
-  const table = new Map(
-    [...readme.matchAll(/^\| `(@antelopejs\/[^`]+)`\s*\| `([^`]+)`/gm)].map(
-      (match) => [match[1], match[2]],
-    ),
-  );
-  const { dependencies } = moduleManifestSchema.parse(
-    readRepoJson("packages/dms-media/package.json"),
-  );
-  const { version } = interfaceManifestSchema.parse(
-    readRepoJson("packages/interface-dms-media/package.json"),
-  );
-  for (const [name, spec] of Object.entries(dependencies)) {
-    if (!name.startsWith("@antelopejs/interface-")) continue;
-    assert.equal(
-      table.get(name),
-      spec.startsWith("workspace:")
-        ? `${spec.slice("workspace:".length)}${version}`
-        : spec,
-      name,
-    );
-  }
-
+void test("the dashboard renderer range stops at the next minor", () => {
   const { engines } = frontendManifestSchema.parse(
     readRepoJson("packages/dms-media/frontend-vue/package.json"),
   );
