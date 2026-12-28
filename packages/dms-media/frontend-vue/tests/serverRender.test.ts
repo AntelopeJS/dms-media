@@ -85,6 +85,7 @@ function backend({ url }: BackendRead) {
       folder: folder("catalog", "Catalog"),
       path: [],
       uploadedBy: null,
+      presets: [],
     };
   }
   const one = url.match(/^\/api\/media\/assets\/([^/]+)$/);

@@ -2,12 +2,7 @@
 import { useMounted } from "@vueuse/core";
 import { Cropper, Preview } from "vue-advanced-cropper";
 import "vue-advanced-cropper/dist/style.css";
-import type {
-  AssetDetails,
-  DeliveryPreset,
-  MediaAsset,
-  PresetsResponse,
-} from "../types/media";
+import type { AssetDetails, MediaAsset, PresetFrame } from "../types/media";
 import type { TransformOperations } from "../composables/useMediaApi";
 import {
   type AspectOption,
@@ -77,14 +72,6 @@ const details = computed(() =>
 const asset = computed(() => details.value?.asset);
 const isEditable = computed(() =>
   Boolean(asset.value && isEditableAsset(asset.value)),
-);
-/** The delivery sizes previewed under the crop, which only the browser draws: left to the browser. */
-const presetsRead = useApiData<PresetsResponse>(
-  () => (isEditable.value ? MEDIA_READS.presets : null),
-  { server: false },
-);
-const presets = computed<DeliveryPreset[]>(
-  () => presetsRead.data.value?.presets ?? [],
 );
 const loadState = computed<LoadState>(() => {
   const error = detailsRead.error.value;
@@ -173,7 +160,7 @@ const cropFields = computed<CropField[]>(() => [
   { key: "height", label: t("dms_media.editor.crop_fields.height") },
 ]);
 
-function presetLabel(preset: DeliveryPreset): string {
+function presetLabel(preset: PresetFrame): string {
   const size =
     preset.width && preset.height
       ? format.formatDimensions(preset.width, preset.height)
@@ -184,7 +171,7 @@ function presetLabel(preset: DeliveryPreset): string {
 const presetPreviews = computed<PresetPreview[]>(() => {
   const coordinates = change.value?.coordinates;
   if (!coordinates) return [];
-  return presets.value.map((preset) => {
+  return (details.value?.presets ?? []).map((preset) => {
     const { width, height } = preset;
     const region =
       (preset.fit ?? DEFAULT_FIT) === DEFAULT_FIT && width && height

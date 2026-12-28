@@ -4,15 +4,10 @@ import { allOf, clientMount, fire, only, settle } from "./fixtures/clientMount";
 import { mediaFile } from "./fixtures/mediaFile";
 import { mediaFolder } from "./fixtures/mediaFolder";
 import ImageEditor from "../app/components/ImageEditor.vue";
-import type { AssetDetails, DeliveryPreset } from "../app/types/media";
-
-interface EditorBackend {
-  details?: Partial<AssetDetails>;
-  presets?: Partial<DeliveryPreset>[];
-}
+import type { AssetDetails } from "../app/types/media";
 
 /** The editor on a small image, beside another reader of the file's details. */
-async function mountEditor({ details, presets = [] }: EditorBackend = {}) {
+async function mountEditor(details: Partial<AssetDetails> = {}) {
   let refreshDetails: () => Promise<void> = () => Promise.resolve();
   const page = defineComponent({
     setup() {
@@ -24,12 +19,13 @@ async function mountEditor({ details, presets = [] }: EditorBackend = {}) {
   const { root } = await clientMount(() => h(page), {
     url: "/modules/media/editor?asset=a",
     respond: ({ url }) => {
-      if (url.endsWith("/presets")) return { presets };
       if (url.endsWith("/read-url")) return { url: "https://storage.test/a" };
+      if (!url.endsWith("/details")) throw new Error(`Unexpected ${url}`);
       return {
         asset: mediaFile({ id: "a", width: 100, height: 100 }),
         folder: mediaFolder(),
         path: [],
+        presets: [],
         ...details,
       };
     },
