@@ -122,7 +122,10 @@ async function resolveDeliverableAsset(
     "$dms_media.refusals.asset_not_found",
   );
   const folderModel = GetModel(MediaFolderModel, tenantId);
-  const folder = await folderModel.get(asset.folderId);
+  const folder =
+    asset.visibility === "inherit"
+      ? await folderModel.get(asset.folderId)
+      : undefined;
   const visibility = resolveEffectiveVisibility(asset, folder ?? undefined);
   if (visibility === "public") {
     return { asset, assetModel, isPublic: true };

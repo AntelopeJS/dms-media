@@ -2,6 +2,9 @@ import type { AxiosInstance } from "axios";
 import { assert, expect } from "chai";
 import { z } from "zod";
 import sharp from "sharp";
+import { GetModel } from "@antelopejs/interface-database-decorators";
+import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
+import { MediaAssetModel } from "../../db";
 import {
   ONE_PIXEL_PNG,
   PNG_NAME,
@@ -380,6 +383,28 @@ function describeLinkLifetimes(): void {
       expect(await anonymousStatus()).to.equal(HTTP_UNAUTHORIZED);
       const details = await contractClient.get(`/api/media/assets/${file.id}`);
       expect(details.data.asset.url).to.equal(file.url);
+    });
+
+    it("keeps a file stored without a visibility private in a public folder", async () => {
+      const folderId = await newFolder("Old rows");
+      const file = await uploadAsset(
+        contractClient,
+        folderId,
+        "old.png",
+        "image/png",
+        await solidPng(8),
+      );
+      await setVisibility("folders", folderId, "public");
+      expect((await deliver(linkOf(file))).status).to.equal(HTTP_FOUND);
+      const { table } = GetModel(MediaAssetModel, DEFAULT_TENANT_ID);
+      const [oldRow] = await table
+        .getAll([file.id])
+        .without("visibility")
+        .run();
+      assert.isDefined(oldRow);
+      await table.get(file.id).replace(oldRow).run();
+      expect(await table.get(file.id).run()).to.not.have.property("visibility");
+      expect((await deliver(linkOf(file))).status).to.equal(HTTP_UNAUTHORIZED);
     });
   });
 }
