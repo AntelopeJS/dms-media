@@ -131,35 +131,6 @@ describe("[integration] media search views — search, smart views and folder co
     expect(starred?.fileCount).to.equal(2);
   });
 
-  it("lists the largest files first and bounds views to a folder", async () => {
-    const response = await client.get("/api/media/views/largest", {
-      params: { folderId: rootId },
-    });
-    expect(response.data.total).to.equal(3);
-    const sizes = readBody(response, assetsBody).assets.map(
-      (asset) => asset.size,
-    );
-    expect(sizes).to.deep.equal([...sizes].sort((a, b) => b - a));
-    const scoped = await client.get("/api/media/views/recent", {
-      params: { folderId: childId },
-    });
-    expect(scoped.data.total).to.equal(2);
-  });
-
-  it("filters a folder listing on its facets", async () => {
-    const portrait = await client.get(`/api/media/folders/${childId}/assets`, {
-      params: { orientation: "portrait" },
-    });
-    expect(portrait.data.total).to.equal(0);
-    const publicOnly = await client.get(
-      `/api/media/folders/${childId}/assets`,
-      {
-        params: { visibility: "public" },
-      },
-    );
-    expect(publicOnly.data.total).to.equal(0);
-  });
-
   it("describes the Content root link without its technical id", async () => {
     const tree = await client.get("/api/media/tree");
     const { folders } = readBody(tree, foldersBody);

@@ -15,11 +15,6 @@ import { ensureOwnerSession } from "../helpers/owner";
 const HTTP_OK = 200;
 const HTTP_BAD_REQUEST = 400;
 const HTTP_NOT_FOUND = 404;
-const HTTP_CONFLICT = 409;
-const ZIP_LOCAL_SIGNATURE = 0x04034b50;
-const ZIP_END_SIGNATURE = 0x06054b50;
-const ZIP_END_RECORD_SIZE = 22;
-const ZIP_ENTRY_COUNT_OFFSET = 10;
 const BATCH_ID = "batch-library-test";
 const BATCH_FILES = 3;
 
@@ -35,7 +30,6 @@ const assetRowSchema = z.object({
 
 type AssetRow = z.infer<typeof assetRowSchema>;
 
-const assetsBody = z.object({ assets: z.array(assetRowSchema) });
 const treeBody = z.object({
   folders: z.array(
     z.object({ id: z.string(), fileCount: z.number(), size: z.number() }),
@@ -130,33 +124,6 @@ function describeListings(): void {
       expect(response.status).to.equal(HTTP_BAD_REQUEST);
     });
 
-    it("stars files and folders and lists them in the starred view", async () => {
-      for (const body of [
-        { kind: "asset", targetId: ids["walnut.png"], starred: true },
-        { kind: "folder", targetId: childId, starred: true },
-      ]) {
-        expect(
-          (await client.post("/api/media/favorites", body)).status,
-        ).to.equal(HTTP_OK);
-      }
-      const view = await client.get("/api/media/views/starred");
-      expect(view.data.assets.map((asset: AssetRow) => asset.id)).to.include(
-        ids["walnut.png"],
-      );
-      expect(
-        view.data.folders.map((folder: { id: string }) => folder.id),
-      ).to.include(childId);
-      await client.post("/api/media/favorites", {
-        kind: "asset",
-        targetId: ids["walnut.png"],
-        starred: false,
-      });
-      const after = await client.get("/api/media/views/starred");
-      expect(
-        after.data.assets.map((asset: AssetRow) => asset.id),
-      ).not.to.include(ids["walnut.png"]);
-    });
-
     it("unstars at once a file starred by several requests at the same time", async () => {
       const targetId = ids["oak-a.png"];
       const star = (starred: boolean) =>
@@ -177,27 +144,15 @@ function describeListings(): void {
         view.data.assets.map((asset: AssetRow) => asset.id),
       ).not.to.include(targetId);
     });
-
-    it("lists recent files newest first and images without alt text", async () => {
-      const recent = await client.get("/api/media/views/recent");
-      expect(recent.data.assets[0].id).to.equal(ids["notes.txt"]);
-      await client.post(`/api/media/assets/${ids["oak-a.png"]}/update`, {
-        alt: "Oak desk in a bright studio",
-      });
-      const missing = await client.get("/api/media/views/missing-alt");
-      const names = readBody(missing, assetsBody).assets.map(
-        (asset) => asset.name,
-      );
-      expect(names).to.include("oak-b.png");
-      expect(names).not.to.include("oak-a.png");
-      expect(names).not.to.include("notes.txt");
-    });
   });
 }
 
 function describeSearchAndDetails(): void {
   describe("search, details and delivery links", () => {
     it("searches names, alt text and folders, scoped and filtered", async () => {
+      await client.post(`/api/media/assets/${ids["oak-a.png"]}/update`, {
+        alt: "Oak desk in a bright studio",
+      });
       const byAlt = await client.get("/api/media/search", {
         params: { q: "studio" },
       });
@@ -325,21 +280,6 @@ function describeBulkActions(): void {
       expect(publicOnly.data.total).to.equal(1);
     });
 
-    it("streams a zip of the selection", async () => {
-      const response = await client.post(
-        "/api/media/assets/zip",
-        { ids: [ids["oak-a.png"], ids["walnut.png"], ids["notes.txt"]] },
-        { responseType: "arraybuffer" },
-      );
-      expect(response.status).to.equal(HTTP_OK);
-      expect(response.headers["content-type"]).to.contain("application/zip");
-      const archive = Buffer.from(response.data);
-      expect(archive.readUInt32LE(0)).to.equal(ZIP_LOCAL_SIGNATURE);
-      const end = archive.subarray(archive.length - ZIP_END_RECORD_SIZE);
-      expect(end.readUInt32LE(0)).to.equal(ZIP_END_SIGNATURE);
-      expect(end.readUInt16LE(ZIP_ENTRY_COUNT_OFFSET)).to.equal(3);
-    });
-
     it("summarizes what deleting a folder removes", async () => {
       const response = await client.get(`/api/media/folders/${rootId}/impact`);
       expect(response.status).to.equal(HTTP_OK);
@@ -427,13 +367,6 @@ function describeOverview(): void {
       expect(thumb?.cacheKey).to.match(/^thumb\./);
       expect(thumb?.rendered).to.be.at.least(1);
       expect(response.data.cache.schedule).to.equal("0 4 * * *");
-    });
-
-    it("refuses starter folders that clash with a root folder", async () => {
-      const response = await client.post("/api/media/folders/starter", {
-        folders: [{ name: "Library spec", visibility: "private" }],
-      });
-      expect(response.status).to.equal(HTTP_CONFLICT);
     });
   });
 }

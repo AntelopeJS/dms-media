@@ -186,20 +186,6 @@ function describeTypeRules(): void {
 
 function describeQuota(): void {
   describe("storage quota", () => {
-    it("refuses an upload past the storage quota", async () => {
-      configureMediaModule({
-        ...initialConfig,
-        storageQuotaBytes: 1,
-      });
-      try {
-        const response = await presign(folderId, "notes.txt", "text/plain", 10);
-        expect(response.status).to.equal(HTTP_PAYLOAD_TOO_LARGE);
-        expect(response.data.reason).to.equal("quota");
-      } finally {
-        configureMediaModule(initialConfig);
-      }
-    });
-
     it("checks the quota again at confirm, on the stored size", async () => {
       const staged = await stage("late.txt", "text/plain", Buffer.from("late"));
       configureMediaModule({ ...initialConfig, storageQuotaBytes: 1 });

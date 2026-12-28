@@ -179,6 +179,8 @@ const VIEW_DEFAULT_SORTS = new Map<
 
 type Params = Record<string, string>;
 
+const rowsByScope = new Map<string, MediaAsset[]>();
+
 /** The answer the routes gave before the query pushdown: every row loaded, then filtered, sorted and paged in JS. */
 async function oldAnswer(
   model: MediaAssetModel,
@@ -202,7 +204,10 @@ async function oldAnswer(
             ),
           ].filter((id) => READABLE.includes(id))
         : READABLE;
-  const assets = await loadAssetsInFolders(model, scope);
+  const key = scope.join();
+  const known = rowsByScope.get(key);
+  const assets = known ?? (await loadAssetsInFolders(model, scope));
+  rowsByScope.set(key, assets);
   const since = {
     any: undefined,
     "7d": new Date(NOW - 7 * DAY),
@@ -424,8 +429,7 @@ describe("[integration] library listing in the database query", () => {
       await setStarred({ tenantId: TENANT, userId: USER }, "asset", id, false);
   });
 
-  it("answers a folder page as the JS pipeline did, order and ties included", async function () {
-    this.timeout(60_000);
+  it("answers a folder page as the JS pipeline did, order and ties included", async () => {
     for (const folderId of ["root", "child", "side", "a-ties", "b-ties"])
       for (const params of PARAM_CASES) {
         const answer = await controllerFor(context, params).listAssets(
@@ -440,8 +444,7 @@ describe("[integration] library listing in the database query", () => {
       }
   });
 
-  it("answers every smart view as the JS pipeline did", async function () {
-    this.timeout(60_000);
+  it("answers every smart view as the JS pipeline did", async () => {
     for (const view of [
       "recent",
       "starred",
@@ -458,8 +461,7 @@ describe("[integration] library listing in the database query", () => {
       }
   });
 
-  it("answers a search as the JS pipeline did, accents and folder names included", async function () {
-    this.timeout(60_000);
+  it("answers a search as the JS pipeline did, accents and folder names included", async () => {
     for (const q of [
       "photo",
       "PHOTO 2",
@@ -480,8 +482,7 @@ describe("[integration] library listing in the database query", () => {
       }
   });
 
-  it("cuts a date or size page on either side of equal values as the JS pipeline did", async function () {
-    this.timeout(60_000);
+  it("cuts a date or size page on either side of equal values as the JS pipeline did", async () => {
     for (const params of CUT_CASES) {
       const answer = await controllerFor(context, params).smartView("largest");
       expect(comparable(answer), JSON.stringify(params)).to.deep.equal(

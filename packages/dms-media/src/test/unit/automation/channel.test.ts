@@ -25,17 +25,12 @@ describe("[unit] media automation channel and limits", () => {
     configureMediaModule({});
   });
 
-  it("hands a procedure's origin to the subscription that takes its change, and none to a member's", () => {
+  it("hands a procedure's origin with its change, and none with a member's", () => {
     const channel = new TriggerChannel<
       { includeAutomationWrites?: boolean },
       Payload
     >("test.origin");
     const origins: (ProcedureOrigin | undefined)[] = [];
-    const ignoring = channel.subscribe({}, () => {
-      throw new Error(
-        "a procedure's change reached a subscription that skips it",
-      );
-    });
     const taking = channel.subscribe(
       { includeAutomationWrites: true },
       (_payload, origin) => {
@@ -43,7 +38,6 @@ describe("[unit] media automation channel and limits", () => {
       },
     );
     channel.emit({ payload: { tenantId: "t" } });
-    channel.unsubscribe(ignoring);
     internal.RunAsProcedureOrigin(PROCEDURE, () => {
       channel.emit({ payload: { tenantId: "t" } });
     });

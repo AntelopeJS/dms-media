@@ -15,7 +15,15 @@ export interface OwnerSession {
   email: string;
 }
 
-export async function ensureOwnerSession(): Promise<OwnerSession> {
+let ownerSession: Promise<OwnerSession> | undefined;
+
+/** The owner's session, shared by every suite of the run: each sign-in hashes a password. */
+export function ensureOwnerSession(): Promise<OwnerSession> {
+  ownerSession ??= signInOwner();
+  return ownerSession;
+}
+
+async function signInOwner(): Promise<OwnerSession> {
   const client = createClient();
   const registration = await client.post("/api/onboarding/register", {
     firstName: OWNER_FIRST_NAME,

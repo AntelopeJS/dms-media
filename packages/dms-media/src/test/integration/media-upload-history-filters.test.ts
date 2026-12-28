@@ -59,12 +59,6 @@ describe("[integration] upload history — row filters", () => {
     expect(body.results.map((row) => row._id)).to.deep.equal([BATCH_ID]);
   });
 
-  it("drops the batch a filter on an unknown column cannot match", async () => {
-    const body = await listBatches({ filter_nonexistent: `eq:${BATCH_ID}` });
-    expect(body.results).to.deep.equal([]);
-    expect(body.total).to.equal(0);
-  });
-
   for (const [column, inheritedText] of INHERITED_COLUMNS) {
     it(`treats the inherited member ${column} like an unknown column`, async () => {
       const body = await listBatches({

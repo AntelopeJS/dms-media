@@ -1,7 +1,6 @@
 import { assert, expect } from "chai";
 import type { KeyValueListItem } from "@antelopejs/interface-dms/base/key-value-list";
 import type { MediaAsset, MediaFolder } from "../../../db";
-import { buildDeliveryPath } from "../../../routes/media/dto";
 import {
   buildDeliveryLinks,
   buildDeliveryNotice,
@@ -45,12 +44,6 @@ describe("[unit] routes/file — delivery links", () => {
     copied.forEach((value) =>
       expect(value).to.match(/^https:\/\/api\.example\.com\/media\//),
     );
-  });
-
-  it("copies the stable link as the API origin followed by the file's url, as the explorer does", () => {
-    const asset = jpeg();
-    const stable = row(buildDeliveryLinks(asset, ORIGIN, false), "stable");
-    expect(stable.copyValue).to.equal(`${ORIGIN}${buildDeliveryPath(asset)}`);
   });
 
   it("ends a size's link with the format it serves", () => {

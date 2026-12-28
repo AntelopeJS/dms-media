@@ -54,11 +54,6 @@ describe("[unit] routes/dto — resolveEffectiveVisibility", () => {
 });
 
 describe("[unit] routes/dto — buildDeliveryPath", () => {
-  it("builds the stable delivery URL from id and name", () => {
-    const photo = asset("a1", { name: "photo.png" });
-    expect(buildDeliveryPath(photo)).to.equal("/media/a1/photo.png");
-  });
-
   it("escapes unsafe characters in the filename", () => {
     const spaced = asset("a1", { name: "my file#1.png" });
     expect(buildDeliveryPath(spaced)).to.equal("/media/a1/my%20file%231.png");

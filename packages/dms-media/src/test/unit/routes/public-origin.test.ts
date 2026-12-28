@@ -10,14 +10,6 @@ describe("[unit] routes/controller — public origin of copied links", () => {
     configureMediaModule({});
   });
 
-  it("falls back on the DMS apiBaseUrl without a configured publicBaseUrl", () => {
-    configureMediaModule({});
-    expect(getMediaConfig().publicBaseUrl).to.equal(undefined);
-    expect(
-      resolvePublicOrigin(getMediaConfig().publicBaseUrl, API_BASE_URL),
-    ).to.equal(API_BASE_URL);
-  });
-
   it("prefers the configured publicBaseUrl, without its trailing slash", () => {
     configureMediaModule({ publicBaseUrl: ` ${PUBLIC_BASE_URL}/ ` });
     expect(

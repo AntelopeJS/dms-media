@@ -217,16 +217,37 @@ export async function createWorldRoles(): Promise<WorldRoles> {
 export async function registerWorldMembers(
   roles: WorldRoles,
 ): Promise<WorldSessions> {
+  const [
+    pageHolder,
+    viewer,
+    uploader,
+    folderManager,
+    clerk,
+    secretMember,
+    hybrid,
+    latecomer,
+    outsider,
+  ] = await Promise.all([
+    registerMember("PageHolder", [roles.pageHolder]),
+    registerMember("Viewer", [roles.viewer]),
+    registerMember("Uploader", [roles.uploader]),
+    registerMember("FolderManager", [roles.folderManager]),
+    registerMember("Clerk", [roles.clerk]),
+    registerMember("SecretMember", [roles.secretTeam]),
+    registerMember("Hybrid", [roles.viewer, roles.secretTeam]),
+    registerMember("Latecomer", [roles.latecomer]),
+    registerMember("Outsider", []),
+  ]);
   return {
-    pageHolder: await registerMember("PageHolder", [roles.pageHolder]),
-    viewer: await registerMember("Viewer", [roles.viewer]),
-    uploader: await registerMember("Uploader", [roles.uploader]),
-    folderManager: await registerMember("FolderManager", [roles.folderManager]),
-    clerk: await registerMember("Clerk", [roles.clerk]),
-    secretMember: await registerMember("SecretMember", [roles.secretTeam]),
-    hybrid: await registerMember("Hybrid", [roles.viewer, roles.secretTeam]),
-    latecomer: await registerMember("Latecomer", [roles.latecomer]),
-    outsider: await registerMember("Outsider", []),
+    pageHolder,
+    viewer,
+    uploader,
+    folderManager,
+    clerk,
+    secretMember,
+    hybrid,
+    latecomer,
+    outsider,
   };
 }
 

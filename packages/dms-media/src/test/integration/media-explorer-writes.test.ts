@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { AxiosInstance } from "axios";
 import { assert, expect } from "chai";
 import { z } from "zod";
@@ -32,7 +33,6 @@ const ALT_LIMIT = 255;
 const NAME_LIMIT = 255;
 const ZIP_FILE_LIMIT = 200;
 const HTTP_PAYLOAD_TOO_LARGE = 413;
-const UPLOAD_BATCH = 20;
 const NFD_SUMMER = "Été".normalize("NFD");
 
 function textLines(count: number): Buffer {
@@ -44,26 +44,19 @@ function textLines(count: number): Buffer {
   );
 }
 
-/** Uploads `count` small text files into a folder, a few at a time, and answers their ids. */
-async function uploadMany(folderId: string, count: number): Promise<string[]> {
-  const ids: string[] = [];
-  for (let first = 0; first < count; first += UPLOAD_BATCH) {
-    const batch = await Promise.all(
-      Array.from(
-        { length: Math.min(UPLOAD_BATCH, count - first) },
-        (_, offset) =>
-          uploadAsset(
-            client,
-            folderId,
-            `f${first + offset}.txt`,
-            "text/plain",
-            Buffer.from(String(first + offset)),
-          ),
-      ),
-    );
-    ids.push(...batch.map((asset) => asset.id));
-  }
-  return ids;
+/** Uploads one text file and adds rows for `count - 1` more on the same stored bytes. Answers their ids. */
+async function fillFolder(folderId: string, count: number): Promise<string[]> {
+  const uploaded = await uploadTextAsset(client, folderId, "f0.txt");
+  const model = GetModel(MediaAssetModel, DEFAULT_TENANT_ID);
+  const row = await model.get(uploaded.id);
+  assert.isDefined(row, "uploaded row");
+  const copies = Array.from({ length: count - 1 }, (_, index) => ({
+    ...MediaAssetModel.toDatabase(row),
+    _id: randomUUID(),
+    name: `f${index + 1}.txt`,
+  }));
+  await model.table.insert(copies).run();
+  return [uploaded.id, ...copies.map((copy) => copy._id)];
 }
 
 async function removeLinkedFolders(): Promise<void> {
@@ -430,11 +423,10 @@ function describeZip(): void {
 
 function describeZipLimits(): void {
   describe("zip limits", () => {
-    it("zips at most 200 files, and lists 500 files in one page", async function () {
-      this.timeout(180_000);
+    it("zips at most 200 files, and lists more than 200 in one page", async () => {
       const many = await folderIdOf("Many files");
       try {
-        const ids = await uploadMany(many, ZIP_FILE_LIMIT + 1);
+        const ids = await fillFolder(many, ZIP_FILE_LIMIT + 1);
         const zipIds = (selection: string[]) =>
           client.post(
             "/api/media/assets/zip",
