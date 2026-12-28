@@ -1,5 +1,71 @@
 # Changelog
 
+## v0.16.0
+
+[compare changes](https://github.com/AntelopeJS/dms-media/compare/v0.15.0...v0.16.0)
+
+### 🚀 Enhancements
+
+- Move to dms 0.34, with the corrections of the review ([#407](https://github.com/AntelopeJS/dms-media/pull/407))
+
+### 🔥 Performance
+
+- **dms-media:** Read only the names when checking a file name is free ([#381](https://github.com/AntelopeJS/dms-media/pull/381))
+- **dms-media:** Count today's failed uploads from their reports only ([#382](https://github.com/AntelopeJS/dms-media/pull/382))
+- **dms-media:** Deliver an image size from the row already read ([#385](https://github.com/AntelopeJS/dms-media/pull/385))
+- **dms-media:** Count a sorted folder's types from the rows it reads ([#383](https://github.com/AntelopeJS/dms-media/pull/383))
+- **dms-media:** Refresh the loaded pages of a listing in one request ([#388](https://github.com/AntelopeJS/dms-media/pull/388))
+- **dms-media:** Reload an asset field once when its tab comes back ([#390](https://github.com/AntelopeJS/dms-media/pull/390))
+- **dms-media:** Count only the folders a search or the starred view shows ([#384](https://github.com/AntelopeJS/dms-media/pull/384))
+- **dms-media:** Send the image editor its sizes with the file's details ([#394](https://github.com/AntelopeJS/dms-media/pull/394))
+- **dms-media:** Ask only for the filmstrip thumbnails near the visible ones ([#395](https://github.com/AntelopeJS/dms-media/pull/395))
+- **dms-media:** Read a file's neighbours once when one page holds them ([#396](https://github.com/AntelopeJS/dms-media/pull/396))
+- **dms-media:** Hold the reads of a hidden Library or File tab ([#404](https://github.com/AntelopeJS/dms-media/pull/404))
+- **dms-media:** Skip the files the nightly sweep has nothing to clean in ([#389](https://github.com/AntelopeJS/dms-media/pull/389))
+- **dms-media:** Delete expired activity events in one query ([#391](https://github.com/AntelopeJS/dms-media/pull/391))
+- **dms-media:** Read a file's folder only when the file inherits from it ([#392](https://github.com/AntelopeJS/dms-media/pull/392))
+- **dms-media:** Open the file page without reading the folder tree ([#393](https://github.com/AntelopeJS/dms-media/pull/393))
+- **dms-media:** Follow the folders of the uploads page without counting files ([#398](https://github.com/AntelopeJS/dms-media/pull/398))
+
+### 🩹 Fixes
+
+- **dms-media:** Fix the defects of a full review of the library ([#378](https://github.com/AntelopeJS/dms-media/pull/378))
+- **dms-media:** Hold the library's writes to the rules of their folder ([#379](https://github.com/AntelopeJS/dms-media/pull/379))
+- **dms-media:** Keep an upload the storage could not hand back ([#397](https://github.com/AntelopeJS/dms-media/pull/397))
+- **dms-media:** Serve the size links of the file page without a detour ([#400](https://github.com/AntelopeJS/dms-media/pull/400))
+- **dms-media:** Record starter folders and report the real read error ([#401](https://github.com/AntelopeJS/dms-media/pull/401))
+- **dms-media:** Keep the newest thumbnail and tell the truth about gone files and private links ([#402](https://github.com/AntelopeJS/dms-media/pull/402))
+- **interface-dms-media:** Publish the types with their documentation ([#403](https://github.com/AntelopeJS/dms-media/pull/403))
+- **dms-media:** Refuse folders declared as each other's parent ([#399](https://github.com/AntelopeJS/dms-media/pull/399))
+
+### 📖 Documentation
+
+- **dms-media:** Name the 0.15.0 release with a caret range ([#372](https://github.com/AntelopeJS/dms-media/pull/372))
+
+### 🏡 Chore
+
+- **deps:** Update non-major dependencies ([#380](https://github.com/AntelopeJS/dms-media/pull/380))
+
+### ✅ Tests
+
+- **dms-media:** Give the zip memory test a connection of its own ([#386](https://github.com/AntelopeJS/dms-media/pull/386))
+- **dms-media:** Speed up the module suite and delete tests others cover ([#406](https://github.com/AntelopeJS/dms-media/pull/406))
+
+### 🤖 CI
+
+- Model-check the formal specs once per run ([#373](https://github.com/AntelopeJS/dms-media/pull/373))
+
+#### ⚠️ Breaking Changes
+
+- Move to dms 0.34, with the corrections of the review ([#407](https://github.com/AntelopeJS/dms-media/pull/407))
+
+  - **Update this module together with `@antelopejs/dms` 0.34**,
+  `@antelopejs/interface-dms` 0.24 and `@antelopejs/core` 1.27.2.
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.15.0
 
 [compare changes](https://github.com/AntelopeJS/dms-media/compare/v0.14.0...v0.15.0)
