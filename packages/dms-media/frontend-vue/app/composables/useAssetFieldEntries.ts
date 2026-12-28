@@ -1,6 +1,14 @@
-import { defaultDocument, defaultWindow, useEventListener } from "@vueuse/core";
+import {
+  defaultDocument,
+  defaultWindow,
+  useEventListener,
+  useTimeoutFn,
+} from "@vueuse/core";
 import type { Ref } from "vue";
 import type { MediaAsset } from "../types/media";
+
+/** Returning to a tab fires `visibilitychange` and `focus` this close together: one reload answers both. */
+const RELOAD_DELAY_MS = 50;
 
 /**
  * One value of an asset field: the file it names once loaded, `loading`
@@ -51,15 +59,19 @@ export function useAssetFieldEntries(ids: Ref<string[]>) {
     missing.delete(asset.id);
   }
 
-  function refresh(): void {
-    if (document.visibilityState === "visible") void load(ids.value, true);
-  }
+  const refresh = useTimeoutFn(
+    () => {
+      if (document.visibilityState === "visible") void load(ids.value, true);
+    },
+    RELOAD_DELAY_MS,
+    { immediate: false },
+  );
 
   const isLoaded = (id: string) => assets.has(id) || missing.has(id);
 
   watch(ids, (list) => void load(list), { immediate: true });
-  useEventListener(defaultDocument, "visibilitychange", refresh);
-  useEventListener(defaultWindow, "focus", refresh);
+  useEventListener(defaultDocument, "visibilitychange", () => refresh.start());
+  useEventListener(defaultWindow, "focus", () => refresh.start());
 
   const entries = computed<AssetFieldEntry[]>(() =>
     ids.value.map((id) => ({
