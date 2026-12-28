@@ -148,6 +148,7 @@ const COLLATOR = new Intl.Collator(undefined, {
   sensitivity: "base",
 });
 type Comparator = (left: MediaAsset, right: MediaAsset) => number;
+const byId: Comparator = (left, right) => (left._id < right._id ? -1 : 1);
 const OLD_COMPARATORS: Record<AssetSortKey, Comparator> = {
   name: (left, right) => COLLATOR.compare(left.name, right.name),
   date: (left, right) => left.createdAt.getTime() - right.createdAt.getTime(),
@@ -181,7 +182,7 @@ type Params = Record<string, string>;
 
 const rowsByScope = new Map<string, MediaAsset[]>();
 
-/** The answer the routes gave before the query pushdown: every row loaded, then filtered, sorted and paged in JS. */
+/** The answer the routes gave before the query pushdown: every row loaded, then filtered, sorted and paged in JS. The starred files are read by id, so equal values keep that order. */
 async function oldAnswer(
   model: MediaAssetModel,
   route:
@@ -234,11 +235,8 @@ async function oldAnswer(
               right.createdAt.getTime() - left.createdAt.getTime(),
           )
           .slice(0, RECENT_VIEW_LIMIT),
-      // The module reads the starred files by id, so equal values keep that order.
       starred: () =>
-        filtered
-          .filter((asset) => STARRED.has(asset._id))
-          .sort((left, right) => (left._id < right._id ? -1 : 1)),
+        filtered.filter((asset) => STARRED.has(asset._id)).sort(byId),
       "missing-alt": () =>
         filtered.filter(
           (asset) => isDescribableImage(asset.mimetype) && !asset.alt?.trim(),
