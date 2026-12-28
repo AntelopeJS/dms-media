@@ -5,6 +5,7 @@ import type {
   FolderImpact,
   FolderVisibility,
   MediaAsset,
+  MediaTree,
   SmartView,
 } from "../types/media";
 
@@ -108,6 +109,7 @@ export function useMediaApi() {
   }
 
   return {
+    tree: () => $authFetch<MediaTree>(MEDIA_READS.tree),
     asset: (assetId: string) =>
       $authFetch<{ asset: MediaAsset }>(MEDIA_READS.asset(assetId)),
     details: (assetId: string) =>

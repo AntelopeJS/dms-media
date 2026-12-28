@@ -74,11 +74,11 @@ async function saveName(): Promise<void> {
 
 async function move(): Promise<void> {
   if (!asset.value) return;
-  await file.refreshTree();
-  if (!asset.value || !file.tree.value) return;
+  const folders = await file.readFolders();
+  if (!asset.value || !folders) return;
   const target = await moveDialog.open({
     title: t("dms_media.dialogs.move.files_title", { count: 1 }, 1),
-    folders: file.tree.value.folders,
+    folders,
     currentFolderId: asset.value.folderId,
     right: "write",
   });

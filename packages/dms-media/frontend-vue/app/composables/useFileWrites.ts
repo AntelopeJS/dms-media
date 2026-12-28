@@ -1,4 +1,9 @@
-import type { AssetDetails, AssetVisibility, MediaAsset } from "../types/media";
+import type {
+  AssetDetails,
+  AssetVisibility,
+  MediaAsset,
+  MediaFolder,
+} from "../types/media";
 
 /** What the writes on a file read of it, and how they show a write at once and read the file again. */
 export interface FileWritesSource {
@@ -7,7 +12,10 @@ export interface FileWritesSource {
   patch: (id: string, changes: Partial<MediaAsset>) => void;
 }
 
-/** The writes on the file a page shows: its name, alt text, visibility, folder and deletion. */
+/**
+ * The writes on the file a page shows: its name, alt text, visibility, folder and deletion. `readFolders` reads the
+ * folders it may move to when they are asked for: undefined, with the failure shown, when the read fails.
+ */
 export function useFileWrites({ asset, load, patch }: FileWritesSource) {
   const api = useMediaApi();
   const { t } = useI18n();
@@ -80,6 +88,17 @@ export function useFileWrites({ asset, load, patch }: FileWritesSource) {
     });
   }
 
+  async function readFolders(): Promise<MediaFolder[] | undefined> {
+    try {
+      return (await api.tree()).folders;
+    } catch (cause) {
+      errors.presentError(cause, {
+        fallbackKey: "dms_media.toasts.move_failed",
+      });
+      return undefined;
+    }
+  }
+
   async function move(folderId: string): Promise<void> {
     const current = asset.value;
     if (!current) return;
@@ -120,5 +139,5 @@ export function useFileWrites({ asset, load, patch }: FileWritesSource) {
     }
   }
 
-  return { rename, setAlt, setVisibility, move, remove };
+  return { rename, setAlt, setVisibility, readFolders, move, remove };
 }

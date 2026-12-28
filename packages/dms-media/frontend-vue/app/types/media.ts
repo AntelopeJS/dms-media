@@ -168,6 +168,7 @@ export interface PathSegment {
 export interface AssetDetails {
   asset: MediaAsset;
   folder: MediaFolder;
+  isOwner: boolean;
   path: PathSegment[];
   uploadedBy: string | null;
 }
