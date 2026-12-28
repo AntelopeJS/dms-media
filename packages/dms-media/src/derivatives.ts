@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { extname } from "node:path";
 import { buffer } from "node:stream/consumers";
 import {
   DeleteFile,
@@ -145,7 +146,7 @@ function derivativeExtension(
 ): string {
   if (preset.format) return preset.format;
   if (isActiveContent(asset.mimetype)) return RASTERIZED_SVG_FORMAT;
-  return asset.name.split(".").pop() ?? "bin";
+  return extname(asset.name).slice(1) || (asset.mimetype.split("/")[1] ?? "");
 }
 
 /** Readable download name of a derivative: `photo-01-thumb.webp`. */
