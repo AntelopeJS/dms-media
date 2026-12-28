@@ -42,7 +42,10 @@ export interface ScaledBytes {
 export function scaleBytes(bytes: number): ScaledBytes {
   let value = Math.max(bytes, 0);
   let unitIndex = 0;
-  while (value >= BYTES_PER_UNIT && unitIndex < BYTE_UNITS.length - 1) {
+  while (
+    Math.round(value) >= BYTES_PER_UNIT &&
+    unitIndex < BYTE_UNITS.length - 1
+  ) {
     value /= BYTES_PER_UNIT;
     unitIndex += 1;
   }

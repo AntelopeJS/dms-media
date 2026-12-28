@@ -11,7 +11,10 @@ export function useMediaFormat() {
   function formatBytes(bytes: number): string {
     let value = Math.max(bytes, 0);
     let unit = 0;
-    while (value >= BYTES_PER_UNIT && unit < BYTE_UNITS.length - 1) {
+    while (
+      Math.round(value) >= BYTES_PER_UNIT &&
+      unit < BYTE_UNITS.length - 1
+    ) {
       value /= BYTES_PER_UNIT;
       unit += 1;
     }
