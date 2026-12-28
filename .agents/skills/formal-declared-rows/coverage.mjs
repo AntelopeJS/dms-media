@@ -96,24 +96,24 @@ export function staleFunctions() {
 }
 
 /**
- * Records the current fingerprints, with the last commit that changed the
- * covered files. Refuses while a covered file has uncommitted changes.
+ * Records the current fingerprints. Refuses while a covered file has
+ * uncommitted changes, so the commit of the record holds the code it describes.
  *
- * @returns {{ sync: string, functions: Record<string, string> }} The new record
+ * @returns {{ functions: Record<string, string> }} The new record
  */
 export function writeRecord() {
-  const git = (/** @type {string[]} */ ...args) =>
-    execFileSync("git", args, { cwd: REPO, encoding: "utf8" }).trim();
-  if (git("status", "--porcelain", "--", ...COVERED_FILES) !== "") {
+  const uncommitted = execFileSync(
+    "git",
+    ["status", "--porcelain", "--", ...COVERED_FILES],
+    { cwd: REPO, encoding: "utf8" },
+  );
+  if (uncommitted !== "") {
     throw new Error("commit the covered files before recording them");
   }
-  const record = {
-    sync: git("log", "-1", "--format=%h", "--", ...COVERED_FILES),
-    functions: fingerprints(),
-  };
+  const record = { functions: fingerprints() };
   writeFileSync(
     RECORD,
-    `/** Each covered function's fingerprint, and the last commit that changed the covered code when the model was confirmed against it. Written by \`check.mjs --sync\`. */\nexport default ${JSON.stringify(record, null, 2)};\n`,
+    `/** Each covered function's fingerprint when the model was last confirmed against it. Written by \`check.mjs --sync\`. */\nexport default ${JSON.stringify(record, null, 2)};\n`,
   );
   return record;
 }

@@ -1,9 +1,8 @@
-/** Each covered function's fingerprint, and the last commit that changed the covered code when the model was confirmed against it. Written by `check.mjs --sync`. */
+/** Each covered function's fingerprint when the model was last confirmed against it. Written by `check.mjs --sync`. */
 export default {
-  "sync": "885ceec",
   "functions": {
     "packages/dms-media/src/declared/folders.ts#createFolder": "f73d5bdbca76c445",
-    "packages/dms-media/src/declared/folders.ts#applyFolderDeclaration": "abd31f729e8ea4dd",
+    "packages/dms-media/src/declared/folders.ts#applyFolderDeclaration": "682b5daa181cbf52",
     "packages/dms-media/src/declared/folders.ts#ensureDeclaredFolder": "3e49047d5c4114bd",
     "packages/dms-media/src/declared/assets.ts#createAsset": "a4f47d4eea6ed321",
     "packages/dms-media/src/declared/assets.ts#applyAssetDeclaration": "9b72b193b0b485aa",

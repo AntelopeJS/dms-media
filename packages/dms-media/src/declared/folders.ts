@@ -68,13 +68,41 @@ export async function findBoundFolder(
   return folder;
 }
 
+/** The parent each folder being declared waits for, both by their declared ids. */
+const awaitedParents = new Map<string, string>();
+
+/**
+ * The folder declared under `parentKey`, waiting for it when it is declared
+ * alongside `key`. Refuses a parent that itself waits for `key`: neither
+ * declaration would ever end.
+ */
+async function findDeclaredParent(
+  models: DeclaredModels,
+  key: string,
+  parentKey: string,
+  fail: (reason: string) => never,
+): Promise<MediaFolder> {
+  const id = declaredId(models.tenantId, "folder", key);
+  const parentId = declaredId(models.tenantId, "folder", parentKey);
+  let awaited: string | undefined = parentId;
+  while (awaited && awaited !== id) awaited = awaitedParents.get(awaited);
+  if (awaited) fail(`its parents form a loop through '${parentKey}'`);
+  awaitedParents.set(id, parentId);
+  try {
+    return await findDeclaredFolder(models, parentKey, fail);
+  } finally {
+    awaitedParents.delete(id);
+  }
+}
+
 async function findParentFolder(
   models: DeclaredModels,
+  key: string,
   parent: ParentTarget,
   fail: (reason: string) => never,
 ): Promise<MediaFolder> {
-  if (isString(parent)) return findDeclaredFolder(models, parent, fail);
-  if ("key" in parent) return findDeclaredFolder(models, parent.key, fail);
+  if (isString(parent)) return findDeclaredParent(models, key, parent, fail);
+  if ("key" in parent) return findDeclaredParent(models, key, parent.key, fail);
   const { binding } = parent;
   const folder = await findBoundFolder(models, binding, fail);
   if (!bindingHoldsSubfolders(binding))
@@ -143,7 +171,7 @@ async function applyFolderDeclaration(
     throw new MediaDeclarationError("folder", declaration.key, reason);
   };
   const parent = declaration.parent
-    ? await findParentFolder(models, declaration.parent, fail)
+    ? await findParentFolder(models, declaration.key, declaration.parent, fail)
     : undefined;
   const result = await createFolder(models, declaration, parent);
   await rememberDeclaration(models, "folder", declaration.key, result.id);
