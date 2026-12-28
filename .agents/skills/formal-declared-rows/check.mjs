@@ -3,17 +3,20 @@ import {
   mkdtempSync,
   readFileSync,
   readdirSync,
+  rmSync,
   writeFileSync,
 } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkSpec } from "@antelopejs/tooling-configs/formal";
-import RECORDED from "./coverage-record.mjs";
 import { staleFunctions, writeRecord } from "./coverage.mjs";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const SPEC = "DeclaredRows";
+/** The command that shows what changed since the commit that last wrote the record. */
+const CHANGES =
+  "git log -p $(git log -1 --format=%h -- .agents/skills/formal-declared-rows/coverage-record.mjs).. -- packages/dms-media/src";
 
 /** One configuration per family of races, then all three families at once. */
 const CONFIGS = ["folders", "assets", "bindings", "mixed"];
@@ -176,11 +179,11 @@ function applyEdit(spec, id, edit) {
 
 /** @param {Mutation} mutation */
 async function checkMutation(mutation) {
-  const work = mkdtempSync(path.join(os.tmpdir(), `seeded-${mutation.id}-`));
   const spec = mutation.edits.reduce(
     (text, edit) => applyEdit(text, mutation.id, edit),
     readFileSync(path.join(DIR, `${SPEC}.tla`), "utf8"),
   );
+  const work = mkdtempSync(path.join(os.tmpdir(), `seeded-${mutation.id}-`));
   writeFileSync(path.join(work, `${SPEC}.tla`), spec);
   const rules = Object.keys(mutation.rules);
   const config = readFileSync(path.join(DIR, `${mutation.config}.cfg`), "utf8")
@@ -200,6 +203,7 @@ async function checkMutation(mutation) {
     config: "seeded",
     findings: mutation.rules,
   });
+  rmSync(work, { recursive: true, force: true });
 }
 
 /**
@@ -232,7 +236,7 @@ async function checkModel() {
   }
   if (stale.length > 0) {
     console.log(
-      `The covered code changed since ${RECORDED.sync}: update ${SPEC}.tla to match, then run check.mjs --sync.`,
+      `The covered code changed since the record. ${CHANGES} shows how: update ${SPEC}.tla to match, then run check.mjs --sync.`,
     );
     process.exit(1);
   }
@@ -254,9 +258,7 @@ if (mode === "--seeded") {
   console.log(`caught ${SEEDED.length} of ${SEEDED.length} seeded mutations`);
 } else if (mode === "--sync") {
   const record = writeRecord();
-  console.log(
-    `recorded ${Object.keys(record.functions).length} functions at ${record.sync}`,
-  );
+  console.log(`recorded ${Object.keys(record.functions).length} functions`);
 } else {
   await checkModel();
 }

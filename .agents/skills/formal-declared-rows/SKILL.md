@@ -70,7 +70,7 @@ Replay the counterexample against the code, one action per step, using the cover
 
 - A diff that changes a covered function makes the check print `STALE`. Read the diff, change the action that maps to that code (see the coverage record) so the model does what the code now does, and rerun. A `BROKEN` rule after that is the diff's bug, unless the replay shows a modeling error.
 - When a change adds a request that inserts, identifies, records or deletes declared rows, add an action for it, its function to `COVERED` in `coverage.mjs`, and a configuration that races it against the others.
-- Once the model describes the code, commit the code and run `check.mjs --sync`. It records each covered function's fingerprint, and as the sync commit the last commit that changed the covered files. Run it only after you confirmed the model against the code; it refuses while a covered file has uncommitted changes.
+- Once the model describes the code, commit the code and run `check.mjs --sync`. It records each covered function's fingerprint. Run it only after you confirmed the model against the code; it refuses while a covered file has uncommitted changes.
 
 ## Coverage record
 
@@ -81,7 +81,7 @@ Replay the counterexample against the code, one action per step, using the cover
 | `FolderId`, `AssetId`, `BindId`, `FolderRecordId`, `AssetRecordId` | `declaredId`, `rememberDeclaration` (declared/records.ts), `bindingFolderId` (bindings.ts), `fixedId` (fixed-id.ts) |
 | `PRoot`, `PLink`, `PGet`, `PUpd` | `ensureTenantBindings`, `provisionTenant`, `ensureBindingFolder`, `insertOnce` (bindings.ts) |
 
-`coverage-record.mjs` holds each covered function's fingerprint and the sync commit, in its `sync` field. That is the last commit that changed the covered code when the model was confirmed against it.
+`coverage-record.mjs` holds each covered function's fingerprint when the model was last confirmed against it. When one is stale, the check prints the `git log` command that shows the changes since the commit that last wrote the record.
 
 ## Bounds and what is left out
 
