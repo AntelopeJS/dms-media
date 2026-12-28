@@ -17,7 +17,7 @@ import { GetClientBaseUrl } from "@antelopejs/interface-dms/client-base-url";
 import { getMediaConfig } from "../../config";
 import { EDITABLE_IMAGE_MIMETYPES } from "../../constants";
 import { type MediaAsset, MediaAssetModel, MediaFolderModel } from "../../db";
-import { ensureDerivative, UnreadableImageError } from "../../derivatives";
+import { resolveDerivative, UnreadableImageError } from "../../derivatives";
 import { fileLink } from "../../library/links";
 import type { MediaPresetConfig } from "../../presets";
 import { signedReadUrl } from "../../read-urls";
@@ -228,18 +228,20 @@ async function requireDerivative(
   asset: MediaAsset,
   preset: MediaPresetConfig,
 ): Promise<string> {
-  return ensureDerivative(assetModel, asset, preset).catch((error: unknown) => {
-    assert(
-      !(error instanceof UnreadableImageError),
-      HTTP_UNPROCESSABLE_ENTITY,
-      "$dms_media.refusals.image_unreadable",
-    );
-    Logging.Error(`Media size '${preset.id}' of ${asset._id} failed:`, error);
-    throw new HTTPResult(
-      HTTP_SERVICE_UNAVAILABLE,
-      "This image size is temporarily unavailable",
-    );
-  });
+  return resolveDerivative(assetModel, asset, preset).catch(
+    (error: unknown) => {
+      assert(
+        !(error instanceof UnreadableImageError),
+        HTTP_UNPROCESSABLE_ENTITY,
+        "$dms_media.refusals.image_unreadable",
+      );
+      Logging.Error(`Media size '${preset.id}' of ${asset._id} failed:`, error);
+      throw new HTTPResult(
+        HTTP_SERVICE_UNAVAILABLE,
+        "This image size is temporarily unavailable",
+      );
+    },
+  );
 }
 
 function assetPath(asset: MediaAsset, presetId?: string): string {

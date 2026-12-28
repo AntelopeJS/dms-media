@@ -14,7 +14,7 @@ import {
   AUTOMATION_AUTHOR,
   DECLARED_CONTENT_AUTHOR,
 } from "../declared/records";
-import { ensureDerivative } from "../derivatives";
+import { resolveDerivative } from "../derivatives";
 import { fileLink } from "../library/links";
 import { resolvePublicOrigin } from "../routes/media/controller";
 import {
@@ -103,7 +103,7 @@ export async function createFileReadUrl(
   if (presetId) {
     const preset = requirePreset(presetId);
     assertDerivableAsset(asset);
-    storageKey = await ensureDerivative(context.assetModel, asset, preset);
+    storageKey = await resolveDerivative(context.assetModel, asset, preset);
   } else {
     assert(
       !isActiveContent(asset.mimetype),

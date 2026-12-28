@@ -298,3 +298,15 @@ export async function ensureDerivative(
   generationLocks.set(lockKey, generation);
   return generation;
 }
+
+/** The size the row at hand already names, else the one `ensureDerivative` finds or renders. */
+export async function resolveDerivative(
+  assetModel: MediaAssetModel,
+  asset: MediaAsset,
+  preset: MediaPresetConfig,
+): Promise<string> {
+  return (
+    parseDerivatives(asset)[presetCacheKey(preset)] ??
+    ensureDerivative(assetModel, asset, preset)
+  );
+}
