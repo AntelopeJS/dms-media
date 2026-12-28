@@ -1043,7 +1043,7 @@
         "label_with": "Same as folder ({visibility})"
       },
       "private": {
-        "description": "Signed-in teammates with folder access · links expire in 5 min",
+        "description": "Signed-in teammates with folder access · temporary links",
         "label": "Private"
       },
       "public": {

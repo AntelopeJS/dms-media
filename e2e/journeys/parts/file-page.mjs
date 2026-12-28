@@ -172,7 +172,7 @@ const theFileTabsEditAndShowTheFile = {
       tab.visible({ role: "radio", name: /^Same as folder/ }),
       tab.visible({ role: "radio", name: /^Public/ }),
       tab.visible({ role: "radio", name: /^Private/ }),
-      tab.shows(/links expire in 5 min/),
+      tab.shows(/with folder access · temporary links/),
       tab.shows(/Links keep working after a rename/),
     ]);
     await waitForHydration(tab, 60_000);

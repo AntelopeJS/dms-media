@@ -10,6 +10,8 @@ interface CachedPreview {
   url: string;
   /** The file's `updatedAt` the thumbnail was asked for. */
   version: string;
+  /** The read that brought it: a later read has a higher number. */
+  read: number;
   expiresAt: number;
 }
 
@@ -17,6 +19,7 @@ const cache = reactive(new Map<string, CachedPreview>());
 /** The files to ask a thumbnail for, by id, with their `updatedAt`. */
 const pending = new Map<string, string>();
 let flushTimer: ReturnType<typeof setTimeout> | undefined;
+let lastRead = 0;
 
 function isFresh(entry: CachedPreview | undefined): boolean {
   return Boolean(entry && entry.expiresAt > Date.now());
@@ -35,11 +38,15 @@ export function useMediaPreviews() {
     const ids = [...versions.keys()];
     ids.forEach((id) => pending.delete(id));
     if (ids.length === 0) return;
+    const read = ++lastRead;
     try {
       const { previews } = await api.previews(ids);
       const expiresAt = Date.now() + PREVIEW_LIFETIME_MS;
-      for (const [id, url] of Object.entries(previews))
-        cache.set(id, { url, expiresAt, version: versions.get(id) ?? "" });
+      for (const [id, url] of Object.entries(previews)) {
+        if ((cache.get(id)?.read ?? 0) > read) continue;
+        const version = versions.get(id) ?? "";
+        cache.set(id, { url, version, read, expiresAt });
+      }
     } finally {
       if (pending.size > 0) schedule();
     }

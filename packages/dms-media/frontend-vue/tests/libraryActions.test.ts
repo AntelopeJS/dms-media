@@ -45,6 +45,22 @@ it("says which files an undone move left where they are", async () => {
   ]);
 });
 
+it("says a file deleted since the move is gone when the move is undone", async () => {
+  const refused = [{ id: "photo", status: 404, message: "File not found" }];
+  const { actions, toasts } = await openLibrary(({ body }) => {
+    if (!body || !("folderId" in body)) return EMPTY_PAGE;
+    return body.folderId === "b"
+      ? { done: ["photo"], refused: [] }
+      : { done: [], refused };
+  });
+  await actions.moveAssets([mediaFile({ id: "photo", folderId: "a" })], "b");
+  await toasts[0]?.actions?.[0]?.onClick();
+  expect(toasts.map((toast) => toast.title)).toEqual([
+    "dms_media.toasts.moved_to 1 b",
+    "dms_media.toasts.already_deleted 1",
+  ]);
+});
+
 it("stars and unstars a folder a search found", async () => {
   const sent: (object | undefined)[] = [];
   const { library, actions } = await openLibrary(({ method, body }) => {
