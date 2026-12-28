@@ -1,5 +1,6 @@
 import { parseFolderAcl } from "../../acl";
 import { feedingBinding, holdsSubfolders } from "../../bindings";
+import { getMediaConfig } from "../../config";
 import type { MediaAsset, MediaFolder } from "../../db";
 import type { AssetVisibility, FolderVisibility } from "../../types";
 import {
@@ -12,6 +13,7 @@ import {
   type AssetTypeGroup,
   resolveTypeGroup,
 } from "../../library/type-groups";
+import { MAX_UPLOAD_SIZE_BYTES } from "../../validation/media.schema";
 import type { MediaRequestContext } from "./context";
 
 export interface FolderRightsDto {
@@ -158,5 +160,13 @@ export function buildAssetDto(
     starred: starredIds.has(asset._id),
     createdAt: asset.createdAt,
     updatedAt: asset.updatedAt,
+  };
+}
+
+/** What the library takes at all: every client checks an upload against it before sending. */
+export function uploadLimits() {
+  return {
+    maxUploadBytes: MAX_UPLOAD_SIZE_BYTES,
+    allowedMimetypes: [...getMediaConfig().allowedMimetypes],
   };
 }

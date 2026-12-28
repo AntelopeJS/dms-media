@@ -55,7 +55,6 @@ import {
   smartViewSchema,
   starterFoldersSchema,
 } from "../../validation/library.schema";
-import { MAX_UPLOAD_SIZE_BYTES } from "../../validation/media.schema";
 import { requireReadableAsset } from "./assets";
 import { MediaApiController } from "./controller";
 import {
@@ -71,6 +70,7 @@ import {
   buildFolderDto,
   isFolderVisible,
   listVisibleFolders,
+  uploadLimits,
 } from "./dto";
 
 const HTTP_FORBIDDEN = 403;
@@ -162,14 +162,6 @@ function searchScope(
     .map((folder) => folder._id)
     .filter((id) => context.access.readable.has(id));
   return [folderId, ...descendants];
-}
-
-/** What the library takes at all: every client checks an upload against it before sending. */
-function uploadLimits() {
-  return {
-    maxUploadBytes: MAX_UPLOAD_SIZE_BYTES,
-    allowedMimetypes: [...getMediaConfig().allowedMimetypes],
-  };
 }
 
 export class MediaLibraryController extends MediaApiController {
