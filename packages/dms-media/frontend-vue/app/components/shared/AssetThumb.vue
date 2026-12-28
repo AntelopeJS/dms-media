@@ -6,17 +6,24 @@ const props = withDefaults(
     asset: MediaAsset;
     size?: "xs" | "sm" | "md" | "lg" | "fill";
     fit?: "cover" | "contain";
+    /** Whether the thumbnail is not asked for yet. */
+    isHeld?: boolean;
   }>(),
-  { size: "md", fit: "cover" },
+  { size: "md", fit: "cover", isHeld: false },
 );
 
 const previews = useMediaPreviews();
 /** The URL that did not load; the file's next thumbnail has another one. */
 const failedSource = ref<string>();
 
-onMounted(() => previews.request([props.asset]));
-watch([() => props.asset.id, () => props.asset.updatedAt], () =>
-  previews.request([props.asset]),
+function request(): void {
+  if (!props.isHeld) previews.request([props.asset]);
+}
+
+onMounted(request);
+watch(
+  [() => props.asset.id, () => props.asset.updatedAt, () => props.isHeld],
+  request,
 );
 
 const source = computed(() => {

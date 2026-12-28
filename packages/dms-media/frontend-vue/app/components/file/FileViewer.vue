@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useIntersectionObserver } from "@vueuse/core";
 import type { MediaAsset } from "../../types/media";
 import AssetThumb from "../shared/AssetThumb.vue";
 
@@ -10,6 +11,32 @@ const { t } = useI18n();
 const content = useShownContent(() => props.asset);
 const filmstrip = useTemplateRef<HTMLElement>("filmstrip");
 const VIEWER_HEIGHT_VH = 60;
+/** The filmstrip's thumbnails are asked for this many at a time, what one request takes: scrolling through all of them sends no more requests than asking for all at once. */
+const THUMB_BLOCK_SIZE = 100;
+/** How far past each end of the filmstrip a thumbnail is asked for, so that it is there before it scrolls into view. */
+const FILMSTRIP_MARGIN = "0px 300%";
+/** The files whose thumbnail came near the visible part of the filmstrip, with the rest of their blocks. */
+const nearIds = reactive(new Set<string>());
+
+function rememberNear(entries: IntersectionObserverEntry[]): void {
+  for (const { isIntersecting, target } of entries) {
+    const id = target.getAttribute("data-id");
+    const index = props.siblings.findIndex((sibling) => sibling.id === id);
+    if (!isIntersecting || index < 0) continue;
+    const start = index - (index % THUMB_BLOCK_SIZE);
+    for (const near of props.siblings.slice(start, start + THUMB_BLOCK_SIZE))
+      nearIds.add(near.id);
+  }
+}
+
+const { isSupported: canHold } = useIntersectionObserver(
+  () =>
+    props.siblings.length > 1
+      ? [...(filmstrip.value?.querySelectorAll<HTMLElement>("[data-id]") ?? [])]
+      : [],
+  rememberNear,
+  { root: filmstrip, rootMargin: FILMSTRIP_MARGIN },
+);
 
 const reservedPhotoSize = computed(() => {
   const { width, height, typeGroup } = props.asset;
@@ -123,7 +150,11 @@ watch(
         :aria-current="sibling.id === asset.id"
         @click="emit('open', sibling.id)"
       >
-        <AssetThumb :asset="sibling" size="md" />
+        <AssetThumb
+          :asset="sibling"
+          size="md"
+          :is-held="canHold && !nearIds.has(sibling.id)"
+        />
       </UButton>
     </div>
   </div>
