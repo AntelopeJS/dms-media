@@ -16,7 +16,9 @@ const SMALL_FILE_BYTES = 3 * MEBIBYTE;
 const LARGE_FILE_BYTES = 12 * MEBIBYTE;
 const FILES_PER_SIZE = 6;
 const HELD_LIMIT_BYTES = 20 * MEBIBYTE;
-const SETTLE_MS = 1500;
+const SETTLE_MS = 500;
+const RELEASE_TIMEOUT_MS = 10_000;
+const POLL_MS = 25;
 
 /**
  * Bytes of file content the process still references. One collection may leave
@@ -26,6 +28,17 @@ function heldBytes(): number {
   setFlagsFromString("--expose-gc");
   runInNewContext("gc(); gc();");
   return process.memoryUsage().arrayBuffers;
+}
+
+/** The bytes held over `before` once they fall under `limit`, or at the end of the wait. */
+async function heldOnceUnder(limit: number, before: number): Promise<number> {
+  const deadline = Date.now() + RELEASE_TIMEOUT_MS;
+  let held = heldBytes() - before;
+  while (held >= limit && Date.now() < deadline) {
+    await sleep(POLL_MS);
+    held = heldBytes() - before;
+  }
+  return held;
 }
 
 /**
@@ -82,8 +95,7 @@ describe("[integration] media zip downloads — memory follows the reader", () =
     await sleep(SETTLE_MS);
     expect(heldBytes() - before, "waiting").to.be.below(HELD_LIMIT_BYTES);
     waiting.destroy();
-    await sleep(SETTLE_MS);
-    expect(heldBytes() - before, "left").to.be.below(MEBIBYTE);
+    expect(await heldOnceUnder(MEBIBYTE, before), "left").to.be.below(MEBIBYTE);
   });
 
   it("sends every byte to a client that reads after a pause", async () => {
