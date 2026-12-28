@@ -170,6 +170,8 @@ export interface AssetDetails {
   folder: MediaFolder;
   path: PathSegment[];
   uploadedBy: string | null;
+  /** The delivery sizes as the configuration orders them; `fit` is unset where it names none. */
+  presets: PresetFrame[];
 }
 
 export interface PresignResponse {
@@ -179,11 +181,15 @@ export interface PresignResponse {
   headers: Record<string, string>;
 }
 
-export interface DeliveryPreset {
+/** What a delivery size makes of an image's frame. */
+export interface PresetFrame {
   id: string;
   width?: number;
   height?: number;
   fit?: string;
+}
+
+export interface DeliveryPreset extends PresetFrame {
   format?: string;
   quality?: number;
   cacheKey: string;

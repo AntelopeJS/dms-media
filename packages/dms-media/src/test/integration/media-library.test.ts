@@ -9,6 +9,7 @@ import {
 } from "../helpers/assets";
 import { createdBody, readBody } from "../helpers/bodies";
 import { authorizedClient } from "../helpers/http";
+import { withMediaConfig } from "../helpers/media-config";
 import { ensureOwnerSession } from "../helpers/owner";
 
 const HTTP_OK = 200;
@@ -231,6 +232,22 @@ function describeSearchAndDetails(): void {
         response.data.path.map((entry: { name: string }) => entry.name),
       ).to.deep.equal(["Library spec", "Oak shots"]);
       expect(response.data.uploadedBy).to.equal("Test Owner");
+    });
+
+    it("gives an asset's details the shape of each delivery size, in the configured order", async () => {
+      const response = await withMediaConfig(
+        {
+          presets: [
+            { id: "wide", width: 1600, fit: "inside", format: "webp" },
+            { id: "card", width: 400, height: 300, quality: 80 },
+          ],
+        },
+        () => client.get(`/api/media/assets/${ids["oak-a.png"]}/details`),
+      );
+      expect(response.data.presets).to.deep.equal([
+        { id: "wide", width: 1600, fit: "inside" },
+        { id: "card", width: 400, height: 300 },
+      ]);
     });
 
     it("serves the file page information list and tab counts", async () => {

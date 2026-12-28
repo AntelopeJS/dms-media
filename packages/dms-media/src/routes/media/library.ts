@@ -361,6 +361,9 @@ export class MediaLibraryController extends MediaApiController {
         .filter((entry) => entry !== undefined)
         .map((entry) => ({ id: entry._id, name: entry.name })),
       uploadedBy: uploader ? uploader.name || uploader.email : null,
+      presets: [...getMediaConfig().presets.values()].map(
+        ({ id, width, height, fit }) => ({ id, width, height, fit }),
+      ),
     };
   }
 
