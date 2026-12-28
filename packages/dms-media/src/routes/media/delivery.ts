@@ -29,7 +29,7 @@ import {
 import { resolveFolderReader } from "./folder-reader";
 import { isActiveContent } from "./delivery-headers";
 import { openPublicCors, streamStoredFile } from "./delivery-stream";
-import { resolveEffectiveVisibility } from "./dto";
+import { buildDerivativePath, resolveEffectiveVisibility } from "./dto";
 
 const HTTP_FOUND = 302;
 const HTTP_UNAUTHORIZED = 401;
@@ -157,15 +157,17 @@ function redirectTo(
   return ctx.response;
 }
 
+function isRequestedPath(ctx: RequestContext, path: string): boolean {
+  return safeDecode(ctx.url.pathname) === safeDecode(path);
+}
+
 /** Sends a link with a stale file name to the asset's canonical URL. */
 function canonicalRedirect(
   ctx: RequestContext,
   canonicalPath: string,
   isPublic: boolean,
 ): HTTPResult | undefined {
-  if (safeDecode(ctx.url.pathname) === safeDecode(canonicalPath)) {
-    return undefined;
-  }
+  if (isRequestedPath(ctx, canonicalPath)) return undefined;
   if (isPublic) openPublicCors(ctx.response);
   return redirectTo(ctx, canonicalPath, PUBLIC_REDIRECT_CACHE_CONTROL);
 }
@@ -280,6 +282,7 @@ async function deliverAsset(
   });
 }
 
+/** Delivers a size under the file's own name, or under the name the file page links it by. */
 async function deliverDerivativeOf(
   ctx: RequestContext,
   { asset, assetModel, isPublic }: DeliverableAsset,
@@ -287,12 +290,14 @@ async function deliverDerivativeOf(
 ): Promise<HTTPResult> {
   const preset = requirePreset(presetId);
   assertDerivableAsset(asset);
-  const redirect = canonicalRedirect(
-    ctx,
-    assetPath(asset, preset.id),
-    isPublic,
-  );
-  if (redirect) return redirect;
+  if (!isRequestedPath(ctx, buildDerivativePath(asset, preset))) {
+    const redirect = canonicalRedirect(
+      ctx,
+      assetPath(asset, preset.id),
+      isPublic,
+    );
+    if (redirect) return redirect;
+  }
   const derivativeKey = await requireDerivative(assetModel, asset, preset);
   return redirectToStorage(ctx, derivativeKey, asset.storage, isPublic);
 }

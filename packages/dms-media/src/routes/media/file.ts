@@ -8,7 +8,6 @@ import type { BlockText } from "@antelopejs/interface-dms/base/types";
 import type { MediaAsset, MediaFolder } from "../../db";
 import { MEDIA_ROUTES } from "../../library/links";
 import { DEFAULT_PRESETS, type MediaPresetConfig } from "../../presets";
-import { derivativeFilename } from "../../derivatives";
 import { composedText, numberParam } from "../../library/composed-text";
 import {
   isDescribableImage,
@@ -17,7 +16,11 @@ import {
 import { GetPermissionId } from "@antelopejs/interface-dms/page";
 import { OWNER_WILDCARD_PERMISSION } from "../../constants";
 import { MediaPresetsPage } from "../../pages/manage";
-import { buildDeliveryPath, resolveEffectiveVisibility } from "./dto";
+import {
+  buildDeliveryPath,
+  buildDerivativePath,
+  resolveEffectiveVisibility,
+} from "./dto";
 import { resolveReadableFile } from "./folder-reader";
 import { MediaApiController } from "./controller";
 
@@ -104,7 +107,7 @@ export function buildDeliveryLinks(
     ...deliveryRow(
       preset.id,
       presetLabel(preset),
-      `/media/${asset._id}/${preset.id}/${encodeURIComponent(derivativeFilename(asset, preset))}`,
+      buildDerivativePath(asset, preset),
       origin,
     ),
     detail: presetSize(preset),

@@ -2,6 +2,8 @@ import { parseFolderAcl } from "../../acl";
 import { feedingBinding, holdsSubfolders } from "../../bindings";
 import { getMediaConfig } from "../../config";
 import type { MediaAsset, MediaFolder } from "../../db";
+import { derivativeFilename } from "../../derivatives";
+import type { MediaPresetConfig } from "../../presets";
 import type { AssetVisibility, FolderVisibility } from "../../types";
 import {
   bindingAccepts,
@@ -135,6 +137,14 @@ export function resolveEffectiveVisibility(
 
 export function buildDeliveryPath(asset: MediaAsset): string {
   return `/media/${asset._id}/${encodeURIComponent(asset.name)}`;
+}
+
+/** The path the file page links a size by: it ends with the extension of the format it serves. */
+export function buildDerivativePath(
+  asset: MediaAsset,
+  preset: MediaPresetConfig,
+): string {
+  return `/media/${asset._id}/${preset.id}/${encodeURIComponent(derivativeFilename(asset, preset))}`;
 }
 
 export function buildAssetDto(
