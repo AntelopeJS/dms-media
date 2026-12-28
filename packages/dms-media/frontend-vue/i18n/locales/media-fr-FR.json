@@ -1043,7 +1043,7 @@
         "label_with": "Comme le dossier ({visibility})"
       },
       "private": {
-        "description": "Membres connectés avec accès au dossier · liens valables 5 min",
+        "description": "Membres connectés avec accès au dossier · liens temporaires",
         "label": "Privé"
       },
       "public": {
