@@ -68,23 +68,23 @@
     "lint:design": "pnpm --dir frontend-vue -s run lint:design"
   },
   "dependencies": {
-    "@antelopejs/interface-api": "~0.4.0",
-    "@antelopejs/interface-api-util": "~0.4.0",
+    "@antelopejs/interface-api": "~0.5.0",
+    "@antelopejs/interface-api-util": "~0.5.1",
     "@antelopejs/interface-core": "~0.5.2",
-    "@antelopejs/interface-database": "~0.4.6",
-    "@antelopejs/interface-database-decorators": "~0.6.0",
-    "@antelopejs/interface-dms": "~0.23.0",
+    "@antelopejs/interface-database": "~0.5.0",
+    "@antelopejs/interface-database-decorators": "~0.7.0",
+    "@antelopejs/interface-dms": "~0.24.0",
     "@antelopejs/interface-dms-media": "workspace:~",
-    "@antelopejs/interface-file-storage": "~0.1.10",
+    "@antelopejs/interface-file-storage": "~0.2.0",
     "node-cron": "^4.2.1",
     "sharp": "^0.35.0",
     "zod": "^4.5.0"
   },
   "devDependencies": {
     "@antelopejs/core": "~1.27.0",
-    "@antelopejs/dms": "~0.33.0",
-    "@antelopejs/dms-frontend": "~0.15.0",
-    "@antelopejs/interface-data-api": "~0.9.2",
+    "@antelopejs/dms": "~0.34.0",
+    "@antelopejs/dms-frontend": "~0.16.0",
+    "@antelopejs/interface-data-api": "~0.10.0",
     "@antelopejs/tooling-configs": "~0.13.0",
     "@types/chai": "^5.0.0",
     "@types/mocha": "^10",
@@ -100,7 +100,7 @@
     "typescript": "^6.0.3"
   },
   "optionalDependencies": {
-    "@antelopejs/interface-dms-automation": "~0.7.5"
+    "@antelopejs/interface-dms-automation": "~0.8.0"
   },
   "engines": {
     "node": ">=24"
