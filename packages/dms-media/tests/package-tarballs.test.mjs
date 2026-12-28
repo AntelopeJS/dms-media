@@ -125,6 +125,17 @@ void test("the interface tarball ships its build, and its declarations export th
       ).test(declarations),
   );
   assert.deepEqual(missing, []);
+  const functions = [
+    ...declarations.matchAll(/^export declare function (\w+)/gm),
+  ].map((match) => match[1]);
+  const documented = [
+    ...declarations.matchAll(/\*\/\nexport declare function (\w+)/g),
+  ].map((match) => match[1]);
+  assert.deepEqual(
+    documented,
+    functions,
+    "an editor shows the TSDoc of every function",
+  );
 });
 
 void test("the README compatibility table names the interface ranges the module packs, and the interface range takes the tree's interface up to the next minor", () => {
