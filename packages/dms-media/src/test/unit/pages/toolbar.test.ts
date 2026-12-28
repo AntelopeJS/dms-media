@@ -8,6 +8,8 @@ import { PageMetadata } from "@antelopejs/interface-dms/page";
 import { MEDIA_LIBRARY_TOPIC } from "../../../constants";
 import { isObject } from "../../../guards";
 import { MediaActivityPage } from "../../../pages/activity";
+import { MediaFilePage } from "../../../pages/file";
+import { MediaFilesPage } from "../../../pages/files";
 import { MediaOverviewPage } from "../../../pages/overview";
 import { mediaPageToolbar } from "../../../pages/toolbar";
 import { MediaUploadsPage } from "../../../pages/uploads";
@@ -18,6 +20,9 @@ const LIVE_PAGES = {
   activity: MediaActivityPage,
   uploads: MediaUploadsPage,
 };
+
+/** The pages without a Direct / Pause control. */
+const PAGES_WITHOUT_TOOLBAR = { library: MediaFilesPage, file: MediaFilePage };
 
 type LivePage = (typeof LIVE_PAGES)[keyof typeof LIVE_PAGES];
 
@@ -86,6 +91,12 @@ describe("[unit] pages — toolbar", () => {
       expect(live?.maxRate).to.be.greaterThan(0);
     }
   });
+
+  for (const [name, page] of Object.entries(PAGES_WITHOUT_TOOLBAR)) {
+    it(`holds the reads of a hidden ${name} tab, out of reach of the other pages' Pause`, () => {
+      expect(GetMetadata(page, PageMetadata).pageInfo?.live).to.deep.equal({});
+    });
+  }
 
   for (const [name, page] of Object.entries(LIVE_PAGES)) {
     it(`puts the toolbar first on the ${name} page`, () => {
