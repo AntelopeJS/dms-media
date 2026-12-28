@@ -28,11 +28,16 @@ function heldBytes(): number {
   return process.memoryUsage().arrayBuffers;
 }
 
-/** Asks for a zip and answers its response before anything reads the body. */
+/**
+ * Asks for a zip and answers its response before anything reads the body. The
+ * connection is new: a mock of another suite keeps the calls it saw, and with
+ * them the connection of their request and the last response sent on it.
+ */
 function openZip(folderId: string, token: string): Promise<IncomingMessage> {
   return new Promise((resolve, reject) => {
     request(`${getBaseUrl()}/api/media/folders/${folderId}/zip`, {
       method: "POST",
+      agent: false,
       headers: {
         Authorization: `Bearer ${token}`,
         "x-antelopejs-namespace": "default",
