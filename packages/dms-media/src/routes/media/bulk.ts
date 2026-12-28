@@ -19,6 +19,7 @@ import {
   portableName,
   uniqueEntryName,
   zipArchive,
+  type ZipContent,
   type ZipSource,
 } from "../../library/zip";
 import {
@@ -174,12 +175,11 @@ async function loadFolderZipEntries(
 }
 
 /**
- * Checksums a file before its bytes are sent. A small file stays in memory; a
- * larger one is read again, so a slow download never holds a whole file.
+ * Checksums a small file before its bytes are sent, and keeps it in memory. A
+ * larger one is read once, while it is sent, so a slow download never holds a
+ * whole file.
  */
-async function zipContent(
-  asset: MediaAsset,
-): Promise<Pick<ZipSource, "size" | "crc" | "open">> {
+async function zipContent(asset: MediaAsset): Promise<ZipContent> {
   const { storageKey, storage } = asset;
   if (asset.size <= MAX_ZIP_BUFFERED_BYTES) {
     const bytes = await downloadStorageBytes(storageKey, storage);
@@ -189,15 +189,7 @@ async function zipContent(
       open: () => Promise.resolve([bytes]),
     };
   }
-  const read = async (): Promise<AsyncIterable<Buffer>> =>
-    (await ReadFile(storageKey, storage)).body;
-  let size = 0;
-  let crc = 0;
-  for await (const chunk of await read()) {
-    size += chunk.length;
-    crc = crc32(chunk, crc);
-  }
-  return { size, crc, open: read };
+  return { open: async () => (await ReadFile(storageKey, storage)).body };
 }
 
 async function* zipSources(entries: ZipEntry[]): AsyncGenerator<ZipSource> {
