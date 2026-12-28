@@ -3,6 +3,7 @@ import type { MediaAsset, MediaFolder } from "../db";
 import { loadMimetypeTotals, totalsByTypeGroup } from "../library/asset-totals";
 import {
   loadAssetsById,
+  loadSearchFields,
   loadSortFields,
   pageAssets,
   sumStoredBytes,
@@ -108,7 +109,7 @@ export async function searchFiles(
 ): Promise<SearchPage> {
   if (searchWords(query.q).length === 0)
     return { assets: [], total: 0, matchedOn: new Map() };
-  const rows = await loadSortFields(context.assetModel, scope, []);
+  const rows = await loadSearchFields(context.assetModel, scope, []);
   const hits = searchAssets(rows, query.q, (row) =>
     folderPathName(context, context.foldersById.get(row.folderId)),
   );
