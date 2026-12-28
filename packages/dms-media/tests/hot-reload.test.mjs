@@ -210,12 +210,16 @@ const registrationIdSchema = z.union([
 ]);
 const registeredSchema = z.map(
   registrationIdSchema,
-  z.object({ module: z.string().optional(), owner: z.string().optional() }),
+  z.object({
+    context: z
+      .object({ module: z.string().optional(), owner: z.string().optional() })
+      .optional(),
+  }),
 );
 const brandSchema = z.object({ identity: z.string() });
 const proxySchema = z.object({ registered: registeredSchema });
 const runtimeSchema = z.object({ registeringProxies: z.set(z.unknown()) });
-const topicPairSchema = z.tuple([z.string(), z.string()]);
+const topicPairSchema = z.tuple([z.string(), z.string()]).rest(z.unknown());
 const loginAnswerSchema = z.object({ access_token: z.string() });
 const treeAnswerSchema = z.object({
   folders: z.array(z.object({ name: z.string() })),
@@ -230,8 +234,9 @@ const treeAnswerSchema = z.object({
  */
 
 /**
- * The entries of every registering proxy: interface-core 0.2 keeps each
- * registering proxy's entries on the proxy.
+ * The entries of every registering proxy: interface-core 0.5.7 keeps each
+ * registering proxy's entries on the proxy, with who registered them in
+ * their context.
  *
  * @returns {Registration[]}
  */
@@ -246,7 +251,8 @@ function registeringEntries() {
       Object.getOwnPropertyDescriptor(proxy, PROXY_BRAND)?.value,
     );
     for (const [id, entry] of proxySchema.parse(proxy).registered) {
-      entries.push({ identity, id, module: entry.module, owner: entry.owner });
+      const { module, owner } = entry.context ?? {};
+      entries.push({ identity, id, module, owner });
     }
   }
   return entries;
@@ -258,10 +264,10 @@ function findEntry(id) {
 }
 
 /**
- * A page topic registers under its [page, topic] pair, serialized.
+ * A page topic registers under its page, its topic and its module, serialized.
  *
  * @param {Registration["id"] | undefined} id
- * @returns {[string, string] | undefined}
+ * @returns {z.infer<typeof topicPairSchema> | undefined}
  */
 function pageTopicPair(id) {
   if (!isString(id) || !id.startsWith("[")) return undefined;

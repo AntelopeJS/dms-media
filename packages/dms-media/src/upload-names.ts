@@ -1,7 +1,7 @@
 import { comparableName } from "./validation/media.schema";
 
 const EXTENSION_SEPARATOR = ".";
-const COPY_SUFFIX = /^(.*) \((\d+)\)$/;
+const COPY_SUFFIX = /^(.*) \((\d{1,9})\)$/;
 const FIRST_COPY_NUMBER = 2;
 
 interface NameParts {

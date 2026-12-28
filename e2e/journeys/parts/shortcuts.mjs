@@ -463,6 +463,22 @@ const theDetailsDrawerStepsThroughTheFiles = {
     await ctx.verify("its next button steps too", [
       tab.shows(/b\.png[\s\S]*2 of 3/, { timeoutMs: 10_000 }),
     ]);
+    await tab.press("Escape");
+    await tab.visible(
+      { role: "dialog", name: "Details" },
+      { hidden: true, timeoutMs: 10_000 },
+    );
+    const back = await tab.page
+      .waitForFunction(
+        () => document.activeElement?.getAttribute("role") === "option",
+        undefined,
+        { timeout: 10_000 },
+      )
+      .then(() => true)
+      .catch(() => false);
+    await ctx.verify("closing it gives the focus back to the files", [
+      { name: "a file has the focus", pass: back, detail: String(back) },
+    ]);
   },
 };
 

@@ -33,6 +33,18 @@ describe("[unit] upload rules — free names and accepted types", () => {
     ).to.deep.equal(["shot (3).png", "notes (2)"]);
   });
 
+  it("numbers a copy of a name that ends in a number too long to count from", () => {
+    const longest = "x (999999999).jpg";
+    const tooLong = "x (9007199254740992).jpg";
+    expect(
+      suggestFreeNames([longest, tooLong], [longest, tooLong, tooLong]),
+    ).to.deep.equal([
+      "x (1000000000).jpg",
+      "x (9007199254740992) (2).jpg",
+      "x (9007199254740992) (3).jpg",
+    ]);
+  });
+
   it("matches mimetypes exactly or by prefix, ignoring case and parameters", () => {
     expect(mimetypeMatches("IMAGE/PNG", ["image/*"])).to.equal(true);
     expect(
