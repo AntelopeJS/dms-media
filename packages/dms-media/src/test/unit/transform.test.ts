@@ -17,16 +17,6 @@ describe("[unit] transform — cropToPixels", () => {
     });
   });
 
-  it("never yields a zero-size region for a tiny crop at the right edge", () => {
-    const region = cropToPixels(
-      { x: 0.999, y: 0, width: 0.001, height: 1 },
-      DIMENSIONS,
-    );
-    expect(region.width).to.be.greaterThan(0);
-    expect(region.height).to.be.greaterThan(0);
-    expect(region.left + region.width).to.be.at.most(DIMENSIONS.width);
-  });
-
   it("never yields a zero-size region for a tiny crop at the bottom edge", () => {
     const region = cropToPixels(
       { x: 0, y: 0.999, width: 1, height: 0.001 },

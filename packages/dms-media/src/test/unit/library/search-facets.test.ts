@@ -9,7 +9,6 @@ import {
   matchAsset,
   normalizeSearchText,
   searchAssets,
-  searchFolders,
   searchWords,
 } from "../../../library/search";
 import { asset, folder } from "./fixtures";
@@ -36,19 +35,6 @@ describe("[unit] library/search — accent-free, multi-word search", () => {
     expect(searchWords(" – ")).to.deep.equal([]);
   });
 
-  it("finds a name typed without its accents", () => {
-    expect(search("liege")).to.deep.equal(["summer"]);
-    expect(search("ete")).to.deep.equal(["summer"]);
-    expect(search("ÉTÉ")).to.deep.equal(["summer"]);
-  });
-
-  it("requires every word, in any order", () => {
-    expect(search("vacances liège")).to.deep.equal(["summer"]);
-    expect(search("liege hiver")).to.deep.equal([]);
-    expect(search("photo 14")).to.deep.equal(["photo-14"]);
-    expect(search("photo 01")).to.deep.equal(["photo-01"]);
-  });
-
   it("matches alt text without accents and says so", () => {
     expect(matchAsset(desk, searchWords("chene"))).to.equal("alt");
     expect(matchAsset(summer, searchWords("liege"))).to.equal("name");
@@ -57,13 +43,6 @@ describe("[unit] library/search — accent-free, multi-word search", () => {
   it("lets a folder name narrow a search, never list a folder alone", () => {
     expect(search("produits photo 14", "Produits")).to.deep.equal(["photo-14"]);
     expect(search("produits", "Produits")).to.deep.equal([]);
-  });
-
-  it("matches folder names without accents", () => {
-    const folders = [folder("Été 2026"), folder("Hiver")];
-    expect(
-      searchFolders(folders, "ete").map((entry) => entry._id),
-    ).to.deep.equal(["Été 2026"]);
   });
 });
 

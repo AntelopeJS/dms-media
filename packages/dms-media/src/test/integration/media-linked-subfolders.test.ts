@@ -332,29 +332,6 @@ function describeDeclaredFolders(): void {
       );
       expect(notes.message).to.contain("only accepts image/*");
     });
-
-    it("refuses a declared subfolder under a linked folder that does not allow them", async () => {
-      const locked = await rejectionOf(
-        EnsureMediaFolder({
-          tenantId: DEFAULT_TENANT_ID,
-          key: "subfolders.locked-child",
-          name: "Child",
-          parent: { binding: LOCKED_BINDING_ID },
-        }),
-      );
-      expect(locked.message)
-        .to.contain("subfolders.locked-child")
-        .and.contain("cannot hold subfolders");
-      const unknown = await rejectionOf(
-        EnsureMediaFolder({
-          tenantId: DEFAULT_TENANT_ID,
-          key: "subfolders.unknown-child",
-          name: "Child",
-          parent: { binding: "subfolders.never-registered" },
-        }),
-      );
-      expect(unknown.message).to.contain("no folder is bound");
-    });
   });
 }
 

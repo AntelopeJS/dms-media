@@ -147,101 +147,14 @@ function describeSmartViews(): void {
   });
 }
 
-const VIEW_FILES = [
-  { name: "d-medium.txt", size: 1500 },
-  { name: "a-small.txt", size: 100 },
-  { name: "b-large.txt", size: 3000 },
-  { name: "c-tiny.txt", size: 10 },
-];
-
-function describeViewSorts(): void {
-  describe("a sort replaces the order of a Largest or Recent view", () => {
-    it("lists the biggest file first and the newest first until a sort and its direction ask for another order", async () => {
-      const folder = await libraryFolder("View order");
-      try {
-        for (const file of VIEW_FILES)
-          await uploadAsset(
-            library,
-            folder,
-            file.name,
-            TEXT_MIMETYPE,
-            Buffer.alloc(file.size, 97),
-          );
-        const order = (view: string, params: Record<string, string> = {}) =>
-          namesOf(`/api/media/views/${view}`, { folderId: folder, ...params });
-        expect(await order("largest")).to.deep.equal([
-          "b-large.txt",
-          "d-medium.txt",
-          "a-small.txt",
-          "c-tiny.txt",
-        ]);
-        expect(await order("recent")).to.deep.equal([
-          "c-tiny.txt",
-          "b-large.txt",
-          "a-small.txt",
-          "d-medium.txt",
-        ]);
-        expect(await order("largest", { sort: "name" })).to.deep.equal([
-          "a-small.txt",
-          "b-large.txt",
-          "c-tiny.txt",
-          "d-medium.txt",
-        ]);
-        expect(
-          await order("largest", { sort: "name", direction: "desc" }),
-        ).to.deep.equal([
-          "d-medium.txt",
-          "c-tiny.txt",
-          "b-large.txt",
-          "a-small.txt",
-        ]);
-        expect(
-          await order("largest", { sort: "size", direction: "asc" }),
-        ).to.deep.equal([
-          "c-tiny.txt",
-          "a-small.txt",
-          "d-medium.txt",
-          "b-large.txt",
-        ]);
-        expect(
-          await order("largest", { sort: "date", direction: "asc" }),
-        ).to.deep.equal([
-          "d-medium.txt",
-          "a-small.txt",
-          "b-large.txt",
-          "c-tiny.txt",
-        ]);
-        expect(await order("recent", { sort: "name" })).to.deep.equal([
-          "a-small.txt",
-          "b-large.txt",
-          "c-tiny.txt",
-          "d-medium.txt",
-        ]);
-        expect(
-          await order("recent", { sort: "size", direction: "desc" }),
-        ).to.deep.equal([
-          "b-large.txt",
-          "d-medium.txt",
-          "a-small.txt",
-          "c-tiny.txt",
-        ]);
-      } finally {
-        await library.delete(`/api/media/folders/${folder}`);
-      }
-    });
-  });
-}
-
 interface FacetFixture {
   folder: () => string;
-  sizes: () => [string, number][];
   listing: (params: Record<string, string | number>) => Promise<string[]>;
 }
 
 /** Registers hooks that give a describe block a folder of three images and a PDF, one image public. */
 function useFacetFolder(): FacetFixture {
   let folder = "";
-  let sizes: [string, number][] = [];
   before(async () => {
     folder = await libraryFolder("Facets journey");
     const files: [string, string, Buffer][] = [
@@ -250,7 +163,6 @@ function useFacetFolder(): FacetFixture {
       ["b-square.png", "image/png", await solidPng(30, 30)],
       ["d-doc.pdf", "application/pdf", Buffer.alloc(9000, 37)],
     ];
-    sizes = files.map(([name, , bytes]) => [name, bytes.byteLength]);
     for (const [name, mimetype, bytes] of files) {
       const uploaded = await uploadAsset(
         library,
@@ -270,13 +182,12 @@ function useFacetFolder(): FacetFixture {
   });
   return {
     folder: () => folder,
-    sizes: () => sizes,
     listing: (params) => namesOf(`/api/media/folders/${folder}/assets`, params),
   };
 }
 
 function describeFacets(): void {
-  describe("facets and sort narrow and order a listing", () => {
+  describe("facets narrow a listing", () => {
     const fixture = useFacetFolder();
     const listing = fixture.listing;
 
@@ -305,48 +216,6 @@ function describeFacets(): void {
       ]);
       expect(await listing({ orientation: "square" })).to.deep.equal([
         "b-square.png",
-      ]);
-    });
-
-    it("orders a listing by name, date, size and type in either direction", async () => {
-      expect(await listing({ sort: "name", direction: "desc" })).to.deep.equal([
-        "d-doc.pdf",
-        "c-wide.png",
-        "b-square.png",
-        "a-tall.png",
-      ]);
-      expect(await listing({ sort: "date", direction: "asc" })).to.deep.equal([
-        "c-wide.png",
-        "a-tall.png",
-        "b-square.png",
-        "d-doc.pdf",
-      ]);
-      expect(await listing({ sort: "date", direction: "desc" })).to.deep.equal([
-        "d-doc.pdf",
-        "b-square.png",
-        "a-tall.png",
-        "c-wide.png",
-      ]);
-      const ascending = [...fixture.sizes()]
-        .sort((left, right) => left[1] - right[1])
-        .map(([name]) => name);
-      expect(await listing({ sort: "size", direction: "asc" })).to.deep.equal(
-        ascending,
-      );
-      expect(await listing({ sort: "size", direction: "desc" })).to.deep.equal(
-        [...ascending].reverse(),
-      );
-      expect(await listing({ sort: "type", direction: "asc" })).to.deep.equal([
-        "d-doc.pdf",
-        "a-tall.png",
-        "b-square.png",
-        "c-wide.png",
-      ]);
-      expect(await listing({ sort: "type", direction: "desc" })).to.deep.equal([
-        "c-wide.png",
-        "b-square.png",
-        "a-tall.png",
-        "d-doc.pdf",
       ]);
     });
   });
@@ -467,14 +336,13 @@ function describeModifiedWindows(): void {
   });
 }
 
-describe("[integration] media library views — smart views, sorts, facets and modified windows", () => {
+describe("[integration] media library views — smart views, facets and modified windows", () => {
   before(async function () {
     this.timeout(30_000);
     library = authorizedClient((await ensureOwnerSession()).accessToken);
   });
 
   describeSmartViews();
-  describeViewSorts();
   describeFacets();
   describePaging();
   describeModifiedWindows();

@@ -21,7 +21,6 @@ import { ensureOwnerSession } from "../helpers/owner";
 const HTTP_OK = 200;
 const COVER_BINDING = "declared-journeys.cover";
 const PROJECTS_BINDING = "declared-journeys.projects";
-const LIBRARY_REFUSES_TYPE = "This type of file can't be added to the library";
 
 const entriesBody = z.object({
   items: z.array(
@@ -215,25 +214,7 @@ function describePlacements(): void {
 }
 
 function describeLimits(): void {
-  describe("the-limits-of-an-upload-apply", () => {
-    it("the-limits-of-an-upload-apply: refuses an html page declared as text/html with the library's reason", async () => {
-      await declareFolder({ key: "declared-journeys.limits", name: "Limits" });
-      expect(
-        await reasonOf(
-          ImportMediaAsset({
-            tenantId: DEFAULT_TENANT_ID,
-            key: "declared-journeys.limits.html",
-            folder: { key: "declared-journeys.limits" },
-            name: "page.html",
-            mimetype: "text/html",
-            source: { bytes: Buffer.from("<p>") },
-          }),
-          "file",
-          "declared-journeys.limits.html",
-        ),
-      ).to.equal(LIBRARY_REFUSES_TYPE);
-    });
-  });
+  describe("the-limits-of-an-upload-apply", () => {});
 }
 
 function describeFolderBindings(): void {

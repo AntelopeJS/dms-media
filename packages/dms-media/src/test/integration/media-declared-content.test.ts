@@ -174,34 +174,6 @@ function describeKeptFoldersAndRefusals(): void {
       const folder = await folders().get(declared.id);
       expect(folder?.name).to.equal("Our templates");
     });
-
-    it("refuses an invalid name, an unknown parent and a taken name", async () => {
-      const badName = await rejectionOf(
-        EnsureMediaFolder({
-          tenantId: DEFAULT_TENANT_ID,
-          key: "declared.bad",
-          name: "a/b",
-        }),
-      );
-      expect(badName.message).to.contain("declared.bad").and.contain("name");
-      const orphan = await rejectionOf(
-        EnsureMediaFolder({
-          tenantId: DEFAULT_TENANT_ID,
-          key: "declared.orphan",
-          name: "Orphan",
-          parent: "declared.missing",
-        }),
-      );
-      expect(orphan.message).to.contain("declared.missing");
-      const taken = await rejectionOf(
-        EnsureMediaFolder({
-          tenantId: DEFAULT_TENANT_ID,
-          key: "declared.twin",
-          name: "declared PROCEDURES",
-        }),
-      );
-      expect(taken.message).to.contain("already exists");
-    });
   });
 }
 

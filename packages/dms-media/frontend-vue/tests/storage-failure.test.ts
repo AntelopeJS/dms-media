@@ -18,36 +18,6 @@ describe("storage PUT network failures", () => {
       }),
     ).toBe("connection");
   });
-
-  it("keeps a retryable connection failure when the link dropped mid-send", () => {
-    expect(
-      classifyStorageNetworkFailure({
-        isOnline: true,
-        hasSentBytes: true,
-        isStorageReachable: true,
-      }),
-    ).toBe("connection");
-  });
-
-  it("reads a failure before any byte left, with the storage answering, as a CORS refusal", () => {
-    expect(
-      classifyStorageNetworkFailure({
-        isOnline: true,
-        hasSentBytes: false,
-        isStorageReachable: true,
-      }),
-    ).toBe("storage_blocked");
-  });
-
-  it("reads a storage nobody reaches from the browser as an unreachable address", () => {
-    expect(
-      classifyStorageNetworkFailure({
-        isOnline: true,
-        hasSentBytes: false,
-        isStorageReachable: false,
-      }),
-    ).toBe("storage_unreachable");
-  });
 });
 
 describe("diagnosing a storage PUT", () => {

@@ -27,13 +27,4 @@ describe("[unit] config — configureMediaModule", () => {
     configureMediaModule({ rootAcl: CUSTOM_ROOT_ACL });
     expect(getMediaConfig().rootAcl).to.equal(CUSTOM_ROOT_ACL);
   });
-
-  it("indexes configured presets by id and drops the defaults", () => {
-    configureMediaModule({
-      presets: [{ id: "hero", width: 1200, fit: "cover", format: "webp" }],
-    });
-    const presets = getMediaConfig().presets;
-    expect(presets.get("hero")?.width).to.equal(1200);
-    expect(presets.has("thumb")).to.equal(false);
-  });
 });

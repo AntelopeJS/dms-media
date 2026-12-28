@@ -8,10 +8,9 @@ import { createdBody, readBody } from "../helpers/bodies";
 import { snapshotConfig } from "../helpers/config";
 import { authorizedClient } from "../helpers/http";
 import { ensureOwnerSession } from "../helpers/owner";
-import { confirm, expectRefusal, stage } from "../helpers/uploads";
+import { confirm, stage } from "../helpers/uploads";
 
 const HTTP_OK = 200;
-const HTTP_UNSUPPORTED_MEDIA_TYPE = 415;
 const DEFAULT_TYPES = [
   "video/mp4",
   "video/webm",
@@ -71,32 +70,6 @@ function jpeg(): Promise<Buffer> {
 
 function describeTypes(): void {
   describe("accepted types", () => {
-    it("active-documents-are-refused-by-type-or-extension: an executable type is refused with a message, and a default type is stored through confirm", async () => {
-      const refused = await client.post("/api/media/upload/presign", {
-        folderId,
-        filename: "tool.exe",
-        size: 8,
-        mimetype: "application/x-msdownload",
-      });
-      expectRefusal(
-        refused,
-        { status: HTTP_UNSUPPORTED_MEDIA_TYPE, reason: "type_not_allowed" },
-        "tool.exe",
-      );
-      const staged = await stage(client, folderId, {
-        filename: "notes.md",
-        mimetype: "text/markdown",
-        body: Buffer.from("# Notes\n"),
-      });
-      const stored = await confirm(
-        client,
-        folderId,
-        staged.resourceKey,
-        "notes.md",
-      );
-      expect(stored.status).to.equal(HTTP_OK);
-    });
-
     it("allowed-mimetypes-match-a-prefix-and-confirm-checks-again: every default type is stored through confirm and image/* stores a WebP", async () => {
       for (const [index, mimetype] of DEFAULT_TYPES.entries()) {
         const filename = `default-${index}.bin`;

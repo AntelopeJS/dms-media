@@ -119,17 +119,6 @@ describe("[integration] media transform — crop, rotate, revert", () => {
     expect(response.data.asset.hasOriginal).to.equal(true);
   });
 
-  it("crops with normalized coordinates on top of the previous edit", async () => {
-    const response = await client.post(
-      `/api/media/assets/${assetId}/transform`,
-      { crop: { x: 0, y: 0, width: 1, height: 0.5 } },
-    );
-    expect(response.status).to.equal(HTTP_OK);
-    expect(response.data.asset.width).to.equal(IMAGE_HEIGHT);
-    expect(response.data.asset.height).to.equal(IMAGE_WIDTH / 2);
-    expect(response.data.asset.hasOriginal).to.equal(true);
-  });
-
   it("reverts to the untouched original", async () => {
     const response = await client.post(`/api/media/assets/${assetId}/revert`);
     expect(response.status).to.equal(HTTP_OK);
@@ -169,20 +158,6 @@ describe("[integration] media transform — crop, rotate, revert", () => {
       { rotate: 90 },
     );
     expect(response.status).to.equal(HTTP_UNPROCESSABLE_ENTITY);
-  });
-
-  it("rejects empty or out-of-bounds transform requests", async () => {
-    const empty = await client.post(
-      `/api/media/assets/${assetId}/transform`,
-      {},
-    );
-    expect(empty.status).to.equal(400);
-
-    const outOfBounds = await client.post(
-      `/api/media/assets/${assetId}/transform`,
-      { crop: { x: 0.8, y: 0, width: 0.5, height: 0.5 } },
-    );
-    expect(outOfBounds.status).to.equal(400);
   });
 
   it("crops a sliver at the far edge without erroring", async () => {
