@@ -77,7 +77,7 @@ new AssetType({
 | `@antelopejs/interface-database-decorators` | `~0.7.0`  | `0.7.0`     |
 | `@antelopejs/interface-dms`                 | `~0.24.0` | `0.24.0`    |
 | `@antelopejs/interface-dms-automation`      | `~0.8.0`  | `0.8.0`     |
-| `@antelopejs/interface-dms-media`           | `~0.11.0` | `0.11.0`    |
+| `@antelopejs/interface-dms-media`           | `~0.12.0` | `0.12.0`    |
 | `@antelopejs/interface-file-storage`        | `~0.2.0`  | `0.2.0`     |
 
 <!-- antelopejs-docs-compat:end -->

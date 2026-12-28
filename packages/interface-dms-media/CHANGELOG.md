@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.12.0
+
+[compare changes](https://github.com/AntelopeJS/dms-media/compare/interface-v0.11.0...interface-v0.12.0)
+
+### 🚀 Enhancements
+
+- Move to dms 0.34, with the corrections of the review ([#407](https://github.com/AntelopeJS/dms-media/pull/407))
+
+### 🩹 Fixes
+
+- **interface-dms-media:** Publish the types with their documentation ([#403](https://github.com/AntelopeJS/dms-media/pull/403))
+
+#### ⚠️ Breaking Changes
+
+- Move to dms 0.34, with the corrections of the review ([#407](https://github.com/AntelopeJS/dms-media/pull/407))
+
+  - **Update this module together with `@antelopejs/dms` 0.34**,
+  `@antelopejs/interface-dms` 0.24 and `@antelopejs/core` 1.27.2.
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.11.0
 
 [compare changes](https://github.com/AntelopeJS/dms-media/compare/interface-v0.10.0...interface-v0.11.0)
