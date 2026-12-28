@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { inBrowserApp, type BackendRead } from "./fixtures/serverRender";
+import {
+  inBrowserApp,
+  type Backend,
+  type BackendRead,
+} from "./fixtures/serverRender";
 import { useLibraryListing } from "../app/composables/library/useLibraryListing";
 import type { MediaAsset } from "../app/types/media";
 
 const FOLDER_FILES = 650;
 const FOLDER_URL = "/api/media/folders/catalog/assets";
+const ARCHIVE_URL = "/api/media/folders/archive/assets";
 
 const file = (index: number): MediaAsset => ({
   id: `f${index}`,
@@ -39,12 +44,35 @@ function folderBackend(files: MediaAsset[]) {
 
 function openListing(
   files = Array.from({ length: FOLDER_FILES }, (_, index) => file(index)),
+  respond: Backend = folderBackend(files),
 ) {
-  const app = inBrowserApp(() => useLibraryListing(), folderBackend(files));
+  const app = inBrowserApp(() => useLibraryListing(), respond);
   const folderReads = () =>
     app.reads().filter((read) => read.includes(FOLDER_URL));
   return { listing: app.result, folderReads, files };
 }
+
+type Listing = ReturnType<typeof openListing>["listing"];
+
+async function openCatalog(listing: Listing, loadMoreClicks: number) {
+  await listing.setLocation({ kind: "folder", folderId: "catalog" });
+  for (let click = 0; click < loadMoreClicks; click += 1)
+    await listing.load(true);
+}
+
+/** The pages a refresh of the listing asks for. */
+async function refreshedPages({
+  listing,
+  folderReads,
+}: Pick<ReturnType<typeof openListing>, "listing" | "folderReads">) {
+  const before = folderReads().length;
+  await listing.refresh();
+  return folderReads()
+    .slice(before)
+    .map((read) => read.match(/offset=\d+&limit=\d+/)?.[0]);
+}
+
+const idsOf = (assets: MediaAsset[]) => assets.map((asset) => asset.id);
 
 describe("the explorer listing", () => {
   it("reads nothing at the root", () => {
@@ -132,5 +160,98 @@ describe("the explorer listing", () => {
     listing.insertAsset({ ...file(9001), name: "zzz.pdf" });
     expect(listing.assets.value).toHaveLength(121);
     expect(listing.total.value).toBe(FOLDER_FILES + 2);
+  });
+});
+
+describe("the loaded pages of the explorer listing", () => {
+  it("reads the files loaded page by page again in one request", async () => {
+    const { listing, folderReads, files } = openListing();
+    await openCatalog(listing, 3);
+    expect(await refreshedPages({ listing, folderReads })).toEqual([
+      "offset=0&limit=480",
+    ]);
+    expect(idsOf(listing.assets.value)).toEqual(idsOf(files.slice(0, 480)));
+    expect(listing.hasMore.value).toBe(true);
+  });
+
+  it("never asks for more files than the API serves in a page", async () => {
+    const { listing, folderReads, files } = openListing();
+    await openCatalog(listing, 4);
+    expect(await refreshedPages({ listing, folderReads })).toEqual([
+      "offset=0&limit=480",
+      "offset=480&limit=120",
+    ]);
+    expect(idsOf(listing.assets.value)).toEqual(idsOf(files.slice(0, 600)));
+  });
+
+  it("fills the place of removed files when it reads the loaded pages again", async () => {
+    const { listing, folderReads, files } = openListing();
+    await openCatalog(listing, 0);
+    listing.removeAssets(["f0", "f1"]);
+    files.splice(0, 2);
+    await listing.load(true);
+    expect(await refreshedPages({ listing, folderReads })).toEqual([
+      "offset=0&limit=240",
+    ]);
+  });
+
+  it("offers no more files once a page came back empty, whatever the total says", async () => {
+    const files = Array.from({ length: 120 }, (_, index) => file(index));
+    const answer = folderBackend(files);
+    const { listing } = openListing(files, (read) => ({
+      ...answer(read),
+      total: 121,
+    }));
+    await openCatalog(listing, 0);
+    expect(listing.hasMore.value).toBe(true);
+    await listing.load(true);
+    expect(listing.hasMore.value).toBe(false);
+    expect(listing.assets.value).toHaveLength(120);
+  });
+
+  it("shows none of a folder's files in the one opened as soon as its next page showed", async () => {
+    const files = Array.from({ length: FOLDER_FILES }, (_, index) =>
+      file(index),
+    );
+    const answer = folderBackend(files);
+    const archived = { ...file(9000), folderId: "archive" };
+    let answerArchive = (): void => undefined;
+    const archive = new Promise<object>((resolve) => {
+      answerArchive = () =>
+        resolve({ assets: [archived], total: 1, facets: {} });
+    });
+    const { listing } = openListing(files, (read) =>
+      read.url === ARCHIVE_URL ? archive : answer(read),
+    );
+    await openCatalog(listing, 0);
+    let opened: Promise<void> | undefined;
+    watch(
+      () => listing.assets.value.length,
+      (count) => {
+        if (count === 240)
+          opened = listing.setLocation({ kind: "folder", folderId: "archive" });
+      },
+    );
+    await listing.load(true);
+    expect(opened).toBeDefined();
+    expect(listing.assets.value).toEqual([]);
+    answerArchive();
+    await opened;
+    expect(idsOf(listing.assets.value)).toEqual(["f9000"]);
+  });
+
+  it("keeps the next page when it is asked for twice at once", async () => {
+    const { listing, files } = openListing();
+    await openCatalog(listing, 0);
+    await Promise.all([listing.load(true), listing.load(true)]);
+    expect(idsOf(listing.assets.value)).toEqual(idsOf(files.slice(0, 240)));
+  });
+
+  it("counts the files of the folder as its newest page does", async () => {
+    const { listing, files } = openListing();
+    await openCatalog(listing, 0);
+    files.push(file(9000));
+    await listing.load(true);
+    expect(listing.total.value).toBe(FOLDER_FILES + 1);
   });
 });

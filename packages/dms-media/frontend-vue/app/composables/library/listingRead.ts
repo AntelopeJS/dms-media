@@ -81,8 +81,27 @@ export function createListingRead(
     });
   }
 
-  function load(append = false): Promise<void> {
-    return append ? read.loadMore() : read.refresh();
+  function mergeLastPages(): void {
+    const shown = read.data.value;
+    const [previous, last] = pages.value.slice(-2);
+    if (!shown || !previous || !last) return;
+    const limit = previous.limit + last.limit;
+    if (limit > MAX_PAGE_SIZE) return;
+    const merged = {
+      ...last,
+      assets: [...previous.assets, ...last.assets],
+      limit,
+    };
+    read.data.value = {
+      pages: [...pages.value.slice(0, -2), merged],
+      next: shown.next,
+    };
+  }
+
+  async function load(append = false): Promise<void> {
+    if (!append) return read.refresh();
+    await read.loadMore();
+    mergeLastPages();
   }
 
   async function loadAll(): Promise<void> {
