@@ -24,8 +24,7 @@ concurrency:
 
 # The shared workflow runs the guardrail pack's `pnpm run checks`, the
 # frontend unit tests and the extra commands in parallel jobs, at the tier the
-# event picks: Linux only, and Windows too in the nightly. A draft pull request
-# runs lint and typecheck only and fails `ci / checks`. The extra commands run
+# event picks: Linux only, and Windows too in the nightly. The extra commands run
 # what `checks` does not. The branch rulesets require `ci / checks` and
 # `verdict / verdict`, which aggregates every job of this file.
 jobs:
@@ -80,9 +79,10 @@ jobs:
       contents: read
 
   # ci-node.yml exposes no outputs, so this reads the same tier action and
-  # picks the e2e scope from it: nothing on a draft or a promotion of `next`,
-  # the whole suite in the merge queue, the nightly, a manual run and a pull
-  # request labelled `ci:full`, the @smoke journeys otherwise.
+  # picks the e2e scope from it and the draft flag: nothing on the tier `none`
+  # or a draft pull request, the whole suite in the merge queue, the nightly, a
+  # manual run and a pull request labelled `ci:full`, the @smoke journeys
+  # otherwise.
   select:
     runs-on: ${{ vars.RUNNER_CI || (github.event.repository.visibility == 'public' && 'ubuntu-latest' || vars.RUNNER_CI_PRIVATE || 'blacksmith-2vcpu-ubuntu-2404') }}
     timeout-minutes: 5
@@ -97,9 +97,10 @@ jobs:
         env:
           TIER: ${{ steps.tier.outputs.tier }}
           EVENT: ${{ github.event_name }}
+          DRAFT: ${{ github.event.pull_request.draft }}
           FULL_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'ci:full') }}
         run: |
-          if [[ "$TIER" == none || "$TIER" == draft ]]; then
+          if [[ "$TIER" == none || "$DRAFT" == true ]]; then
             e2e=none shards='[1]'
           elif [[ "$EVENT" =~ ^(merge_group|schedule|workflow_dispatch)$ || "$FULL_LABEL" == true ]]; then
             e2e=full shards='[1, 2, 3, 4, 5]'
