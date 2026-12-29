@@ -1,12 +1,12 @@
 import type { AxiosInstance } from "axios";
 import { expect } from "chai";
 import sharp from "sharp";
-import { z } from "zod";
-import { putPresigned } from "../helpers/assets";
-import { createdBody, presignBody, readBody } from "../helpers/bodies";
+import { uploadAsset } from "../helpers/assets";
 import { follow } from "../helpers/delivery";
 import { authorizedClient } from "../helpers/http";
+import { createFolder } from "../helpers/media-api";
 import { ensureOwnerSession } from "../helpers/owner";
+import { storedBytes } from "../helpers/uploads";
 
 const HTTP_OK = 200;
 const HTTP_BAD_REQUEST = 400;
@@ -28,11 +28,6 @@ async function buildTestImage(): Promise<Buffer> {
   return solidImage(IMAGE_WIDTH, IMAGE_HEIGHT).png().toBuffer();
 }
 
-async function storedBytes(client: AxiosInstance): Promise<number> {
-  const meter = await client.get("/api/media/stats/storage");
-  return readBody(meter, z.object({ value: z.number() })).value;
-}
-
 async function servedImage(
   path: string,
   token: string,
@@ -46,38 +41,13 @@ async function servedImage(
   };
 }
 
-async function uploadAsset(
-  client: AxiosInstance,
-  folderId: string,
-  body: Buffer,
-  filename: string,
-  mimetype: string,
-): Promise<string> {
-  const presign = await client.post("/api/media/upload/presign", {
-    folderId,
-    filename,
-    size: body.byteLength,
-    mimetype,
-  });
-  expect(presign.status).to.equal(HTTP_OK);
-  const presigned = readBody(presign, presignBody);
-  const put = await putPresigned(presigned, body);
-  expect(put.status).to.be.lessThan(300);
-  const confirm = await client.post("/api/media/upload/confirm", {
-    folderId,
-    resourceKey: presigned.resourceKey,
-    filename,
-  });
-  expect(confirm.status).to.equal(HTTP_OK);
-  return readBody(confirm, z.object({ asset: createdBody })).asset.id;
-}
-
-function uploadImage(
+async function uploadImage(
   client: AxiosInstance,
   folderId: string,
   body: Buffer,
 ): Promise<string> {
-  return uploadAsset(client, folderId, body, IMAGE_NAME, "image/png");
+  return (await uploadAsset(client, folderId, IMAGE_NAME, "image/png", body))
+    .id;
 }
 
 describe("[integration] media transform — crop, rotate, revert", () => {
@@ -89,11 +59,7 @@ describe("[integration] media transform — crop, rotate, revert", () => {
     this.timeout(40_000);
     const session = await ensureOwnerSession();
     client = authorizedClient(session.accessToken);
-    const folder = await client.post("/api/media/folders", {
-      name: "Transforms",
-    });
-    expect(folder.status).to.equal(HTTP_OK);
-    folderId = readBody(folder, createdBody).id;
+    folderId = await createFolder(client, "Transforms");
     assetId = await uploadImage(client, folderId, await buildTestImage());
   });
 
@@ -131,13 +97,15 @@ describe("[integration] media transform — crop, rotate, revert", () => {
   });
 
   it("rejects transforms on non-image assets", async () => {
-    const textAssetId = await uploadAsset(
-      client,
-      folderId,
-      Buffer.from("plain text"),
-      "note.txt",
-      "text/plain",
-    );
+    const textAssetId = (
+      await uploadAsset(
+        client,
+        folderId,
+        "note.txt",
+        "text/plain",
+        Buffer.from("plain text"),
+      )
+    ).id;
     const response = await client.post(
       `/api/media/assets/${textAssetId}/transform`,
       { rotate: 90 },
@@ -146,13 +114,15 @@ describe("[integration] media transform — crop, rotate, revert", () => {
   });
 
   it("rejects transforms on SVG assets to avoid silent rasterization", async () => {
-    const svgAssetId = await uploadAsset(
-      client,
-      folderId,
-      Buffer.from(TEST_SVG),
-      "logo.svg",
-      "image/svg+xml",
-    );
+    const svgAssetId = (
+      await uploadAsset(
+        client,
+        folderId,
+        "logo.svg",
+        "image/svg+xml",
+        Buffer.from(TEST_SVG),
+      )
+    ).id;
     const response = await client.post(
       `/api/media/assets/${svgAssetId}/transform`,
       { rotate: 90 },
@@ -176,24 +146,28 @@ async function expectRefusalsChangeNothing(
   client: AxiosInstance,
   folderId: string,
 ): Promise<void> {
-  const gif = await uploadAsset(
-    client,
-    folderId,
-    await solidImage(10, 10).gif().toBuffer(),
-    "g.gif",
-    "image/gif",
-  );
+  const gif = (
+    await uploadAsset(
+      client,
+      folderId,
+      "g.gif",
+      "image/gif",
+      await solidImage(10, 10).gif().toBuffer(),
+    )
+  ).id;
   const gifEdit = await client.post(`/api/media/assets/${gif}/transform`, {
     rotate: 90,
   });
   expect(gifEdit.status).to.equal(HTTP_UNPROCESSABLE_ENTITY);
-  const untouched = await uploadAsset(
-    client,
-    folderId,
-    await solidImage(10, 10).png().toBuffer(),
-    "p.png",
-    "image/png",
-  );
+  const untouched = (
+    await uploadAsset(
+      client,
+      folderId,
+      "p.png",
+      "image/png",
+      await solidImage(10, 10).png().toBuffer(),
+    )
+  ).id;
   const tilted = await client.post(`/api/media/assets/${untouched}/transform`, {
     rotate: 45,
   });
@@ -222,11 +196,7 @@ describe("[integration] media transform — what the same link serves after an e
     const session = await ensureOwnerSession();
     token = session.accessToken;
     client = authorizedClient(token);
-    const folder = await client.post("/api/media/folders", {
-      name: "Edit contract",
-    });
-    expect(folder.status).to.equal(HTTP_OK);
-    folderId = readBody(folder, createdBody).id;
+    folderId = await createFolder(client, "Edit contract");
   });
 
   after(async () => {
@@ -235,12 +205,12 @@ describe("[integration] media transform — what the same link serves after an e
 
   it("serves the rotated image on the same link and in its thumb, counts the original in the storage and serves it again on revert", async () => {
     const landscape = await solidImage(400, 200).png().toBuffer();
-    const id = await uploadAsset(
+    const { id } = await uploadAsset(
       client,
       folderId,
-      landscape,
       "paysage.png",
       "image/png",
+      landscape,
     );
     const path = `/media/${id}/paysage.png`;
     const thumbPath = `/media/${id}/thumb/paysage.png`;
@@ -280,12 +250,12 @@ describe("[integration] media transform — what the same link serves after an e
   it("edits JPEG, PNG, WebP and AVIF, turns by quarter steps, and refuses a GIF, a tilt, an empty request or a crop past the image without changing the file", async () => {
     const formats = ["jpeg", "png", "webp", "avif"] as const;
     for (const format of formats) {
-      const id = await uploadAsset(
+      const { id } = await uploadAsset(
         client,
         folderId,
-        await solidImage(20, 10).toFormat(format).toBuffer(),
         `x.${format}`,
         `image/${format}`,
+        await solidImage(20, 10).toFormat(format).toBuffer(),
       );
       const answer = await client.post(`/api/media/assets/${id}/transform`, {
         rotate: 90,
@@ -293,13 +263,15 @@ describe("[integration] media transform — what the same link serves after an e
       expect(answer.status, format).to.equal(HTTP_OK);
       expect(answer.data.asset.width, format).to.equal(10);
     }
-    const turned = await uploadAsset(
-      client,
-      folderId,
-      await solidImage(30, 10).png().toBuffer(),
-      "t.png",
-      "image/png",
-    );
+    const turned = (
+      await uploadAsset(
+        client,
+        folderId,
+        "t.png",
+        "image/png",
+        await solidImage(30, 10).png().toBuffer(),
+      )
+    ).id;
     const half = await client.post(`/api/media/assets/${turned}/transform`, {
       rotate: 180,
     });

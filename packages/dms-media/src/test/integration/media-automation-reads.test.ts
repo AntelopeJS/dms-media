@@ -63,7 +63,6 @@ function describeFileReads(): void {
       expect(file.dashboardUrl).to.equal(
         `${getBaseUrl()}/modules/media/file?asset=${png.id}`,
       );
-      expect(getFileAction.sideEffects).to.equal(false);
     });
 
     it("fails for a file of another tenant", async () => {

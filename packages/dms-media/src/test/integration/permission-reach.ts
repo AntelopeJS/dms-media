@@ -7,14 +7,15 @@ import { snapshotConfig } from "../helpers/config";
 import { createFolder } from "../helpers/media-api";
 import {
   aclFolder,
-  assetDetailBody,
   bulkBody,
+  fileOf,
   isRefused,
   memberHolding,
   uploadPng,
   zipFolder,
 } from "../helpers/member-rights";
 import {
+  fetchTree,
   folders as worldFolders,
   HTTP_FORBIDDEN,
   HTTP_OK,
@@ -33,18 +34,6 @@ const impactBody = z.object({ files: z.number(), subfolders: z.number() });
 const historyBody = z.object({
   items: z.array(z.object({ title: z.string(), meta: z.array(z.string()) })),
 });
-const treeNamesBody = z.object({
-  folders: z.array(z.object({ id: z.string(), name: z.string() })),
-});
-
-async function fileOf(
-  client: AxiosInstance,
-  id: string,
-): Promise<z.infer<typeof assetDetailBody>["asset"]> {
-  const response = await client.get(`/api/media/assets/${id}`);
-  expect(response.status, `read ${id}`).to.equal(HTTP_OK);
-  return readBody(response, assetDetailBody).asset;
-}
 
 async function removeRoots(rootIds: string[]): Promise<void> {
   for (const rootId of rootIds) {
@@ -97,7 +86,7 @@ function reachTests(): void {
       folders: [{ name: "Reach catalog", visibility: "private" }],
     });
     expect(starter.status).to.equal(HTTP_FORBIDDEN);
-    const tree = readBody(await owner.get("/api/media/tree"), treeNamesBody);
+    const tree = await fetchTree(owner);
     expect(tree.folders.map((folder) => folder.name)).to.not.include(
       "Reach catalog",
     );
@@ -397,7 +386,7 @@ function cascadeTests(): void {
     const kept = await uploadPng(owner, child, "keep.png", SMALL_PNG);
     const denied = await client.delete(`/api/media/folders/${parent}`);
     expect(denied.status).to.equal(HTTP_FORBIDDEN);
-    const tree = readBody(await owner.get("/api/media/tree"), treeNamesBody);
+    const tree = await fetchTree(owner);
     const ids = tree.folders.map((folder) => folder.id);
     expect(ids).to.include.members([parent, child]);
     expect((await owner.get(`/api/media/assets/${kept.id}`)).status).to.equal(

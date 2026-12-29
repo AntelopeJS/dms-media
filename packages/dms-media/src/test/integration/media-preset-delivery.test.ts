@@ -2,12 +2,15 @@ import type { AxiosInstance } from "axios";
 import { assert, expect } from "chai";
 import { z } from "zod";
 import { configureMediaModule, type DmsMediaConfig } from "../../config";
+import { getLastSweep } from "../../crons";
+import { buildPresetCacheItems } from "../../library/presets-page";
 import { type UploadedAsset, uploadAsset } from "../helpers/assets";
-import { createdBody, readBody } from "../helpers/bodies";
+import { readBody } from "../helpers/bodies";
 import { snapshotConfig } from "../helpers/config";
 import { deliver } from "../helpers/delivery";
 import { withUnwritableDerivatives } from "../helpers/derivative-storage";
 import { authorizedClient } from "../helpers/http";
+import { createFolder } from "../helpers/media-api";
 import { ensureOwnerSession } from "../helpers/owner";
 import {
   expectRendering,
@@ -194,6 +197,52 @@ function describeRenderings(): void {
   });
 }
 
+function expectSweepFormats(): void {
+  const now = new Date("2026-06-15T10:00:00.000Z");
+  const expectedNext = new Date(now);
+  expectedNext.setHours(4, 0, 0, 0);
+  if (expectedNext <= now) expectedNext.setDate(expectedNext.getDate() + 1);
+  const nextParam = {
+    type: "datetime",
+    value: expectedNext.toISOString(),
+    format: "day",
+  };
+  const baseFacts = {
+    publicLinkSeconds: 3600,
+    privateLinkSeconds: 300,
+    sweepSchedule: "0 4 * * *",
+    now,
+  };
+  const neverSweep = buildPresetCacheItems(baseFacts).find(
+    (item) => item.id === "sweep",
+  );
+  expect(neverSweep?.value).to.equal("$dms_media.presets.cache.sweep_never");
+  expect(neverSweep?.detail).to.deep.equal({
+    key: "dms_media.presets.cache.sweep_next",
+    params: { next: nextParam },
+  });
+  const finishedAt = new Date("2026-06-15T04:00:00.000Z");
+  const afterSweep = buildPresetCacheItems({
+    ...baseFacts,
+    lastSweep: { finishedAt, removedFiles: 3 },
+  }).find((item) => item.id === "sweep");
+  expect(afterSweep?.value).to.deep.equal({
+    key: "dms_media.presets.cache.sweep_removed",
+    params: { count: { type: "count", value: 3 } },
+  });
+  expect(afterSweep?.detail).to.deep.equal({
+    key: "dms_media.presets.cache.sweep_last",
+    params: {
+      last: {
+        type: "datetime",
+        value: finishedAt.toISOString(),
+        format: "day",
+      },
+      next: nextParam,
+    },
+  });
+}
+
 function describeSizesApi(): void {
   describe("the image sizes API", () => {
     it("gives the signed link lifetimes and the clean-up's last and next run", async () => {
@@ -208,9 +257,27 @@ function describeSizesApi(): void {
       };
       expect(lifetime("public")).to.equal("hours 1");
       expect(lifetime("private")).to.equal("minutes 5");
-      const sweep = JSON.stringify(items.get("sweep"));
-      expect(sweep).to.match(/sweep_(never|last)/);
-      expect(sweep).to.contain('"type":"datetime"');
+      const lastSweep = getLastSweep();
+      const sweep = items.get("sweep");
+      assert.isDefined(sweep, "sweep item");
+      if (lastSweep) {
+        expect(sweep.value).to.deep.equal({
+          key: "dms_media.presets.cache.sweep_removed",
+          params: { count: { type: "count", value: lastSweep.removedFiles } },
+        });
+        expect(sweep.detail).to.deep.include({
+          key: "dms_media.presets.cache.sweep_last",
+        });
+        expect(JSON.stringify(sweep.detail)).to.contain(
+          lastSweep.finishedAt.toISOString(),
+        );
+      } else {
+        expect(sweep.value).to.equal("$dms_media.presets.cache.sweep_never");
+        expect(sweep.detail).to.deep.include({
+          key: "dms_media.presets.cache.sweep_next",
+        });
+      }
+      expectSweepFormats();
     });
 
     it("names every size in the config block", async () => {
@@ -222,10 +289,7 @@ function describeSizesApi(): void {
     });
 
     it("builds the example on the public photo, even when a private one is newer", async () => {
-      const publicFolder = readBody(
-        await client.post("/api/media/folders", { name: "Examples" }),
-        createdBody,
-      ).id;
+      const publicFolder = await createFolder(client, "Examples");
       try {
         const name = "exemple été.png";
         const publicPhoto = await uploadAsset(
@@ -267,11 +331,7 @@ describe("[integration] media presets — renderings and the image sizes API", (
     initialConfig = snapshotConfig();
     token = (await ensureOwnerSession()).accessToken;
     client = authorizedClient(token);
-    const folder = await client.post("/api/media/folders", {
-      name: "Preset delivery",
-    });
-    expect(folder.status).to.equal(HTTP_OK);
-    folderId = readBody(folder, createdBody).id;
+    folderId = await createFolder(client, "Preset delivery");
   });
 
   after(async () => {

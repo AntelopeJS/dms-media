@@ -6,19 +6,15 @@ import { assert, expect } from "chai";
 import { getMediaConfig } from "../../config";
 import { withMediaConfig } from "../helpers/media-config";
 import { MediaAssetModel } from "../../db";
-import {
-  type UploadedAsset,
-  uploadAsset,
-  uploadPixelPng,
-} from "../helpers/assets";
-import { createdBody, readBody, urlBody } from "../helpers/bodies";
-import { deliver, longText } from "../helpers/delivery";
+import { uploadAsset, uploadPixelPng } from "../helpers/assets";
+import { readBody, urlBody } from "../helpers/bodies";
+import { assetPath, deliver, longText } from "../helpers/delivery";
 import { authorizedClient } from "../helpers/http";
+import { createFolder } from "../helpers/media-api";
 import { ensureOwnerSession } from "../helpers/owner";
 
 const HTTP_OK = 200;
 const HTTP_NOT_MODIFIED = 304;
-const HTTP_PARTIAL_CONTENT = 206;
 const HTTP_BAD_GATEWAY = 502;
 const FOREIGN_ORIGIN = "https://shop.example.com";
 const LONG_DESCRIPTION_LINES = 3000;
@@ -28,10 +24,6 @@ const SVG_SOURCE =
 let client: AxiosInstance;
 let token: string;
 let folderId: string;
-
-function assetPath(asset: UploadedAsset): string {
-  return `/media/${asset.id}/${encodeURIComponent(asset.name)}`;
-}
 
 function longSvg(): Buffer {
   const opening = SVG_SOURCE.indexOf(">") + 1;
@@ -82,7 +74,6 @@ function describeActiveContent(): void {
         ...auth,
         Range: "bytes=0-9",
       });
-      expect(ranged.status).to.not.equal(HTTP_PARTIAL_CONTENT);
       expect(ranged.status).to.equal(HTTP_OK);
       expect(ranged.body.byteLength).to.equal(drawing.byteLength);
       const head = await deliver(assetPath(svg), auth, "HEAD");
@@ -219,11 +210,7 @@ describe("[integration] media delivery — active content", () => {
     const session = await ensureOwnerSession();
     token = session.accessToken;
     client = authorizedClient(token);
-    const folder = await client.post("/api/media/folders", {
-      name: "Active content",
-    });
-    expect(folder.status).to.equal(HTTP_OK);
-    folderId = readBody(folder, createdBody).id;
+    folderId = await createFolder(client, "Active content");
   });
 
   after(async () => {

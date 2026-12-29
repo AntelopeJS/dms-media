@@ -2,7 +2,7 @@ import type { AxiosInstance } from "axios";
 import { expect } from "chai";
 import { z } from "zod";
 import { PNG_MIMETYPE, uploadAsset } from "../helpers/assets";
-import { createdBody, readBody, urlBody } from "../helpers/bodies";
+import { createdBody, historyBody, readBody, urlBody } from "../helpers/bodies";
 import { signedLifetimeSeconds } from "../helpers/delivery";
 import { authorizedClient, getBaseUrl } from "../helpers/http";
 import { createFolder } from "../helpers/media-api";
@@ -20,15 +20,12 @@ const deliveryBody = z.object({
   ),
 });
 const previewsBody = z.object({ previews: z.record(z.string(), z.unknown()) });
-const historyBody = z.object({
-  items: z.array(z.object({ title: z.string() })),
-});
 
 let client: AxiosInstance;
 
 function describeReadUrls(): void {
   describe("read URLs, previews and asset search", () => {
-    it("serves a read URL of five minutes for the original and a size, previews images only at an address that stays the same, lists every readable file, and searches by name and type", async () => {
+    it("serves a read URL of five minutes for the original and a size, previews images only at an address that stays the same, and searches by name and type", async () => {
       const folder = await createFolder(client, "Read URLs");
       try {
         const bytes = await solidPng(500, 400);
@@ -80,13 +77,6 @@ function describeReadUrls(): void {
         const previews = await readPreviews();
         expect(Object.keys(previews)).to.deep.equal([photo.id]);
         expect(await readPreviews()).to.deep.equal(previews);
-
-        const listing = await client.get("/api/media/assets");
-        const listed = readBody(
-          listing,
-          z.object({ assets: z.array(createdBody) }),
-        ).assets.map((asset) => asset.id);
-        expect(listed).to.include.members([photo.id, document.id]);
 
         const search = await client.get("/api/media/assets/search", {
           params: { q: "toiture", mime: "application/", folderId: folder },

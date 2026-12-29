@@ -10,23 +10,19 @@ import {
 } from "@antelopejs/interface-dms-media";
 import sharp from "sharp";
 import { CONTENT_ROOT_BINDING } from "../../bindings";
-import {
-  MediaAssetModel,
-  MediaDeclarationModel,
-  MediaFolderModel,
-} from "../../db";
+import { MediaDeclarationModel } from "../../db";
 import {
   ONE_PIXEL_PNG,
   PNG_MIMETYPE,
   uploadPixelPng,
   uploadTextAsset,
 } from "../helpers/assets";
-import { failureOf } from "../helpers/automation";
+import { assets, failureOf, folders } from "../helpers/automation";
 import { createdBody, readBody } from "../helpers/bodies";
 import { type FolderNode, fetchFolderNodes } from "../helpers/folders";
 import { authorizedClient } from "../helpers/http";
 import { ensureOwnerSession } from "../helpers/owner";
-import { confirm, stage } from "../helpers/uploads";
+import { confirm, presign, stage } from "../helpers/uploads";
 
 const HTTP_OK = 200;
 const HTTP_FORBIDDEN = 403;
@@ -37,14 +33,10 @@ const PNG_BINDING_ID = "subfolders.png-only";
 const KEY_PREFIX = "subfolders.";
 const ERRORS = "$dms_media.errors";
 
-function folders() {
-  return GetModel(MediaFolderModel, DEFAULT_TENANT_ID);
-}
-
 /** Linked folders are locked through the API: later suites expect an empty library. */
 async function removeLinkedFolders(): Promise<void> {
   const folderModel = folders();
-  const assetModel = GetModel(MediaAssetModel, DEFAULT_TENANT_ID);
+  const assetModel = assets();
   const linked = await folderModel.getBy(
     "binding",
     OPEN_BINDING_ID,
@@ -57,11 +49,11 @@ async function removeLinkedFolders(): Promise<void> {
       (entry) => entry._id === folder._id || folder.path.includes(entry._id),
     ),
   );
-  const assets = await assetModel.getBy(
+  const doomedAssets = await assetModel.getBy(
     "folderId",
     ...doomed.map((folder) => folder._id),
   );
-  await Promise.all(assets.map((asset) => assetModel.delete(asset._id)));
+  await Promise.all(doomedAssets.map((asset) => assetModel.delete(asset._id)));
   await Promise.all(doomed.map((folder) => folderModel.delete(folder._id)));
   const declarationModel = GetModel(MediaDeclarationModel, DEFAULT_TENANT_ID);
   const declarations = (await declarationModel.getAll()).filter((entry) =>
@@ -141,21 +133,15 @@ function describeSubfolderCreation(): void {
         name: "Roof",
         parentId: readBody(created, createdBody).id,
       });
-      const presign = (filename: string, mimetype: string) =>
-        client.post("/api/media/upload/presign", {
-          folderId: readBody(nested, createdBody).id,
-          filename,
-          size: 4,
-          mimetype,
-        });
-      const text = await presign("notes.txt", "text/plain");
+      const nestedId = readBody(nested, createdBody).id;
+      const text = await presign(client, nestedId, "notes.txt", "text/plain");
       expect(text.status).to.equal(HTTP_UNSUPPORTED_MEDIA_TYPE);
       expect(text.data.reason).to.equal("field_type");
       expect(text.data.accepted).to.deep.equal(["image/*"]);
       expect(text.data.message).to.match(/\S/);
-      expect((await presign("photo.png", "image/png")).status).to.equal(
-        HTTP_OK,
-      );
+      expect(
+        (await presign(client, nestedId, "photo.png", "image/png")).status,
+      ).to.equal(HTTP_OK);
     });
   });
 }
@@ -233,8 +219,7 @@ function describeAssetMoves(): void {
           message: `${ERRORS}.field_type`,
         },
       ]);
-      const assetModel = GetModel(MediaAssetModel, DEFAULT_TENANT_ID);
-      expect((await assetModel.get(notes.id))?.folderId).to.equal(libraryId);
+      expect((await assets().get(notes.id))?.folderId).to.equal(libraryId);
       await client.delete(`/api/media/folders/${libraryId}`);
     });
 

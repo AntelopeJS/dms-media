@@ -5,8 +5,8 @@ import { runInNewContext } from "node:vm";
 import type { AxiosInstance } from "axios";
 import { expect } from "chai";
 import { uploadAsset } from "../helpers/assets";
-import { createdBody, readBody } from "../helpers/bodies";
 import { authorizedClient, getBaseUrl } from "../helpers/http";
+import { createFolder } from "../helpers/media-api";
 import { ensureOwnerSession } from "../helpers/owner";
 import { readZip } from "../helpers/zip";
 
@@ -70,8 +70,7 @@ describe("[integration] media zip downloads — memory follows the reader", () =
     this.timeout(60_000);
     token = (await ensureOwnerSession()).accessToken;
     client = authorizedClient(token);
-    const folder = await client.post("/api/media/folders", { name: "Zips" });
-    folderId = readBody(folder, createdBody).id;
+    folderId = await createFolder(client, "Zips");
     for (let index = 0; index < FILES_PER_SIZE; index += 1)
       for (const size of [SMALL_FILE_BYTES, LARGE_FILE_BYTES])
         await uploadAsset(

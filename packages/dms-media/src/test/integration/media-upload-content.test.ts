@@ -1,12 +1,14 @@
 import type { AxiosInstance } from "axios";
 import { assert, expect } from "chai";
 import { FileExists } from "@antelopejs/interface-file-storage";
-import sharp from "sharp";
 import { z } from "zod";
 import { putPresigned } from "../helpers/assets";
-import { createdBody, presignBody, readBody, urlBody } from "../helpers/bodies";
+import { presignBody, readBody, urlBody } from "../helpers/bodies";
+import { longText } from "../helpers/delivery";
 import { authorizedClient } from "../helpers/http";
+import { createFolder } from "../helpers/media-api";
 import { ensureOwnerSession } from "../helpers/owner";
+import { noisyImage } from "../helpers/renderings";
 import { confirm, expectRefusal, presign, stage } from "../helpers/uploads";
 
 const HTTP_OK = 200;
@@ -63,16 +65,7 @@ function describeDecoding(): void {
     });
 
     it("stores the decoded type of a JPEG declared as PNG, and accepts a BMP sharp does not decode", async () => {
-      const jpeg = await sharp({
-        create: {
-          width: JPEG_WIDTH,
-          height: JPEG_HEIGHT,
-          channels: 3,
-          background: "#808080",
-        },
-      })
-        .jpeg()
-        .toBuffer();
+      const jpeg = await noisyImage(JPEG_WIDTH, JPEG_HEIGHT, "jpeg");
       const claimed = await stage(client, folderId, {
         filename: "photo.png",
         mimetype: "image/png",
@@ -114,12 +107,7 @@ function describeThreeSteps(): void {
   describe("the three steps of an upload", () => {
     it("keeps every byte and the non-ASCII name of a multi-chunk upload, staged on the storage's own origin", async () => {
       const name = "Rapport annuel — été 2026 (東京).txt";
-      const bytes = Buffer.from(
-        Array.from(
-          { length: LONG_TEXT_LINES },
-          (_, line) => `ligne ${line} — été 東京\n`,
-        ).join(""),
-      );
+      const bytes = longText(LONG_TEXT_LINES);
       const presigned = await presign(
         client,
         folderId,
@@ -154,10 +142,7 @@ function describeThreeSteps(): void {
         mimetype: "text/plain",
         body: Buffer.from("x"),
       });
-      const elsewhere = readBody(
-        await client.post("/api/media/folders", { name: "Elsewhere" }),
-        createdBody,
-      ).id;
+      const elsewhere = await createFolder(client, "Elsewhere");
       try {
         const wrong = await confirm(
           client,
@@ -208,11 +193,7 @@ describe("[integration] media upload content — decoding and the three steps", 
   before(async function () {
     this.timeout(40_000);
     client = authorizedClient((await ensureOwnerSession()).accessToken);
-    const folder = await client.post("/api/media/folders", {
-      name: "Upload content",
-    });
-    expect(folder.status).to.equal(HTTP_OK);
-    folderId = readBody(folder, createdBody).id;
+    folderId = await createFolder(client, "Upload content");
   });
 
   after(async () => {

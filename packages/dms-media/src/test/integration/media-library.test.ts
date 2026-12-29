@@ -7,8 +7,9 @@ import {
   uploadAssetInBatch,
   uploadTextAsset,
 } from "../helpers/assets";
-import { createdBody, readBody } from "../helpers/bodies";
+import { historyBody, readBody } from "../helpers/bodies";
 import { authorizedClient } from "../helpers/http";
+import { createFolder } from "../helpers/media-api";
 import { withMediaConfig } from "../helpers/media-config";
 import { ensureOwnerSession } from "../helpers/owner";
 
@@ -54,9 +55,6 @@ const activityBody = z.object({
     }),
   ),
 });
-const historyBody = z.object({
-  items: z.array(z.object({ title: z.string() })),
-});
 const batchesBody = z.object({
   results: z.array(
     z.object({
@@ -66,11 +64,6 @@ const batchesBody = z.object({
       result: z.string(),
       folder: z.string(),
     }),
-  ),
-});
-const presetsBody = z.object({
-  presets: z.array(
-    z.object({ id: z.string(), cacheKey: z.string(), rendered: z.number() }),
   ),
 });
 
@@ -245,16 +238,14 @@ function describeSearchAndDetails(): void {
         `/api/media/assets/${assetId}/delivery/notice`,
       );
       expect(notice.status).to.equal(HTTP_OK);
-      expect(notice.data.description).to.match(
-        /delivery_(public|private_notice)$/,
-      );
+      expect(notice.data.description).to.match(/delivery_private_notice$/);
     });
   });
 }
 
 function describeBulkActions(): void {
   describe("bulk actions and folder impact", () => {
-    it("moves, changes visibility and deletes in bulk, reporting refusals", async () => {
+    it("moves and changes visibility in bulk, reporting refusals", async () => {
       const moved = await client.post("/api/media/assets/bulk/move", {
         ids: [ids["oak-b.png"], "missing-asset"],
         folderId: otherId,
@@ -313,8 +304,6 @@ function describeOverview(): void {
       expect(
         attention.data.items.map((item: { id: string }) => item.id),
       ).to.include("missing-alt");
-      const recent = await client.get("/api/media/stats/recent");
-      expect(recent.data.assets.length).to.be.at.most(6);
     });
 
     it("folds one upload batch into a single activity entry", async () => {
@@ -356,18 +345,6 @@ function describeOverview(): void {
       expect(row).to.include({ files: 3, failed: 1, result: "partial" });
       expect(row?.folder).to.equal("Library spec › Oak shots");
     });
-
-    it("lists delivery presets with their cache keys", async () => {
-      await client.get(`/api/media/previews?ids=${ids["oak-a.png"]}`);
-      const response = await client.get("/api/media/presets");
-      expect(response.status).to.equal(HTTP_OK);
-      const thumb = readBody(response, presetsBody).presets.find(
-        (preset) => preset.id === "thumb",
-      );
-      expect(thumb?.cacheKey).to.match(/^thumb\./);
-      expect(thumb?.rendered).to.be.at.least(1);
-      expect(response.data.cache.schedule).to.equal("0 4 * * *");
-    });
   });
 }
 
@@ -376,24 +353,9 @@ describe("[integration] media library — listings, search, bulk and overview", 
     this.timeout(30_000);
     const session = await ensureOwnerSession();
     client = authorizedClient(session.accessToken);
-    rootId = readBody(
-      await client.post("/api/media/folders", { name: "Library spec" }),
-      createdBody,
-    ).id;
-    childId = readBody(
-      await client.post("/api/media/folders", {
-        name: "Oak shots",
-        parentId: rootId,
-      }),
-      createdBody,
-    ).id;
-    otherId = readBody(
-      await client.post("/api/media/folders", {
-        name: "Other spec",
-        parentId: rootId,
-      }),
-      createdBody,
-    ).id;
+    rootId = await createFolder(client, "Library spec");
+    childId = await createFolder(client, "Oak shots", rootId);
+    otherId = await createFolder(client, "Other spec", rootId);
     for (const name of ["oak-b.png", "oak-a.png", "walnut.png"]) {
       const asset = await uploadAssetInBatch(client, childId, {
         filename: name,

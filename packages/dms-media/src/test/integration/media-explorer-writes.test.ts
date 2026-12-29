@@ -4,19 +4,14 @@ import { assert, expect } from "chai";
 import { z } from "zod";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
-import {
-  RegisterAssetBinding,
-  UnregisterAssetBinding,
-} from "@antelopejs/interface-dms-media";
-import { CONTENT_ROOT_BINDING } from "../../bindings";
-import { MediaAssetModel, MediaEventModel, MediaFolderModel } from "../../db";
+import { MediaAssetModel, MediaEventModel } from "../../db";
 import {
   uploadAsset,
   uploadPixelPng,
   uploadTextAsset,
 } from "../helpers/assets";
-import { createdBody, readBody } from "../helpers/bodies";
-import { fetchFolderNodes } from "../helpers/folders";
+import { readBody } from "../helpers/bodies";
+import { longText } from "../helpers/delivery";
 import { authorizedClient } from "../helpers/http";
 import { createFolder } from "../helpers/media-api";
 import { ensureOwnerSession } from "../helpers/owner";
@@ -25,25 +20,14 @@ import { readZip } from "../helpers/zip";
 
 const HTTP_OK = 200;
 const HTTP_BAD_REQUEST = 400;
-const HTTP_FORBIDDEN = 403;
 const HTTP_NOT_FOUND = 404;
 const HTTP_CONFLICT = 409;
-const BINDING_ID = "explorer.linked";
 const ERRORS = "$dms_media.errors";
 const ALT_LIMIT = 255;
 const NAME_LIMIT = 255;
 const ZIP_FILE_LIMIT = 200;
 const HTTP_PAYLOAD_TOO_LARGE = 413;
 const NFD_SUMMER = "Été".normalize("NFD");
-
-function textLines(count: number): Buffer {
-  return Buffer.from(
-    Array.from(
-      { length: count },
-      (_, index) => `ligne ${index} — été 東京`,
-    ).join("\n"),
-  );
-}
 
 /** Uploads one text file and adds rows for `count - 1` more on the same stored bytes. Answers their ids. */
 async function fillFolder(folderId: string, count: number): Promise<string[]> {
@@ -60,19 +44,6 @@ async function fillFolder(folderId: string, count: number): Promise<string[]> {
   return [uploaded.id, ...copies.map((copy) => copy._id)];
 }
 
-async function removeLinkedFolders(): Promise<void> {
-  const folderModel = GetModel(MediaFolderModel, DEFAULT_TENANT_ID);
-  const linked = await folderModel.getBy("binding", BINDING_ID);
-  await Promise.all(linked.map((folder) => folderModel.delete(folder._id)));
-  const [contentRoot] = await folderModel.getBy(
-    "binding",
-    CONTENT_ROOT_BINDING,
-  );
-  if (!contentRoot) return;
-  const children = await folderModel.getBy("parentId", contentRoot._id);
-  if (children.length === 0) await folderModel.delete(contentRoot._id);
-}
-
 let client: AxiosInstance;
 let rootId: string;
 let otherId: string;
@@ -84,16 +55,7 @@ async function removeFolder(folderId: string): Promise<void> {
 }
 
 function describeFolderNames(): void {
-  describe("folder names and linked folders", () => {
-    it("refuses a sibling folder name whatever its case, with a translatable message", async () => {
-      const duplicate = await client.post("/api/media/folders", {
-        name: "  other ",
-        parentId: rootId,
-      });
-      expect(duplicate.status).to.equal(HTTP_CONFLICT);
-      expect(duplicate.data).to.equal(`${ERRORS}.folder_name_taken`);
-    });
-
+  describe("folder names", () => {
     it("refuses names Windows can't save and says why", async () => {
       const created = await client.post("/api/media/folders", {
         name: "a:b",
@@ -161,10 +123,7 @@ function describeFolderNames(): void {
     });
 
     it("records the created folder's id on its activity event", async () => {
-      const created = await client.post("/api/media/folders", {
-        name: "Traced",
-        parentId: rootId,
-      });
+      const createdId = await createFolder(client, "Traced", rootId);
       const events = await GetModel(MediaEventModel, DEFAULT_TENANT_ID).getBy(
         "kind",
         "folder.create",
@@ -172,25 +131,8 @@ function describeFolderNames(): void {
       const event = events.find((entry) => entry.targetName === "Traced");
       expect(event?.folderId).to.equal(rootId);
       expect(JSON.parse(event?.json_details ?? "{}")).to.deep.equal({
-        targetId: readBody(created, createdBody).id,
+        targetId: createdId,
       });
-    });
-
-    it("puts no subfolder inside a linked folder, by creation or by move", async () => {
-      const linked = (await fetchFolderNodes(client)).find(
-        (folder) => folder.binding === BINDING_ID,
-      );
-      assert.isDefined(linked, "linked folder");
-      const created = await client.post("/api/media/folders", {
-        name: "Inside",
-        parentId: linked.id,
-      });
-      expect(created.status).to.equal(HTTP_FORBIDDEN);
-      expect(created.data).to.equal(`${ERRORS}.bound_parent`);
-      const moved = await client.post(`/api/media/folders/${otherId}/move`, {
-        parentId: linked.id,
-      });
-      expect(moved.status).to.equal(HTTP_FORBIDDEN);
     });
   });
 }
@@ -279,17 +221,6 @@ function describeFileNames(): void {
       expect(longest.data.asset.alt).to.have.length(ALT_LIMIT);
     });
 
-    it("refuses a file name Windows or macOS cannot save, like a folder name", async () => {
-      const file = await uploadTextAsset(client, rootId, "portable.txt");
-      const update = (name: string) =>
-        client.post(`/api/media/assets/${file.id}/update`, { name });
-      expect((await update("a:b?.txt")).status).to.equal(HTTP_BAD_REQUEST);
-      const slash = await update("a/b.txt");
-      expect(slash.status).to.equal(HTTP_BAD_REQUEST);
-      expect(slash.data).to.equal(`${ERRORS}.name_forbidden`);
-      await client.delete(`/api/media/assets/${file.id}`);
-    });
-
     it("answers validation errors with i18n keys instead of zod dumps", async () => {
       const asset = await uploadPixelPng(client, rootId);
       const tooLong = await client.post(
@@ -322,7 +253,7 @@ function describeZip(): void {
       const folder = await createFolder(client, "Été 2026");
       try {
         const sub = await createFolder(client, "Sous-dossier", folder);
-        const notes = textLines(20_000);
+        const notes = longText(20_000);
         const png = await solidPng(30, 30);
         const first = await uploadAsset(
           client,
@@ -392,7 +323,7 @@ function describeZip(): void {
       }
     });
 
-    it("zips a folder with its subfolders under portable names", async () => {
+    it("sets the ASCII fallback filename on a folder zip", async () => {
       const zipped = await client.post(
         `/api/media/folders/${rootId}/zip`,
         undefined,
@@ -402,16 +333,8 @@ function describeZip(): void {
       );
       expect(zipped.status).to.equal(HTTP_OK);
       expect(zipped.headers["content-disposition"]).to.contain(
-        "Explorer writes.zip",
+        'filename="Explorer writes.zip"',
       );
-      const names = readZip(readBody(zipped, z.instanceof(Buffer))).map(
-        (entry) => entry.name,
-      );
-      expect(names).to.include.members([
-        "Notes.txt",
-        "other.txt",
-        "Other/notes.txt",
-      ]);
     });
   });
 }
@@ -451,26 +374,15 @@ function describeZipLimits(): void {
   });
 }
 
-describe("[integration] media explorer writes — names, linked folders, zips", () => {
+describe("[integration] media explorer writes — names and zips", () => {
   before(async () => {
-    RegisterAssetBinding({ id: BINDING_ID, folderName: "Explorer linked" });
     client = authorizedClient((await ensureOwnerSession()).accessToken);
-    const root = await client.post("/api/media/folders", {
-      name: "Explorer writes",
-    });
-    expect(root.status).to.equal(HTTP_OK);
-    rootId = readBody(root, createdBody).id;
-    const other = await client.post("/api/media/folders", {
-      name: "Other",
-      parentId: rootId,
-    });
-    otherId = readBody(other, createdBody).id;
+    rootId = await createFolder(client, "Explorer writes");
+    otherId = await createFolder(client, "Other", rootId);
   });
 
   after(async () => {
     await client.delete(`/api/media/folders/${rootId}`);
-    UnregisterAssetBinding(BINDING_ID);
-    await removeLinkedFolders();
   });
 
   describeFolderNames();

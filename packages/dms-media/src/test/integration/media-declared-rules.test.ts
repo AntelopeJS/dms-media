@@ -1,7 +1,6 @@
 import { mkdtemp, open, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { GetModel } from "@antelopejs/interface-database-decorators";
 import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
 import {
   EnsureMediaFolder,
@@ -13,9 +12,8 @@ import {
 import type { AxiosInstance } from "axios";
 import { assert, expect } from "chai";
 import sharp from "sharp";
-import { MediaAssetModel, MediaFolderModel } from "../../db";
 import { PNG_MIMETYPE } from "../helpers/assets";
-import { failureOf } from "../helpers/automation";
+import { assets, failureOf, folders } from "../helpers/automation";
 import { withMediaConfig } from "../helpers/media-config";
 import { authorizedClient } from "../helpers/http";
 import { ensureOwnerSession } from "../helpers/owner";
@@ -23,14 +21,6 @@ import { ensureOwnerSession } from "../helpers/owner";
 const HTTP_OK = 200;
 const BINDING_ID = "declared-rules.covers";
 const ROOT_KEY = "declared-rules.root";
-
-function folders() {
-  return GetModel(MediaFolderModel, DEFAULT_TENANT_ID);
-}
-
-function assets() {
-  return GetModel(MediaAssetModel, DEFAULT_TENANT_ID);
-}
 
 async function reasonOf(
   promise: Promise<unknown>,

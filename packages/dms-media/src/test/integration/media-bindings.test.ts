@@ -15,19 +15,20 @@ import {
   UnregisterAssetBinding,
 } from "@antelopejs/interface-dms-media";
 import { uploadTextAsset } from "../helpers/assets";
-import { createdBody, readBody } from "../helpers/bodies";
+import { readBody } from "../helpers/bodies";
 import { folderTreeBody, readFolderAcl } from "../helpers/folders";
 import { authorizedClient } from "../helpers/http";
+import { createFolder } from "../helpers/media-api";
+import { probeRights } from "../helpers/member-rights";
 import { createRole, registerMember } from "../helpers/members";
 import { ensureOwnerSession } from "../helpers/owner";
 
 const HTTP_OK = 200;
 const HTTP_FORBIDDEN = 403;
 const BINDING_ID = "articles.cover";
-const PAGE_BOUND_BINDING_ID = "articles.page-bound";
-const PAGE_BOUND_FOLDER_NAME = "Page bound covers";
 const SHEETS_BINDING_ID = "articles.sheets";
 const SUBFOLDERS_BINDING_ID = "articles.projects";
+const SUBFOLDERS_FOLDER_NAME = "Article projects";
 const FIELD_BINDING_ID = "articles.field";
 const MAX_UPLOAD_BYTES = 524_288_000;
 const BOUND_PARENT_ERROR = "$dms_media.errors.bound_parent";
@@ -36,12 +37,6 @@ const boundFolderBody = z.object({
   folder: z.object({ id: z.string(), binding: z.string().nullable() }),
   maxUploadBytes: z.number(),
   allowedMimetypes: z.array(z.string()),
-});
-
-const visibleTreeBody = z.object({
-  folders: z.array(
-    folderTreeBody.shape.folders.element.extend({ visibility: z.string() }),
-  ),
 });
 
 @RegisterPage()
@@ -63,31 +58,6 @@ class OpenProbePage extends PageController("open-probe", {
   static content = CustomComponent("dms-media-open-probe");
 }
 
-/** What a member can do in a folder: list it (read) and presign into it (write). */
-async function probeRights(
-  member: AxiosInstance,
-  folderId: string,
-): Promise<{ read: boolean; write: boolean }> {
-  const listed = await member.get(`/api/media/folders/${folderId}/assets`);
-  const presign = await member.post("/api/media/upload/presign", {
-    folderId,
-    filename: "probe.txt",
-    size: 5,
-    mimetype: "text/plain",
-  });
-  return { read: listed.status === HTTP_OK, write: presign.status === HTTP_OK };
-}
-
-@RegisterPage()
-class PageBoundProbePage extends PageController("page-bound-probe", {
-  displayName: "Page bound probe",
-  description: "Probe page for binding permission inheritance",
-  icon: "i-ph-images",
-  category: pagesCategory,
-}) {
-  static content = CustomComponent("dms-media-page-bound-probe");
-}
-
 function registerProbeBindings(): void {
   RegisterAssetBinding({
     id: BINDING_ID,
@@ -98,17 +68,12 @@ function registerProbeBindings(): void {
     },
   });
   RegisterAssetBinding({
-    id: PAGE_BOUND_BINDING_ID,
-    folderName: PAGE_BOUND_FOLDER_NAME,
-    permissionsFromPage: PageBoundProbePage,
-  });
-  RegisterAssetBinding({
     id: SHEETS_BINDING_ID,
     field: { mimetypes: ["application/pdf"] },
   });
   RegisterAssetBinding({
     id: SUBFOLDERS_BINDING_ID,
-    folderName: "Article projects",
+    folderName: SUBFOLDERS_FOLDER_NAME,
     subfolders: true,
     permissionsFromPage: SubfolderProbePage,
   });
@@ -142,16 +107,6 @@ describe("[integration] media bindings — linked folder provisioning", () => {
     linkedFolderId = linked.id;
   });
 
-  it("does not duplicate provisioned folders on later requests", async () => {
-    const first = await client.get("/api/media/tree");
-    const second = await client.get("/api/media/tree");
-    expect(second.data.folders.length).to.equal(first.data.folders.length);
-    const bound = readBody(second, folderTreeBody).folders.filter(
-      (folder) => folder.name === "Article covers",
-    );
-    expect(bound).to.have.length(1);
-  });
-
   it("stores the derived permission mapping as the folder ACL", async () => {
     const entries = await readFolderAcl(linkedFolderId);
     expect(entries).to.deep.include({
@@ -165,11 +120,11 @@ describe("[integration] media bindings — linked folder provisioning", () => {
   });
 
   it("derives the linked folder ACL from the owning page permission", async () => {
-    const pagePermission = GetPermissionId(PageBoundProbePage);
+    const pagePermission = GetPermissionId(SubfolderProbePage);
     expect(pagePermission, "probe page permission").to.be.a("string");
     const tree = await client.get("/api/media/tree");
     const folder = readBody(tree, folderTreeBody).folders.find(
-      (node) => node.name === PAGE_BOUND_FOLDER_NAME,
+      (node) => node.name === SUBFOLDERS_FOLDER_NAME,
     );
     assert.isDefined(folder, "page-bound folder");
     const entries = await readFolderAcl(folder.id);
@@ -222,17 +177,6 @@ describe("[integration] media bindings — linked folder provisioning", () => {
     );
     expect(probes).to.have.length(1);
   });
-
-  it("still allows uploads into the linked folder for authorized writers", async () => {
-    const body = Buffer.from("cover bytes");
-    const presign = await client.post("/api/media/upload/presign", {
-      folderId: linkedFolderId,
-      filename: "cover.txt",
-      size: body.byteLength,
-      mimetype: "text/plain",
-    });
-    expect(presign.status).to.equal(HTTP_OK);
-  });
 });
 
 describe("[integration] media bindings — what a linked folder shows and locks", () => {
@@ -252,7 +196,7 @@ describe("[integration] media bindings — what a linked folder shows and locks"
 
   it("keeps the content root and bound folders private, naming a folder by its binding id without a folder name", async () => {
     const tree = await client.get("/api/media/tree");
-    const folders = readBody(tree, visibleTreeBody).folders;
+    const folders = readBody(tree, folderTreeBody).folders;
     const contentRoot = folders.find(
       (folder) => folder.name === "Content" && folder.parentId === null,
     );
@@ -277,18 +221,13 @@ describe("[integration] media bindings — what a linked folder shows and locks"
     const body = readBody(answer, boundFolderBody);
     expect(body.folder.binding).to.equal(SHEETS_BINDING_ID);
     expect(body.maxUploadBytes).to.equal(MAX_UPLOAD_BYTES);
-    expect(body.allowedMimetypes).to.be.an("array");
   });
 
   it("refuses a folder moved into a linked folder as bound_parent", async () => {
-    const created = await client.post("/api/media/folders", {
-      name: "Moving in",
+    const movingId = await createFolder(client, "Moving in");
+    const moved = await client.post(`/api/media/folders/${movingId}/move`, {
+      parentId: linkedFolderId,
     });
-    expect(created.status).to.equal(HTTP_OK);
-    const moved = await client.post(
-      `/api/media/folders/${readBody(created, createdBody).id}/move`,
-      { parentId: linkedFolderId },
-    );
     expect(moved.status).to.equal(HTTP_FORBIDDEN);
     expect(moved.data).to.equal(BOUND_PARENT_ERROR);
   });
@@ -299,13 +238,9 @@ describe("[integration] media bindings — what a linked folder shows and locks"
       (folder) => folder.binding === SUBFOLDERS_BINDING_ID,
     );
     assert.isDefined(projects, "folder of the binding allowing subfolders");
-    const created = await client.post("/api/media/folders", {
-      name: "Projet 1",
-      parentId: projects.id,
-    });
-    expect(created.status).to.equal(HTTP_OK);
+    const createdId = await createFolder(client, "Projet 1", projects.id);
     const renamed = await client.post(
-      `/api/media/folders/${readBody(created, createdBody).id}/rename`,
+      `/api/media/folders/${createdId}/rename`,
       { name: "Projet un" },
     );
     expect(renamed.status).to.equal(HTTP_OK);
@@ -438,11 +373,7 @@ describe("[integration] media bindings — the page's rights on a field's folder
 
   it("gives a member the page's rights on the field's folder and its subfolders, and no folder right through memberAccess alone", async () => {
     const projects = await boundFolderId(owner, SUBFOLDERS_BINDING_ID);
-    const created = await owner.post("/api/media/folders", {
-      name: "Projet B",
-      parentId: projects,
-    });
-    const sub = readBody(created, createdBody).id;
+    const sub = await createFolder(owner, "Projet B", projects);
     const pageId = GetPermissionId(SubfolderProbePage);
     const openId = GetPermissionId(OpenProbePage);
     assert.isDefined(pageId, "subfolder probe page permission");

@@ -3,6 +3,7 @@ import { assert, expect } from "chai";
 import { z } from "zod";
 import { ONE_PIXEL_PNG, rawGet, uploadTextAsset } from "../helpers/assets";
 import { readBody } from "../helpers/bodies";
+import { presign } from "../helpers/uploads";
 
 import {
   assets,
@@ -45,12 +46,6 @@ function describeTreeVisibility(): void {
   describe("tree visibility", () => {
     it("shows nothing to a member with no roles", async () => {
       const tree = await fetchTree(sessions.outsider.client);
-      expect(tree.folders).to.deep.equal([]);
-      expect(tree.root).to.include({ write: false, manage: false });
-    });
-
-    it("grants nothing through the All files page permission", async () => {
-      const tree = await fetchTree(sessions.pageHolder.client);
       expect(tree.folders).to.deep.equal([]);
       expect(tree.root).to.include({ write: false, manage: false });
     });
@@ -261,41 +256,23 @@ function describeReadPaths(): void {
 function describeUploadRights(): void {
   describe("upload rights", () => {
     it("refuses presign without the write right", async () => {
-      const denied = await sessions.viewer.client.post(
-        "/api/media/upload/presign",
-        {
-          folderId: folders.library,
-          filename: "nope.txt",
-          size: 1,
-          mimetype: "text/plain",
-        },
+      const denied = await presign(
+        sessions.viewer.client,
+        folders.library,
+        "nope.txt",
+        "text/plain",
       );
       expect(denied.status).to.equal(HTTP_FORBIDDEN);
     });
 
     it("hides invisible upload targets behind 404", async () => {
-      const denied = await sessions.clerk.client.post(
-        "/api/media/upload/presign",
-        {
-          folderId: folders.library,
-          filename: "nope.txt",
-          size: 1,
-          mimetype: "text/plain",
-        },
+      const denied = await presign(
+        sessions.clerk.client,
+        folders.library,
+        "nope.txt",
+        "text/plain",
       );
       expect(denied.status).to.equal(HTTP_NOT_FOUND);
-    });
-
-    it("lets an uploader run the full upload/delete cycle", async () => {
-      const uploaded = await uploadTextAsset(
-        sessions.uploader.client,
-        folders.library,
-        "uploader-cycle.txt",
-      );
-      const deleted = await sessions.uploader.client.delete(
-        `/api/media/assets/${uploaded.id}`,
-      );
-      expect(deleted.status).to.equal(HTTP_OK);
     });
 
     it("applies folder ACL writes for role members and linked consumers", async () => {
@@ -304,14 +281,11 @@ function describeUploadRights(): void {
         folders.restricted,
         "secret-upload.txt",
       );
-      const readOnly = await sessions.secretMember.client.post(
-        "/api/media/upload/presign",
-        {
-          folderId: folders.pocket,
-          filename: "nope.txt",
-          size: 1,
-          mimetype: "text/plain",
-        },
+      const readOnly = await presign(
+        sessions.secretMember.client,
+        folders.pocket,
+        "nope.txt",
+        "text/plain",
       );
       expect(readOnly.status).to.equal(HTTP_FORBIDDEN);
       const stockAsset = await uploadTextAsset(

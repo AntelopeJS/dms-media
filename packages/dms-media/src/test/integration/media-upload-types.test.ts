@@ -3,9 +3,10 @@ import { expect } from "chai";
 import { configureMediaModule, type DmsMediaConfig } from "../../config";
 import type { ImageTransformOps } from "../../transform-ops";
 import { putPresigned, uploadAsset } from "../helpers/assets";
-import { createdBody, presignBody, readBody } from "../helpers/bodies";
+import { presignBody, readBody } from "../helpers/bodies";
 import { snapshotConfig } from "../helpers/config";
 import { authorizedClient } from "../helpers/http";
+import { createFolder } from "../helpers/media-api";
 import { uploadPng } from "../helpers/member-rights";
 import { ensureOwnerSession } from "../helpers/owner";
 import {
@@ -283,15 +284,10 @@ describe("[integration] media upload types and storage plan", () => {
     this.timeout(40_000);
     initialConfig = snapshotConfig();
     client = authorizedClient((await ensureOwnerSession()).accessToken);
-    const folder = await client.post("/api/media/folders", {
-      name: "Upload types",
-    });
-    expect(folder.status).to.equal(HTTP_OK);
-    folderId = readBody(folder, createdBody).id;
+    folderId = await createFolder(client, "Upload types");
   });
 
   after(async () => {
-    configureMediaModule(initialConfig);
     await client.delete(`/api/media/folders/${folderId}`);
   });
 

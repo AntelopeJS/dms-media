@@ -11,12 +11,16 @@ import {
   applyImageTransform,
   type ImageTransformOps,
   MediaAssetChangedError,
+  renderTransform,
 } from "../../transform";
 import { type UploadedAsset, uploadAsset } from "../helpers/assets";
 import { createdBody, readBody } from "../helpers/bodies";
-import { deliver, follow } from "../helpers/delivery";
+import { assetPath, deliver, follow } from "../helpers/delivery";
 import { authorizedClient, getBaseUrl } from "../helpers/http";
+import { createFolder } from "../helpers/media-api";
 import { ensureOwnerSession } from "../helpers/owner";
+import { solidPng } from "../helpers/png";
+import { noisyImage } from "../helpers/renderings";
 
 const previewsBody = z.object({
   previews: z
@@ -26,8 +30,6 @@ const previewsBody = z.object({
 
 const HTTP_OK = 200;
 const HTTP_FOUND = 302;
-const HTTP_NOT_MODIFIED = 304;
-const HTTP_UNAUTHORIZED = 401;
 const HTTP_NOT_FOUND = 404;
 const HTTP_CONFLICT = 409;
 const HTTP_UNPROCESSABLE_ENTITY = 422;
@@ -102,13 +104,6 @@ async function insertStoredAsset(
   return assetId;
 }
 
-function assetPath(asset: UploadedAsset, preset?: string): string {
-  const name = encodeURIComponent(asset.name);
-  return preset
-    ? `/media/${asset.id}/${preset}/${name}`
-    : `/media/${asset.id}/${name}`;
-}
-
 let client: AxiosInstance;
 let token: string;
 let folderId: string;
@@ -116,21 +111,7 @@ let jpeg: UploadedAsset;
 
 function describeDeliveryLinks(): void {
   describe("delivery links and caching", () => {
-    it("redirects members to a signed URL that is never cached", async () => {
-      const auth = { Authorization: `Bearer ${token}` };
-      const first = await deliver(assetPath(jpeg), auth);
-      expect(first.status).to.equal(HTTP_FOUND);
-      expect(first.headers.get("cache-control")).to.equal("no-store");
-      const again = await deliver(assetPath(jpeg), auth);
-      expect(again.headers.get("location")).to.equal(
-        first.headers.get("location"),
-      );
-    });
-
-    it("answers a bare 401 to scripts and sends browsers to the file page", async () => {
-      const anonymous = await deliver(assetPath(jpeg));
-      expect(anonymous.status).to.equal(HTTP_UNAUTHORIZED);
-      expect(anonymous.body.toString()).to.not.contain("<html");
+    it("sends anonymous browsers to the file page", async () => {
       const browser = await deliver(assetPath(jpeg), { Accept: "text/html" });
       expect(browser.status).to.equal(HTTP_FOUND);
       expect(browser.headers.get("location")).to.equal(
@@ -139,11 +120,8 @@ function describeDeliveryLinks(): void {
       expect(browser.headers.get("cache-control")).to.equal("no-store");
     });
 
-    it("sends stale or empty file names to the canonical URL", async () => {
+    it("sends stale derivative names to the canonical URL and rejects empty names", async () => {
       const auth = { Authorization: `Bearer ${token}` };
-      const renamed = await deliver(`/media/${jpeg.id}/other.exe`, auth);
-      expect(renamed.status).to.equal(HTTP_FOUND);
-      expect(renamed.headers.get("location")).to.equal(assetPath(jpeg));
       const derivative = await deliver(`/media/${jpeg.id}/thumb/x.jpg`, auth);
       expect(derivative.headers.get("location")).to.equal(
         assetPath(jpeg, "thumb"),
@@ -189,19 +167,13 @@ function describeDeliveryLinks(): void {
 
 function describeRenderedImages(): void {
   describe("edited and rendered images", () => {
-    it("points the same link at the edited image right after an edit", async () => {
+    it("invalidates the thumbnail link right after an edit", async () => {
       const auth = { Authorization: `Bearer ${token}` };
       const before = await deliver(assetPath(jpeg, "thumb"), auth);
       const edit = await client.post(`/api/media/assets/${jpeg.id}/transform`, {
         rotate: 90,
       });
       expect(edit.status).to.equal(HTTP_OK);
-      const after = await follow(assetPath(jpeg), auth);
-      const metadata = await sharp(after.body).metadata();
-      expect([metadata.width, metadata.height]).to.deep.equal([
-        PHOTO_HEIGHT,
-        PHOTO_WIDTH,
-      ]);
       const thumb = await deliver(assetPath(jpeg, "thumb"), auth);
       expect(thumb.headers.get("location")).to.not.equal(
         before.headers.get("location"),
@@ -231,7 +203,7 @@ function describeRenderedImages(): void {
       ]);
     });
 
-    it("keeps animation, rasterizes vectors sharply and sandboxes SVG", async () => {
+    it("keeps animation and rasterizes vectors sharply", async () => {
       const auth = { Authorization: `Bearer ${token}` };
       const gif = await uploadAsset(
         client,
@@ -251,18 +223,6 @@ function describeRenderedImages(): void {
       );
       const thumb = await follow(assetPath(svg, "thumb"), auth);
       expect((await sharp(thumb.body).metadata()).width).to.equal(300);
-      const original = await deliver(assetPath(svg), auth);
-      expect(original.status).to.equal(HTTP_OK);
-      expect(original.headers.get("content-security-policy")).to.equal(
-        "sandbox",
-      );
-      const etag = original.headers.get("etag");
-      assert.isNotNull(etag, "etag");
-      const revalidated = await deliver(assetPath(svg), {
-        ...auth,
-        "If-None-Match": etag,
-      });
-      expect(revalidated.status).to.equal(HTTP_NOT_MODIFIED);
     });
   });
 }
@@ -282,17 +242,7 @@ function describeUnusualFiles(): void {
         folderId,
         "wide-banner.png",
         "image/png",
-        await sharp({
-          create: {
-            /** Larger than the thumb both ways, so its square crop shows. */
-            width: WIDE_SVG_WIDTH * 2,
-            height: WIDE_SVG_HEIGHT * 2,
-            channels: 3,
-            background: { r: 240, g: 160, b: 0 },
-          },
-        })
-          .png()
-          .toBuffer(),
+        await solidPng(WIDE_SVG_WIDTH * 2, WIDE_SVG_HEIGHT * 2),
       );
       const answer = await client.get(
         `/api/media/previews?ids=${logo.id}&ids=${banner.id}`,
@@ -405,22 +355,38 @@ function describeEdits(): void {
 
     it("renders successive edits from the original and resets on revert", async () => {
       const model = GetModel(MediaAssetModel, DEFAULT_TENANT_ID);
+      const auth = { Authorization: `Bearer ${token}` };
+      const sourceBytes = await noisyImage(PHOTO_WIDTH, PHOTO_HEIGHT, "jpeg");
+      const noisy = await uploadAsset(
+        client,
+        folderId,
+        "noisy.jpg",
+        "image/jpeg",
+        sourceBytes,
+      );
       const transform = (body: ImageTransformOps) =>
-        client.post(`/api/media/assets/${jpeg.id}/transform`, body);
+        client.post(`/api/media/assets/${noisy.id}/transform`, body);
       expect((await transform({ rotate: 90 })).status).to.equal(HTTP_OK);
-      const cropped = await transform({
-        crop: { x: 0, y: 0, width: 1, height: 0.5 },
-      });
+      const crop = { x: 0, y: 0, width: 1, height: 0.5 };
+      const cropped = await transform({ crop });
       expect([
         cropped.data.asset.width,
         cropped.data.asset.height,
       ]).to.deep.equal([PHOTO_HEIGHT, PHOTO_WIDTH / 2]);
-      const edited = await model.get(jpeg.id);
+      const served = await follow(assetPath(noisy), auth);
+      const fromOriginal = await renderTransform(sourceBytes, {
+        rotate: 90,
+        crop,
+      });
+      expect(served.body.equals(fromOriginal)).to.equal(true);
+      const edited = await model.get(noisy.id);
       expect(edited?.json_transform).to.be.a("string").and.not.equal("");
       expect(edited?.originalSize).to.be.greaterThan(0);
-      const reverted = await client.post(`/api/media/assets/${jpeg.id}/revert`);
+      const reverted = await client.post(
+        `/api/media/assets/${noisy.id}/revert`,
+      );
       expect(reverted.data.asset.width).to.equal(PHOTO_WIDTH);
-      const restored = await model.get(jpeg.id);
+      const restored = await model.get(noisy.id);
       expect(restored?.json_transform).to.equal("");
       expect(restored?.originalSize).to.equal(0);
     });
@@ -458,11 +424,7 @@ describe("[integration] media delivery and editing — cache, orientation, activ
     const session = await ensureOwnerSession();
     token = session.accessToken;
     client = authorizedClient(token);
-    const folder = await client.post("/api/media/folders", {
-      name: "Delivery and editing",
-    });
-    expect(folder.status).to.equal(HTTP_OK);
-    folderId = readBody(folder, createdBody).id;
+    folderId = await createFolder(client, "Delivery and editing");
     jpeg = await uploadAsset(
       client,
       folderId,

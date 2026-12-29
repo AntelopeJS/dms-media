@@ -1,12 +1,11 @@
 import type { AxiosInstance } from "axios";
 import { expect } from "chai";
-import { z } from "zod";
 import { readBody } from "../helpers/bodies";
 import { createFolder } from "../helpers/media-api";
 import {
   aclFolder,
-  assetDetailBody,
   bulkBody,
+  fileOf,
   isAllowed,
   isRefused,
   memberHolding,
@@ -14,8 +13,8 @@ import {
   zipFolder,
 } from "../helpers/member-rights";
 import {
+  fetchTree,
   HTTP_FORBIDDEN,
-  HTTP_OK,
   owner,
   ROTATE_QUARTER_TURN,
 } from "../helpers/permissions-world";
@@ -23,10 +22,6 @@ import { zipEntryNames } from "../helpers/zip";
 
 const PNG_SIZE = { width: 8, height: 6 };
 const PERMISSION = "access.levels";
-
-const treeNamesBody = z.object({
-  folders: z.array(z.object({ id: z.string(), name: z.string() })),
-});
 
 /** The folders and files one member holds each right over, and the member. */
 interface LevelFixture {
@@ -40,15 +35,6 @@ interface LevelFixture {
   inUnrelated: string;
   inRead: string[];
   inWrite: string[];
-}
-
-async function fileOf(
-  client: AxiosInstance,
-  id: string,
-): Promise<z.infer<typeof assetDetailBody>["asset"]> {
-  const response = await client.get(`/api/media/assets/${id}`);
-  expect(response.status, `read ${id}`).to.equal(HTTP_OK);
-  return readBody(response, assetDetailBody).asset;
 }
 
 function expectLevel(
@@ -105,15 +91,6 @@ async function buildLevelFixture(roots: string[]): Promise<LevelFixture> {
   const [inUnrelated] = await putAll(unrelated, "n", 1);
   const inRead = await putAll(readFolder, "r", 4);
   const inWrite = await putAll(writeFolder, "w", 5);
-  for (const id of [inRead[2], inWrite[2]]) {
-    const rotated = await owner.post(`/api/media/assets/${id}/transform`, {
-      rotate: ROTATE_QUARTER_TURN,
-    });
-    expect(
-      rotated.status,
-      "owner rotates so the file has an original",
-    ).to.equal(HTTP_OK);
-  }
   const member = await memberHolding("Leveled", [PERMISSION]);
   return {
     client: member.client,
@@ -297,7 +274,7 @@ function folderRouteTests(fx: () => LevelFixture): void {
       await client.delete(`/api/media/folders/${underWrite[2]}`),
       await client.delete(`/api/media/folders/${underManage[2]}`),
     );
-    const tree = readBody(await owner.get("/api/media/tree"), treeNamesBody);
+    const tree = await fetchTree(owner);
     const names = new Map(
       tree.folders.map((folder) => [folder.id, folder.name]),
     );

@@ -2,6 +2,7 @@ import { GetModel } from "@antelopejs/interface-database-decorators";
 import { expect } from "chai";
 import { MediaAsset, MediaAssetModel } from "../../db";
 import { MediaAssetsController } from "../../routes/media/assets";
+import { asset as assetFixture } from "../unit/library/fixtures";
 
 const TENANT_A = "query-list-a";
 const TENANT_B = "query-list-b";
@@ -10,19 +11,8 @@ const HIDDEN_FOLDER = "hidden";
 const LIST_LIMIT = 1000;
 const ROW_COUNT = 10_000;
 
-function asset(id: number, folderId: string): Partial<MediaAsset> {
-  return {
-    _id: String(id),
-    folderId,
-    name: `asset-${id}`,
-    mimetype: "text/plain",
-    size: 0,
-    storageKey: `query-fixture/${id}`,
-    visibility: "private",
-    mediaRevision: `query-revision-${id}`,
-    json_retiredFiles: "[]",
-    createdBy: "query-test",
-  };
+function asset(id: number, folderId: string): MediaAsset {
+  return assetFixture(String(id), { folderId, mimetype: "text/plain" });
 }
 
 describe("[integration] bounded media listing queries", () => {

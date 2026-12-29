@@ -18,7 +18,7 @@ import {
   type AssetSortKey,
   type SmartView,
 } from "../../validation/library.schema";
-import { folder } from "../unit/library/fixtures";
+import { asset, folder } from "../unit/library/fixtures";
 import { patchMethod } from "../helpers/prototype";
 
 const TENANT = "library-query-a";
@@ -61,21 +61,14 @@ let sequence = 0;
 function row(folderId: string, fields: Partial<MediaAsset>): MediaAsset {
   sequence += 1;
   const id = `asset-${(97 * sequence) % 1000}`;
-  return {
-    _id: id,
+  return asset(id, {
     folderId,
     name: `${id}.png`,
     mimetype: "image/png",
-    size: 100,
-    storageKey: `library-query/${id}`,
-    visibility: "inherit",
-    mediaRevision: `revision-${id}`,
-    json_retiredFiles: "[]",
-    createdBy: USER,
     createdAt: SAME_TIME,
     updatedAt: SAME_TIME,
     ...fields,
-  };
+  });
 }
 
 const ROWS: MediaAsset[] = [
@@ -182,7 +175,7 @@ type Params = Record<string, string>;
 
 const rowsByScope = new Map<string, MediaAsset[]>();
 
-/** The answer the routes gave before the query pushdown: every row loaded, then filtered, sorted and paged in JS. The starred files are read by id, so equal values keep that order. */
+/** Expected route answer computed in memory over all rows. Starred files are read by id, so equal values keep that order. */
 async function oldAnswer(
   model: MediaAssetModel,
   route:
@@ -304,7 +297,7 @@ interface RouteAnswer {
   folders?: { id: string; fileCount: number; size: number }[];
 }
 
-/** The parts of a route answer the pushdown could change. */
+/** The comparable fields of a route answer. */
 function comparable(answer: RouteAnswer) {
   const page = {
     assets: answer.assets.map((asset) => ({
@@ -431,7 +424,7 @@ describe("[integration] library listing in the database query", () => {
       await setStarred({ tenantId: TENANT, userId: USER }, "asset", id, false);
   });
 
-  it("answers a folder page as the JS pipeline did, order and ties included", async () => {
+  it("answers a folder page matching the in-memory reference, order and ties included", async () => {
     for (const folderId of ["root", "child", "side", "a-ties", "b-ties"])
       for (const params of PARAM_CASES) {
         const answer = await controllerFor(context, params).listAssets(
@@ -446,7 +439,7 @@ describe("[integration] library listing in the database query", () => {
       }
   });
 
-  it("answers every smart view as the JS pipeline did", async () => {
+  it("answers every smart view matching the in-memory reference", async () => {
     for (const view of [
       "recent",
       "starred",
@@ -463,7 +456,7 @@ describe("[integration] library listing in the database query", () => {
       }
   });
 
-  it("answers a search as the JS pipeline did, accents and folder names included", async () => {
+  it("answers a search matching the in-memory reference, accents and folder names included", async () => {
     for (const q of [
       "photo",
       "PHOTO 2",
@@ -484,7 +477,7 @@ describe("[integration] library listing in the database query", () => {
       }
   });
 
-  it("cuts a date or size page on either side of equal values as the JS pipeline did", async () => {
+  it("cuts a date or size page on either side of equal values", async () => {
     for (const params of CUT_CASES) {
       const answer = await controllerFor(context, params).smartView("largest");
       expect(comparable(answer), JSON.stringify(params)).to.deep.equal(

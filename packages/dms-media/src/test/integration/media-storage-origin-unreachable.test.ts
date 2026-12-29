@@ -2,9 +2,10 @@ import type { AxiosInstance } from "axios";
 import { assert, expect } from "chai";
 import sharp from "sharp";
 import { rawGet, uploadAsset } from "../helpers/assets";
-import { createdBody, readBody } from "../helpers/bodies";
 import { authorizedClient, getBaseUrl } from "../helpers/http";
+import { createFolder } from "../helpers/media-api";
 import { ensureOwnerSession } from "../helpers/owner";
+import { solidPng } from "../helpers/png";
 
 const HTTP_OK = 200;
 const HTTP_FOUND = 302;
@@ -16,19 +17,6 @@ const PHOTO_HEIGHT = 320;
 const SVG_NAME = "badge.svg";
 const SVG_SOURCE =
   '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="10"><rect width="20" height="10" fill="#0a7"/></svg>';
-
-function widePng(): Promise<Buffer> {
-  return sharp({
-    create: {
-      width: PHOTO_WIDTH,
-      height: PHOTO_HEIGHT,
-      channels: 3,
-      background: { r: 0, g: 120, b: 200 },
-    },
-  })
-    .png()
-    .toBuffer();
-}
 
 function requestUrl(input: Parameters<typeof fetch>[0]): URL {
   if (input instanceof Request) return new URL(input.url);
@@ -46,11 +34,7 @@ describe("[integration] media when the server cannot reach the storage's public 
     const session = await ensureOwnerSession();
     token = session.accessToken;
     client = authorizedClient(token);
-    const folder = await client.post("/api/media/folders", {
-      name: "Unreachable storage origin",
-    });
-    expect(folder.status).to.equal(HTTP_OK);
-    folderId = readBody(folder, createdBody).id;
+    folderId = await createFolder(client, "Unreachable storage origin");
     globalThis.fetch = (input, init) =>
       requestUrl(input).pathname.startsWith(STORAGE_PATH_PREFIX)
         ? Promise.reject(new TypeError("fetch failed: egress blocked"))
@@ -68,7 +52,7 @@ describe("[integration] media when the server cannot reach the storage's public 
       folderId,
       PHOTO_NAME,
       "image/png",
-      await widePng(),
+      await solidPng(PHOTO_WIDTH, PHOTO_HEIGHT),
     );
     expect(asset.width).to.equal(PHOTO_WIDTH);
     expect(asset.height).to.equal(PHOTO_HEIGHT);

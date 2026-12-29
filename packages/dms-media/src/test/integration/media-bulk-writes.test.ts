@@ -1,8 +1,6 @@
 import type { AxiosInstance } from "axios";
 import { expect } from "chai";
-import { z } from "zod";
 import { rawGet, uploadTextAsset } from "../helpers/assets";
-import { readBody } from "../helpers/bodies";
 import { fetchFolderNodes } from "../helpers/folders";
 import { authorizedClient } from "../helpers/http";
 import { createFolder } from "../helpers/media-api";
@@ -138,20 +136,9 @@ function describeBulkJourney(): void {
 }
 
 const STARTERS = ["Catalog", "Marketing", "Brand", "Documents"];
-const rootFoldersBody = z.object({
-  folders: z.array(
-    z.object({
-      id: z.string(),
-      name: z.string(),
-      parentId: z.string().nullable(),
-      visibility: z.string(),
-    }),
-  ),
-});
 
 async function starterRoots() {
-  const tree = await client.get("/api/media/tree");
-  return readBody(tree, rootFoldersBody).folders.filter(
+  return (await fetchFolderNodes(client)).filter(
     (folder) => folder.parentId === null && STARTERS.includes(folder.name),
   );
 }

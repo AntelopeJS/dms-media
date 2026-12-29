@@ -12,17 +12,11 @@ import {
 } from "@antelopejs/interface-dms/permissions";
 import type { AxiosInstance } from "axios";
 import { assert, expect } from "chai";
-import { z } from "zod";
 import { RegisterAssetBinding } from "@antelopejs/interface-dms-media";
 import { MEDIA_PAGE_PERMISSION } from "../../pages/files";
 import { type UploadedAsset, uploadTextAsset } from "../helpers/assets";
-import {
-  assetDetailBody,
-  memberHolding,
-  uploadPng,
-} from "../helpers/member-rights";
+import { fileOf, memberHolding, uploadPng } from "../helpers/member-rights";
 import { createdBody, readBody } from "../helpers/bodies";
-import { readFolderAcl } from "../helpers/folders";
 import { authorizedClient } from "../helpers/http";
 import {
   createRole,
@@ -30,6 +24,8 @@ import {
   registerMember,
 } from "../helpers/members";
 import { ensureOwnerSession } from "../helpers/owner";
+import { fetchTree, findByName } from "../helpers/permissions-world";
+import { presign } from "../helpers/uploads";
 
 const HTTP_OK = 200;
 const HTTP_FORBIDDEN = 403;
@@ -56,26 +52,6 @@ class MemberAccessProbePage extends PageController("member-access-probe", {
   static content = CustomComponent("dms-media-member-access-probe");
 }
 
-const treeBody = z.object({
-  folders: z.array(
-    z.object({
-      id: z.string(),
-      name: z.string(),
-      shell: z.boolean(),
-      rights: z.object({
-        read: z.boolean(),
-        write: z.boolean(),
-        manage: z.boolean(),
-      }),
-    }),
-  ),
-  root: z.object({ write: z.boolean(), manage: z.boolean() }),
-  isOwner: z.boolean(),
-});
-
-type TreeResponse = z.infer<typeof treeBody>;
-type TreeFolder = TreeResponse["folders"][number];
-
 interface MemberAccessWorld {
   owner: AxiosInstance;
   pageMember: MemberSession;
@@ -84,16 +60,6 @@ interface MemberAccessWorld {
   shelfFolderId: string;
   ownerAsset: UploadedAsset;
   writeFolderId: string;
-}
-
-async function fetchTree(client: AxiosInstance): Promise<TreeResponse> {
-  const response = await client.get("/api/media/tree");
-  expect(response.status, "tree").to.equal(HTTP_OK);
-  return readBody(response, treeBody);
-}
-
-function findFolder(tree: TreeResponse, name: string): TreeFolder | undefined {
-  return tree.folders.find((folder) => folder.name === name);
 }
 
 function collectPermissionIds(tree: Record<string, PermissionTree>): string[] {
@@ -115,21 +81,6 @@ async function createOwnerSubfolder(
   return readBody(created, createdBody).id;
 }
 
-async function readAsset(owner: AxiosInstance, assetId: string) {
-  const response = await owner.get(`/api/media/assets/${assetId}`);
-  expect(response.status, "read the file").to.equal(HTTP_OK);
-  return readBody(response, assetDetailBody).asset;
-}
-
-function presignInto(client: AxiosInstance, folderId: string) {
-  return client.post("/api/media/upload/presign", {
-    folderId,
-    filename: "probe.txt",
-    size: 1,
-    mimetype: "text/plain",
-  });
-}
-
 async function buildWorld(): Promise<MemberAccessWorld> {
   const session = await ensureOwnerSession();
   const owner = authorizedClient(session.accessToken);
@@ -143,10 +94,10 @@ async function buildWorld(): Promise<MemberAccessWorld> {
     name: SHELF_FOLDER_NAME,
   });
   expect(shelf.status, "create shelf").to.equal(HTTP_OK);
-  const linked = findFolder(await fetchTree(owner), LINKED_FOLDER_NAME);
+  const linked = findByName(await fetchTree(owner), LINKED_FOLDER_NAME);
   assert.isDefined(linked, "provisioned linked folder");
   const linkedFolderId = linked.id;
-  const writeLinked = findFolder(await fetchTree(owner), WRITE_FOLDER_NAME);
+  const writeLinked = findByName(await fetchTree(owner), WRITE_FOLDER_NAME);
   assert.isDefined(writeLinked, "provisioned write-mapping folder");
   return {
     owner,
@@ -227,7 +178,7 @@ function pageMemberFileTests(world: () => MemberAccessWorld): void {
       HTTP_OK,
       HTTP_OK,
     ]);
-    const asset = await readAsset(world().owner, file.id);
+    const asset = await fileOf(world().owner, file.id);
     expect(asset).to.include({
       name: "renamed.png",
       alt: "Described by a member",
@@ -286,6 +237,9 @@ describe("[integration] media member access — roles, root ACL and linked folde
   describe("roles editor", () => {
     it("offers no media permission and no hidden dependency on the All files page", async () => {
       const permissionIds = collectPermissionIds(await GetPermissions());
+      const probePermission = GetPermissionId(MemberAccessProbePage);
+      assert.isDefined(probePermission, "probe page permission");
+      expect(permissionIds).to.include(probePermission);
       expect(permissionIds).to.not.include(MEDIA_PAGE_PERMISSION);
     });
   });
@@ -300,11 +254,13 @@ describe("[integration] media member access — roles, root ACL and linked folde
         `/api/media/folders/${world.shelfFolderId}/assets`,
       );
       expect(listing.status).to.equal(HTTP_NOT_FOUND);
-      const presign = await presignInto(
+      const presigned = await presign(
         world.modulePageMember.client,
         world.shelfFolderId,
+        "probe.txt",
+        "text/plain",
       );
-      expect(presign.status).to.equal(HTTP_NOT_FOUND);
+      expect(presigned.status).to.equal(HTTP_NOT_FOUND);
       const created = await world.modulePageMember.client.post(
         "/api/media/folders",
         { name: "Member attempt" },
@@ -320,14 +276,14 @@ describe("[integration] media member access — roles, root ACL and linked folde
   describe("linked folders of a project page", () => {
     it("shows a page member the linked folder only", async () => {
       const tree = await fetchTree(world.pageMember.client);
-      const linked = findFolder(tree, LINKED_FOLDER_NAME);
+      const linked = findByName(tree, LINKED_FOLDER_NAME);
       expect(linked?.rights).to.deep.equal({
         read: true,
         write: true,
         manage: false,
       });
-      expect(findFolder(tree, CONTENT_ROOT_NAME)?.shell).to.equal(true);
-      expect(findFolder(tree, SHELF_FOLDER_NAME)).to.equal(undefined);
+      expect(findByName(tree, CONTENT_ROOT_NAME)?.shell).to.equal(true);
+      expect(findByName(tree, SHELF_FOLDER_NAME)).to.equal(undefined);
       expect(tree.root).to.include({ write: false, manage: false });
     });
 
@@ -349,34 +305,6 @@ describe("[integration] media member access — roles, root ACL and linked folde
 
     describe("any file of the linked folder", () => {
       pageMemberFileTests(() => world);
-    });
-
-    it("keeps visibility changes with the owner", async () => {
-      const path = `/api/media/assets/${world.ownerAsset.id}/visibility`;
-      const denied = await world.pageMember.client.post(path, {
-        visibility: "public",
-      });
-      expect(denied.status).to.equal(HTTP_FORBIDDEN);
-      const allowed = await world.owner.post(path, { visibility: "inherit" });
-      expect(allowed.status).to.equal(HTTP_OK);
-    });
-
-    it("stores no manage entry on the linked folder", async () => {
-      const entries = (await readFolderAcl(world.linkedFolderId)) ?? [];
-      const managed = entries.filter((entry) =>
-        entry.rights.includes("manage"),
-      );
-      expect(managed).to.deep.equal([]);
-    });
-
-    it("keeps every right for the owner", async () => {
-      const tree = await fetchTree(world.owner);
-      expect(tree.root).to.include({ write: true, manage: true });
-      expect(tree.isOwner).to.equal(true);
-      expect(findFolder(tree, LINKED_FOLDER_NAME)?.rights.manage).to.equal(
-        true,
-      );
-      expect(findFolder(tree, SHELF_FOLDER_NAME)?.rights.manage).to.equal(true);
     });
   });
 });

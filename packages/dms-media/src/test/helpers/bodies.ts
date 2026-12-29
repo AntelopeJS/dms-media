@@ -20,3 +20,8 @@ export const presignBody = z.object({
 
 /** What a read-url answers. */
 export const urlBody = z.object({ url: z.string() });
+
+/** What an asset history route answers. */
+export const historyBody = z.object({
+  items: z.array(z.object({ title: z.string() })),
+});

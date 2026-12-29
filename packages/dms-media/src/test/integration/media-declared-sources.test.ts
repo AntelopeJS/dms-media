@@ -22,23 +22,17 @@ import {
 import { FileExists } from "@antelopejs/interface-file-storage";
 import type { AxiosInstance } from "axios";
 import { assert, expect } from "chai";
-import sharp from "sharp";
 import { MediaAssetModel, MediaEventModel, MediaFolderModel } from "../../db";
 import { PNG_MIMETYPE, uploadTextAsset } from "../helpers/assets";
+import { assets, folders } from "../helpers/automation";
 import { readBody, urlBody } from "../helpers/bodies";
+import { longText } from "../helpers/delivery";
 import { authorizedClient } from "../helpers/http";
 import { ensureOwnerSession } from "../helpers/owner";
+import { solidPng } from "../helpers/png";
 
 const HTTP_OK = 200;
 const ROOT_KEY = "declared-sources.root";
-
-function folders() {
-  return GetModel(MediaFolderModel, DEFAULT_TENANT_ID);
-}
-
-function assets() {
-  return GetModel(MediaAssetModel, DEFAULT_TENANT_ID);
-}
 
 async function storedBytes(assetId: string): Promise<Buffer> {
   const readUrl = await client.get(`/api/media/assets/${assetId}/read-url`);
@@ -59,11 +53,7 @@ let tempDir: string;
 function describeDeclaredFileDetails(): void {
   describe("declared file details", () => {
     it("reads a lazy source once, at its decoded size, and records the upload as System's", async () => {
-      const png = await sharp({
-        create: { width: 640, height: 480, channels: 3, background: "#336699" },
-      })
-        .png()
-        .toBuffer();
+      const png = await solidPng(640, 480);
       let loads = 0;
       const result = await ImportMediaAsset({
         tenantId: DEFAULT_TENANT_ID,
@@ -90,12 +80,7 @@ function describeDeclaredFileDetails(): void {
     });
 
     it("stores a long text byte for byte from bytes, a path and a load function", async () => {
-      const text = Buffer.from(
-        Array.from(
-          { length: 6000 },
-          (_, line) => `ligne ${line} : été, naïve, 東京, €\n`,
-        ).join(""),
-      );
+      const text = longText(6000);
       const filePath = join(tempDir, "long.txt");
       await writeFile(filePath, text);
       const sources = {

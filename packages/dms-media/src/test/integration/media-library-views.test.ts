@@ -142,135 +142,32 @@ function describeSmartViews(): void {
   });
 }
 
-interface FacetFixture {
-  folder: () => string;
-  listing: (params: Record<string, string | number>) => Promise<string[]>;
-}
-
-/** Registers hooks that give a describe block a folder of three images and a PDF, one image public. */
-function useFacetFolder(): FacetFixture {
-  let folder = "";
-  before(async () => {
-    folder = await createFolder(library, "Facets journey");
-    const files: [string, string, Buffer][] = [
-      ["c-wide.png", "image/png", await solidPng(60, 20)],
-      ["a-tall.png", "image/png", await solidPng(20, 60)],
-      ["b-square.png", "image/png", await solidPng(30, 30)],
-      ["d-doc.pdf", "application/pdf", Buffer.alloc(9000, 37)],
-    ];
-    for (const [name, mimetype, bytes] of files) {
-      const uploaded = await uploadAsset(
-        library,
-        folder,
-        name,
-        mimetype,
-        bytes,
-      );
-      if (name === "c-wide.png")
-        await library.post(`/api/media/assets/${uploaded.id}/visibility`, {
-          visibility: "public",
-        });
-    }
-  });
-  after(async () => {
-    await library.delete(`/api/media/folders/${folder}`);
-  });
-  return {
-    folder: () => folder,
-    listing: (params) => namesOf(`/api/media/folders/${folder}/assets`, params),
-  };
-}
-
-function describeFacets(): void {
-  describe("facets narrow a listing", () => {
-    const fixture = useFacetFolder();
-    const listing = fixture.listing;
-
-    it("narrows a listing by type, visibility, modified window and orientation", async () => {
-      expect(await listing({})).to.have.length(4);
-      expect(await listing({ type: "image" })).to.deep.equal([
-        "a-tall.png",
-        "b-square.png",
-        "c-wide.png",
-      ]);
-      expect(await listing({ type: "pdf" })).to.deep.equal(["d-doc.pdf"]);
-      expect(await listing({ visibility: "public" })).to.deep.equal([
-        "c-wide.png",
-      ]);
-      expect(await listing({ visibility: "private" })).to.have.members([
-        "a-tall.png",
-        "b-square.png",
-        "d-doc.pdf",
-      ]);
-      expect(await listing({ modified: "7d" })).to.have.length(4);
-      expect(await listing({ orientation: "landscape" })).to.deep.equal([
-        "c-wide.png",
-      ]);
-      expect(await listing({ orientation: "portrait" })).to.deep.equal([
-        "a-tall.png",
-      ]);
-      expect(await listing({ orientation: "square" })).to.deep.equal([
-        "b-square.png",
-      ]);
-    });
-  });
-}
-
-function describePaging(): void {
-  describe("paging and the facets of search and views", () => {
-    const fixture = useFacetFolder();
-    const listing = fixture.listing;
-
-    it("pages with an offset and a limit of at most 500, and gives search and views the same facets", async () => {
-      expect(await listing({ offset: 1, limit: 2 })).to.deep.equal([
-        "b-square.png",
-        "c-wide.png",
-      ]);
-      const tooMany = await library.get(
-        `/api/media/folders/${fixture.folder()}/assets`,
-        {
-          params: { limit: 501 },
-        },
-      );
-      expect(tooMany.status).to.equal(HTTP_BAD_REQUEST);
-      const search = (q: string) =>
-        namesOf("/api/media/search", {
-          q,
-          type: "image",
-          folderId: fixture.folder(),
-        });
-      expect(await search("png")).to.have.members([
-        "a-tall.png",
-        "b-square.png",
-        "c-wide.png",
-      ]);
-      expect(await search("doc")).to.deep.equal([]);
-      expect(
-        await namesOf("/api/media/views/recent", {
-          folderId: fixture.folder(),
-          orientation: "portrait",
-        }),
-      ).to.deep.equal(["a-tall.png"]);
-    });
-
-    it("orders file names in natural order", async () => {
-      const numbered = await createFolder(library, "Numbered names");
+function describeListingDefaultsAndBounds(): void {
+  describe("listing default order and limit bound", () => {
+    it("defaults to name order and rejects a limit above 500", async () => {
+      const folder = await createFolder(library, "Listing defaults");
       try {
-        for (const name of ["img10.png", "img2.png", "img1.png"])
+        for (const name of ["c-wide.png", "a-tall.png", "b-square.png"]) {
           await uploadAsset(
             library,
-            numbered,
+            folder,
             name,
             "image/png",
-            await solidPng(3, 3),
+            await solidPng(20, 20),
           );
+        }
         expect(
-          await namesOf(`/api/media/folders/${numbered}/assets`, {
-            sort: "name",
+          await namesOf(`/api/media/folders/${folder}/assets`, {
+            type: "image",
           }),
-        ).to.deep.equal(["img1.png", "img2.png", "img10.png"]);
+        ).to.deep.equal(["a-tall.png", "b-square.png", "c-wide.png"]);
+        const tooMany = await library.get(
+          `/api/media/folders/${folder}/assets`,
+          { params: { limit: 501 } },
+        );
+        expect(tooMany.status).to.equal(HTTP_BAD_REQUEST);
       } finally {
-        await library.delete(`/api/media/folders/${numbered}`);
+        await library.delete(`/api/media/folders/${folder}`);
       }
     });
   });
@@ -338,7 +235,6 @@ describe("[integration] media library views — smart views, facets and modified
   });
 
   describeSmartViews();
-  describeFacets();
-  describePaging();
+  describeListingDefaultsAndBounds();
   describeModifiedWindows();
 });
