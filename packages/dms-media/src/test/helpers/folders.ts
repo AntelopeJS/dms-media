@@ -30,6 +30,7 @@ const folderNodeSchema = z.object({
   id: z.string(),
   name: z.string(),
   parentId: z.string().nullable(),
+  visibility: z.string(),
   binding: z.string().nullable(),
   bound: z.boolean(),
   acceptsSubfolders: z.boolean(),

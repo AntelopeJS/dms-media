@@ -71,6 +71,17 @@ export async function signedLifetimeSeconds(location: string): Promise<number> {
   return Math.round((record.expiresAt - Date.now()) / MS_PER_SECOND);
 }
 
+/** Delivery path of an asset, or of one of its image sizes. */
+export function assetPath(
+  asset: { id: string; name: string },
+  preset?: string,
+): string {
+  const name = encodeURIComponent(asset.name);
+  return preset
+    ? `/media/${asset.id}/${preset}/${name}`
+    : `/media/${asset.id}/${name}`;
+}
+
 /** Lines long enough to cross several network chunks, outside ASCII. */
 export function longText(lines: number): Buffer {
   return Buffer.from(

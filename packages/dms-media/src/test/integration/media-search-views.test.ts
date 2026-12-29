@@ -1,9 +1,12 @@
+import { RegisterAssetBinding } from "@antelopejs/interface-dms-media";
 import type { AxiosInstance } from "axios";
-import { expect } from "chai";
+import { assert, expect } from "chai";
 import { z } from "zod";
 import { uploadAsset } from "../helpers/assets";
-import { createdBody, readBody } from "../helpers/bodies";
+import { readBody } from "../helpers/bodies";
 import { authorizedClient } from "../helpers/http";
+import { leaveLibraryAsFound } from "../helpers/library-scope";
+import { createFolder } from "../helpers/media-api";
 import { ensureOwnerSession } from "../helpers/owner";
 
 const TEXT_MIMETYPE = "text/plain";
@@ -29,17 +32,8 @@ const assetsBody = z.object({
 async function seedFacetFolders(
   client: AxiosInstance,
 ): Promise<{ rootId: string; childId: string }> {
-  const rootId = readBody(
-    await client.post("/api/media/folders", { name: "Facets Été 2026" }),
-    createdBody,
-  ).id;
-  const childId = readBody(
-    await client.post("/api/media/folders", {
-      name: "Facets Produits",
-      parentId: rootId,
-    }),
-    createdBody,
-  ).id;
+  const rootId = await createFolder(client, "Facets Été 2026");
+  const childId = await createFolder(client, "Facets Produits", rootId);
   await uploadAsset(
     client,
     rootId,
@@ -65,12 +59,18 @@ async function seedFacetFolders(
 }
 
 describe("[integration] media search views — search, smart views and folder counts", () => {
+  leaveLibraryAsFound();
+
   let client: AxiosInstance;
   let rootId: string;
   let childId: string;
 
   before(async function () {
     this.timeout(30_000);
+    RegisterAssetBinding({
+      id: "search-views.probe",
+      folderName: "Search views probe",
+    });
     const session = await ensureOwnerSession();
     client = authorizedClient(session.accessToken);
     ({ rootId, childId } = await seedFacetFolders(client));
@@ -135,7 +135,8 @@ describe("[integration] media search views — search, smart views and folder co
     const tree = await client.get("/api/media/tree");
     const { folders } = readBody(tree, foldersBody);
     const content = folders.find((folder) => folder.link?.isContentRoot);
-    if (content) expect(content.name).to.equal("Content");
+    assert.isDefined(content, "Content root");
+    expect(content.name).to.equal("Content");
     const plain = folders.find((folder) => folder.id === rootId);
     expect(plain?.link).to.equal(null);
     expect(plain?.accepts).to.equal(null);

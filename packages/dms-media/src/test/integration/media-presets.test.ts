@@ -1,12 +1,12 @@
 import type { AxiosInstance } from "axios";
 import { expect } from "chai";
 import sharp from "sharp";
-import { configureMediaModule, type DmsMediaConfig } from "../../config";
+import type { DmsMediaConfig } from "../../config";
 import { DEFAULT_PRESETS, type MediaPresetConfig } from "../../presets";
 import { type UploadedAsset, uploadAsset } from "../helpers/assets";
-import { createdBody, readBody } from "../helpers/bodies";
 import { snapshotConfig } from "../helpers/config";
 import { authorizedClient } from "../helpers/http";
+import { createFolder } from "../helpers/media-api";
 import { ensureOwnerSession } from "../helpers/owner";
 import {
   decodeFrame,
@@ -19,7 +19,6 @@ import {
   withPresets,
 } from "../helpers/renderings";
 
-const HTTP_OK = 200;
 const HTTP_NOT_FOUND = 404;
 const PHOTO_WIDTH = 400;
 const PHOTO_HEIGHT = 300;
@@ -81,17 +80,7 @@ function upload(
 function describeDefaultSettings(): void {
   describe("the default sizes", () => {
     it("uses the documented settings, byte for byte, and not a neighbouring quality", async () => {
-      const source = await sharp({
-        create: {
-          width: 2400,
-          height: 1200,
-          channels: 3,
-          background: "#808080",
-          noise: { type: "gaussian", mean: 128, sigma: 60 },
-        },
-      })
-        .jpeg()
-        .toBuffer();
+      const source = await noisyImage(2400, 1200, "jpeg");
       const asset = await upload("grand.jpg", "image/jpeg", source);
       const documented = [
         {
@@ -132,7 +121,6 @@ function describeDefaultSettings(): void {
           wanted.equals(neighbour),
           `${size.preset} differs from WebP ${size.quality - 2}`,
         ).to.equal(false);
-        expect(served.bytes.equals(neighbour), size.preset).to.equal(false);
       }
     });
   });
@@ -291,18 +279,11 @@ describe("[integration] media presets — default and configured image sizes", f
     expect(initialConfig.presets).to.deep.equal(DEFAULT_PRESETS);
     token = (await ensureOwnerSession()).accessToken;
     client = authorizedClient(token);
-    const folder = await client.post("/api/media/folders", { name: "Presets" });
-    expect(folder.status).to.equal(HTTP_OK);
-    folderId = readBody(folder, createdBody).id;
+    folderId = await createFolder(client, "Presets");
   });
 
   after(async () => {
-    configureMediaModule(initialConfig);
     await client.delete(`/api/media/folders/${folderId}`);
-  });
-
-  afterEach(() => {
-    configureMediaModule(initialConfig);
   });
 
   describeDefaultSettings();

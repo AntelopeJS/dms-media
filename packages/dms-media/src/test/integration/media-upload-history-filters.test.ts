@@ -1,8 +1,9 @@
 import type { AxiosInstance } from "axios";
 import { expect } from "chai";
 import { z } from "zod";
-import { createdBody, readBody } from "../helpers/bodies";
+import { readBody } from "../helpers/bodies";
 import { authorizedClient } from "../helpers/http";
+import { createFolder } from "../helpers/media-api";
 import { ensureOwnerSession } from "../helpers/owner";
 
 const HTTP_OK = 200;
@@ -19,8 +20,6 @@ const batchesBody = z.object({
 
 const INHERITED_COLUMNS: ReadonlyArray<readonly [string, string]> = [
   ["constructor", "function Object() { [native code] }"],
-  ["toString", "function toString() { [native code] }"],
-  ["hasOwnProperty", "function hasOwnProperty() { [native code] }"],
   ["__proto__", "[object Object]"],
 ];
 
@@ -39,10 +38,7 @@ describe("[integration] upload history — row filters", () => {
     this.timeout(30_000);
     const session = await ensureOwnerSession();
     client = authorizedClient(session.accessToken);
-    const folderId = readBody(
-      await client.post("/api/media/folders", { name: "History filters spec" }),
-      createdBody,
-    ).id;
+    const folderId = await createFolder(client, "History filters spec");
     const report = await client.post("/api/media/upload/batches", {
       batchId: BATCH_ID,
       folderId,

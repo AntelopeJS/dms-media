@@ -6,7 +6,6 @@ import {
   RegisterAssetBinding,
 } from "@antelopejs/interface-dms-media";
 import { configureMediaModule, type DmsMediaConfig } from "../../config";
-import { MEDIA_PAGE_PERMISSION } from "../../pages/files";
 import { readBody } from "../helpers/bodies";
 import {
   type UploadedAsset,
@@ -53,13 +52,13 @@ const treeFolderNodeBody = z.object({
 const treeBody = z.object({
   folders: z.array(treeFolderNodeBody),
   root: z.object({ write: z.boolean(), manage: z.boolean() }),
+  isOwner: z.boolean(),
 });
 
 export type TreeFolderNode = z.infer<typeof treeFolderNodeBody>;
 export type TreeResponse = z.infer<typeof treeBody>;
 
 export interface WorldRoles {
-  pageHolder: string;
   viewer: string;
   uploader: string;
   folderManager: string;
@@ -69,7 +68,6 @@ export interface WorldRoles {
 }
 
 export interface WorldSessions {
-  pageHolder: MemberSession;
   viewer: MemberSession;
   uploader: MemberSession;
   folderManager: MemberSession;
@@ -155,31 +153,22 @@ export function grantLibraryAtRoot(config: DmsMediaConfig): void {
 }
 
 export async function createWorldRoles(): Promise<WorldRoles> {
-  const [
-    pageHolder,
-    viewer,
-    uploader,
-    folderManager,
-    clerk,
-    secretTeam,
-    latecomer,
-  ] = await Promise.all([
-    createRole("media-page-holder", [MEDIA_PAGE_PERMISSION]),
-    createRole("media-viewer", [LIBRARY_VIEW_PERMISSION]),
-    createRole("media-uploader", [
-      LIBRARY_VIEW_PERMISSION,
-      LIBRARY_UPLOAD_PERMISSION,
-    ]),
-    createRole("media-folder-manager", [
-      LIBRARY_VIEW_PERMISSION,
-      LIBRARY_MANAGE_PERMISSION,
-    ]),
-    createRole("warehouse-clerk", [WAREHOUSE_EDIT_PERMISSION]),
-    createRole("secret-team", []),
-    createRole("latecomer", []),
-  ]);
+  const [viewer, uploader, folderManager, clerk, secretTeam, latecomer] =
+    await Promise.all([
+      createRole("media-viewer", [LIBRARY_VIEW_PERMISSION]),
+      createRole("media-uploader", [
+        LIBRARY_VIEW_PERMISSION,
+        LIBRARY_UPLOAD_PERMISSION,
+      ]),
+      createRole("media-folder-manager", [
+        LIBRARY_VIEW_PERMISSION,
+        LIBRARY_MANAGE_PERMISSION,
+      ]),
+      createRole("warehouse-clerk", [WAREHOUSE_EDIT_PERMISSION]),
+      createRole("secret-team", []),
+      createRole("latecomer", []),
+    ]);
   return {
-    pageHolder,
     viewer,
     uploader,
     folderManager,
@@ -193,7 +182,6 @@ export async function registerWorldMembers(
   roles: WorldRoles,
 ): Promise<WorldSessions> {
   const [
-    pageHolder,
     viewer,
     uploader,
     folderManager,
@@ -203,7 +191,6 @@ export async function registerWorldMembers(
     latecomer,
     outsider,
   ] = await Promise.all([
-    registerMember("PageHolder", [roles.pageHolder]),
     registerMember("Viewer", [roles.viewer]),
     registerMember("Uploader", [roles.uploader]),
     registerMember("FolderManager", [roles.folderManager]),
@@ -214,7 +201,6 @@ export async function registerWorldMembers(
     registerMember("Outsider", []),
   ]);
   return {
-    pageHolder,
     viewer,
     uploader,
     folderManager,

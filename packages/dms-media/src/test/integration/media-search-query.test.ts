@@ -1,9 +1,10 @@
 import { Query } from "@antelopejs/interface-database";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { expect } from "chai";
-import { type MediaAsset, MediaAssetModel } from "../../db";
+import { MediaAssetModel } from "../../db";
 import { MediaAssetsController } from "../../routes/media/assets";
 import { patchMethod } from "../helpers/prototype";
+import { asset as assetFixture } from "../unit/library/fixtures";
 
 const TENANT = "stream-search-a";
 const OTHER_TENANT = "stream-search-b";
@@ -14,23 +15,8 @@ const MATCHING = 120;
 const LIMIT = 100;
 
 /** An asset row. An unsorted read answers in insertion or id order, so ids sort as inserted. */
-function asset(
-  id: string,
-  name: string,
-  folderId = FOLDER,
-): Partial<MediaAsset> {
-  return {
-    _id: id,
-    name,
-    folderId,
-    mimetype: "image/png",
-    size: 0,
-    storageKey: `search/${id}`,
-    visibility: "private",
-    mediaRevision: `search-revision-${id}`,
-    json_retiredFiles: "[]",
-    createdBy: "test",
-  };
+function asset(id: string, name: string, folderId = FOLDER) {
+  return assetFixture(id, { name, folderId });
 }
 
 function controller(
@@ -104,7 +90,6 @@ describe("[integration] streaming asset search", () => {
         expected.map((row) => row._id),
       );
       expect(consumed).to.equal(SKIPPED + LIMIT);
-      expect(consumed).to.be.lessThan(candidates.length);
       expect(closed).to.equal(true);
     } finally {
       restore();

@@ -4,7 +4,6 @@ import { GetModel } from "@antelopejs/interface-database-decorators";
 import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
 import * as storage from "@antelopejs/interface-file-storage";
 import { assert, expect } from "chai";
-import sharp from "sharp";
 import {
   cleanupAssetFiles,
   deleteMediaAsset,
@@ -21,6 +20,7 @@ import { commitDerivative, uploadStorageBytes } from "../../derivatives";
 import { presetCacheKey } from "../../presets";
 import { parseDerivatives } from "../../routes/media/storage-keys";
 import { applyImageTransform } from "../../transform";
+import { solidPng } from "../helpers/png";
 import { patchMethod } from "../helpers/prototype";
 
 const TENANT = "media-cleanup-concurrency";
@@ -36,13 +36,8 @@ function upload(): Promise<string> {
 }
 
 async function uploadImage(): Promise<string> {
-  const bytes = await sharp({
-    create: { width: 20, height: 10, channels: 3, background: "red" },
-  })
-    .png()
-    .toBuffer();
   return uploadStorageBytes(
-    bytes,
+    await solidPng(20, 10),
     "image.png",
     "image/png",
     randomUUID(),

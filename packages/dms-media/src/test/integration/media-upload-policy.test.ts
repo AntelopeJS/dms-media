@@ -1,5 +1,5 @@
 import { mock } from "node:test";
-import axios, { type AxiosInstance } from "axios";
+import type { AxiosInstance } from "axios";
 import { assert, expect } from "chai";
 import { FileExists, internal } from "@antelopejs/interface-file-storage";
 import { GetModel } from "@antelopejs/interface-database-decorators";
@@ -15,23 +15,22 @@ import { configureMediaModule, type DmsMediaConfig } from "../../config";
 import { runPurgeStaging } from "../../crons/purge-staging";
 import { MediaFolderModel, MediaUploadModel } from "../../db";
 import {
-  putPresigned,
   uploadAsset,
   uploadPixelPng,
   uploadTextAsset,
 } from "../helpers/assets";
-import { createdBody, presignBody, readBody } from "../helpers/bodies";
+import { readBody } from "../helpers/bodies";
 import { snapshotConfig } from "../helpers/config";
 import { fetchFolderNodes } from "../helpers/folders";
 import { authorizedClient } from "../helpers/http";
+import { createFolder } from "../helpers/media-api";
 import { ensureOwnerSession } from "../helpers/owner";
-import { expectRefusal } from "../helpers/uploads";
+import { expectRefusal, presign, stage } from "../helpers/uploads";
 
 const HTTP_OK = 200;
 const HTTP_PAYLOAD_TOO_LARGE = 413;
 const HTTP_UNSUPPORTED_MEDIA_TYPE = 415;
 const HTTP_UNPROCESSABLE_ENTITY = 422;
-const HTTP_REDIRECT_BOUNDARY = 300;
 const PDF_BINDING_ID = "upload-policy.pdf-only";
 const PDF_FOLDER_NAME = "PDF only uploads";
 const PURGE_HORIZON_MS = 25 * 60 * 60 * 1000;
@@ -46,10 +45,6 @@ const confirmedBody = z.object({
     height: z.number().nullish(),
   }),
 });
-
-interface StagedUpload {
-  resourceKey: string;
-}
 
 /** Bound folders are locked through the API: later suites expect an empty library. */
 async function removeLinkedFolders(): Promise<void> {
@@ -68,38 +63,6 @@ async function removeLinkedFolders(): Promise<void> {
 let client: AxiosInstance;
 let folderId: string;
 let initialConfig: DmsMediaConfig;
-
-async function presign(
-  target: string,
-  filename: string,
-  mimetype: string,
-  size = 4,
-) {
-  return client.post("/api/media/upload/presign", {
-    folderId: target,
-    filename,
-    size,
-    mimetype,
-  });
-}
-
-async function stage(
-  filename: string,
-  mimetype: string,
-  body: Buffer,
-): Promise<StagedUpload> {
-  const presigned = await presign(
-    folderId,
-    filename,
-    mimetype,
-    body.byteLength,
-  );
-  expect(presigned.status, "presign").to.equal(HTTP_OK);
-  const target = readBody(presigned, presignBody);
-  const put = await putPresigned(target, body);
-  expect(put.status, "storage PUT").to.be.lessThan(HTTP_REDIRECT_BOUNDARY);
-  return { resourceKey: target.resourceKey };
-}
 
 async function hasUploadRecord(resourceKey: string): Promise<boolean> {
   const uploadModel = GetModel(MediaUploadModel, DEFAULT_TENANT_ID);
@@ -127,20 +90,25 @@ function describeTypeRules(): void {
   describe("accepted types", () => {
     it("refuses HTML whatever its declared type, and types outside the allow-list", async () => {
       const attempts = [
-        await presign(folderId, "page.html", "text/html"),
-        await presign(folderId, "page.html", "text/plain"),
-        await presign(folderId, "page.xhtml", "application/xhtml+xml"),
-        await presign(folderId, "setup.exe", "application/x-msdownload"),
+        await presign(client, folderId, "page.html", "text/html"),
+        await presign(client, folderId, "page.html", "text/plain"),
+        await presign(client, folderId, "page.xhtml", "application/xhtml+xml"),
+        await presign(
+          client,
+          folderId,
+          "setup.exe",
+          "application/x-msdownload",
+        ),
       ];
       for (const response of attempts) {
         expect(response.status).to.equal(HTTP_UNSUPPORTED_MEDIA_TYPE);
         expect(response.data.reason).to.equal("type_not_allowed");
       }
       expect(
-        (await presign(folderId, "notes.txt", "text/plain")).status,
+        (await presign(client, folderId, "notes.txt", "text/plain")).status,
       ).to.equal(HTTP_OK);
       expect(
-        (await presign(folderId, "logo.svg", "image/svg+xml")).status,
+        (await presign(client, folderId, "logo.svg", "image/svg+xml")).status,
       ).to.equal(HTTP_OK);
     });
 
@@ -151,13 +119,13 @@ function describeTypeRules(): void {
       });
       try {
         expect(
-          (await presign(folderId, "a.zip", "application/zip")).status,
+          (await presign(client, folderId, "a.zip", "application/zip")).status,
         ).to.equal(HTTP_OK);
-        expect((await presign(folderId, "a.png", "image/png")).status).to.equal(
-          HTTP_UNSUPPORTED_MEDIA_TYPE,
-        );
         expect(
-          (await presign(folderId, "a.html", "text/html")).status,
+          (await presign(client, folderId, "a.png", "image/png")).status,
+        ).to.equal(HTTP_UNSUPPORTED_MEDIA_TYPE);
+        expect(
+          (await presign(client, folderId, "a.html", "text/html")).status,
         ).to.equal(HTTP_UNSUPPORTED_MEDIA_TYPE);
       } finally {
         configureMediaModule(initialConfig);
@@ -169,7 +137,7 @@ function describeTypeRules(): void {
         (folder) => folder.binding === PDF_BINDING_ID,
       );
       assert.isDefined(linked, "linked folder");
-      const image = await presign(linked.id, "photo.png", "image/png");
+      const image = await presign(client, linked.id, "photo.png", "image/png");
       expect(image.status).to.equal(HTTP_UNSUPPORTED_MEDIA_TYPE);
       expectRefusal(
         image,
@@ -178,7 +146,8 @@ function describeTypeRules(): void {
       );
       expect(image.data.accepted).to.deep.equal(["application/pdf"]);
       expect(
-        (await presign(linked.id, "sheet.pdf", "application/pdf")).status,
+        (await presign(client, linked.id, "sheet.pdf", "application/pdf"))
+          .status,
       ).to.equal(HTTP_OK);
     });
   });
@@ -187,7 +156,11 @@ function describeTypeRules(): void {
 function describeQuota(): void {
   describe("storage quota", () => {
     it("checks the quota again at confirm, on the stored size", async () => {
-      const staged = await stage("late.txt", "text/plain", Buffer.from("late"));
+      const staged = await stage(client, folderId, {
+        filename: "late.txt",
+        mimetype: "text/plain",
+        body: Buffer.from("late"),
+      });
       configureMediaModule({ ...initialConfig, storageQuotaBytes: 1 });
       try {
         const confirm = await client.post("/api/media/upload/confirm", {
@@ -209,11 +182,11 @@ function describeContentChecks(): void {
   describe("real content", () => {
     it("refuses a fake image at confirm, whatever the case of its type, and deletes its staged file", async () => {
       for (const mimetype of ["image/png", "Image/PNG"]) {
-        const staged = await stage(
-          "fake.png",
+        const staged = await stage(client, folderId, {
+          filename: "fake.png",
           mimetype,
-          Buffer.from("this is not a png"),
-        );
+          body: Buffer.from("this is not a png"),
+        });
         const confirm = await client.post("/api/media/upload/confirm", {
           folderId,
           resourceKey: staged.resourceKey,
@@ -236,7 +209,11 @@ function describeContentChecks(): void {
         jpeg,
         Buffer.alloc(LARGER_THAN_PROBE_BYTES),
       ]);
-      const staged = await stage("large.jpg", "image/jpeg", large);
+      const staged = await stage(client, folderId, {
+        filename: "large.jpg",
+        mimetype: "image/jpeg",
+        body: large,
+      });
       const confirm = await client.post("/api/media/upload/confirm", {
         folderId,
         resourceKey: staged.resourceKey,
@@ -261,7 +238,11 @@ function describeContentChecks(): void {
         })
           .jpeg()
           .toBuffer();
-        const staged = await stage("photo.jpg", "image/jpg", jpeg);
+        const staged = await stage(client, folderId, {
+          filename: "photo.jpg",
+          mimetype: "image/jpg",
+          body: jpeg,
+        });
         const confirm = await client.post("/api/media/upload/confirm", {
           folderId,
           resourceKey: staged.resourceKey,
@@ -278,11 +259,11 @@ function describeContentChecks(): void {
       try {
         for (const mimetype of ["constructor", "__proto__"]) {
           const filename = `${mimetype.replaceAll("_", "")}.txt`;
-          const staged = await stage(
+          const staged = await stage(client, folderId, {
             filename,
             mimetype,
-            Buffer.from("plain text"),
-          );
+            body: Buffer.from("plain text"),
+          });
           const confirm = await client.post("/api/media/upload/confirm", {
             folderId,
             resourceKey: staged.resourceKey,
@@ -300,35 +281,28 @@ function describeContentChecks(): void {
 function describeStaging(): void {
   describe("staged files", () => {
     it("deletes the staged file when the folder disappeared before confirm", async () => {
-      const doomed = await client.post("/api/media/folders", {
-        name: "Doomed upload target",
-      });
-      const body = Buffer.from("bytes");
-      const doomedId = readBody(doomed, createdBody).id;
-      const presigned = readBody(
-        await presign(doomedId, "x.txt", "text/plain", body.byteLength),
-        presignBody,
-      );
-      await axios.put(presigned.uploadUrl, body, {
-        headers: presigned.headers,
-        transformRequest: [(data: Buffer) => data],
+      const doomedId = await createFolder(client, "Doomed upload target");
+      const staged = await stage(client, doomedId, {
+        filename: "x.txt",
+        mimetype: "text/plain",
+        body: Buffer.from("bytes"),
       });
       await client.delete(`/api/media/folders/${doomedId}`);
       const confirm = await client.post("/api/media/upload/confirm", {
         folderId: doomedId,
-        resourceKey: presigned.resourceKey,
+        resourceKey: staged.resourceKey,
         filename: "x.txt",
       });
       expect(confirm.status).to.be.greaterThanOrEqual(400);
-      expect(await FileExists(presigned.resourceKey)).to.equal(false);
+      expect(await FileExists(staged.resourceKey)).to.equal(false);
     });
 
     it("deletes a staged file on abort", async () => {
-      const staged = await stage(
-        "cancelled.txt",
-        "text/plain",
-        Buffer.from("cancel me"),
-      );
+      const staged = await stage(client, folderId, {
+        filename: "cancelled.txt",
+        mimetype: "text/plain",
+        body: Buffer.from("cancel me"),
+      });
       const abort = await client.post("/api/media/upload/abort", {
         folderId,
         resourceKey: staged.resourceKey,
@@ -350,11 +324,11 @@ function describeStaging(): void {
     });
 
     it("purges staged uploads abandoned for more than a day", async () => {
-      const staged = await stage(
-        "abandoned.txt",
-        "text/plain",
-        Buffer.from("left behind"),
-      );
+      const staged = await stage(client, folderId, {
+        filename: "abandoned.txt",
+        mimetype: "text/plain",
+        body: Buffer.from("left behind"),
+      });
       expect(await runPurgeStaging(new Date())).to.equal(0);
       expect(await FileExists(staged.resourceKey)).to.equal(true);
       expect(await purgeAbandoned()).to.be.greaterThanOrEqual(1);
@@ -362,11 +336,11 @@ function describeStaging(): void {
     });
 
     it("purges an abandoned upload again after the storage refused its delete", async () => {
-      const { resourceKey } = await stage(
-        "refused-purge.txt",
-        "text/plain",
-        Buffer.from("left behind"),
-      );
+      const { resourceKey } = await stage(client, folderId, {
+        filename: "refused-purge.txt",
+        mimetype: "text/plain",
+        body: Buffer.from("left behind"),
+      });
       await whileStorageRefusesDeletes(async () => {
         const removed = await purgeAbandoned();
         expect(await hasUploadRecord(resourceKey), "record kept").to.equal(
@@ -380,11 +354,11 @@ function describeStaging(): void {
     });
 
     it("leaves a cancelled upload to the purge when the storage refuses its delete", async () => {
-      const { resourceKey } = await stage(
-        "refused-abort.txt",
-        "text/plain",
-        Buffer.from("cancel me"),
-      );
+      const { resourceKey } = await stage(client, folderId, {
+        filename: "refused-abort.txt",
+        mimetype: "text/plain",
+        body: Buffer.from("cancel me"),
+      });
       await whileStorageRefusesDeletes(async () => {
         const abort = await client.post("/api/media/upload/abort", {
           folderId,
@@ -399,11 +373,11 @@ function describeStaging(): void {
     });
 
     it("cancels an upload in the storage it was staged in after the configured one changed", async () => {
-      const { resourceKey } = await stage(
-        "switched.txt",
-        "text/plain",
-        Buffer.from("cancel me"),
-      );
+      const { resourceKey } = await stage(client, folderId, {
+        filename: "switched.txt",
+        mimetype: "text/plain",
+        body: Buffer.from("cancel me"),
+      });
       configureMediaModule({ ...initialConfig, storage: "another-storage" });
       await client.post("/api/media/upload/abort", { folderId, resourceKey });
       expect(await FileExists(resourceKey)).to.equal(false);
@@ -469,18 +443,13 @@ describe("[integration] media upload policy — types, quota, real content and s
       field: { mimetypes: ["application/pdf"] },
     });
     client = authorizedClient((await ensureOwnerSession()).accessToken);
-    const folder = await client.post("/api/media/folders", {
-      name: "Upload policy",
-    });
-    expect(folder.status).to.equal(HTTP_OK);
-    folderId = readBody(folder, createdBody).id;
+    folderId = await createFolder(client, "Upload policy");
   });
 
   after(async () => {
     await client.delete(`/api/media/folders/${folderId}`);
     UnregisterAssetBinding(PDF_BINDING_ID);
     await removeLinkedFolders();
-    configureMediaModule(initialConfig);
   });
 
   afterEach(() => {

@@ -1,5 +1,5 @@
 import type { AxiosInstance } from "axios";
-import { expect } from "chai";
+import { assert, expect } from "chai";
 import { z } from "zod";
 import { RegisterAssetBinding } from "@antelopejs/interface-dms-media";
 import { GetPermissionId } from "@antelopejs/interface-dms/page";
@@ -226,8 +226,6 @@ export function laterPermissionSuites(): void {
   });
 
   describe("upload header button", () => {
-    const uploadsPagePermission = GetPermissionId(MediaUploadsPage) ?? "";
-
     async function uploadButton(client: AxiosInstance) {
       const layout = await client.get("/dms/pagelayout", {
         params: { slug: MEDIA_ROUTES.uploads },
@@ -235,6 +233,7 @@ export function laterPermissionSuites(): void {
       expect(layout.status).to.equal(HTTP_OK);
       const [button] = readBody(layout, pageLayoutBody).layout.options
         .headerActions;
+      assert.isDefined(button, "upload header button");
       return button;
     }
 
@@ -249,10 +248,12 @@ export function laterPermissionSuites(): void {
 
     it("serves the uploads page to the owner with the button enabled", async () => {
       const button = await uploadButton(owner);
-      expect(button?.disabled).to.not.equal(true);
+      expect(button.disabled).to.not.equal(true);
     });
 
     it("keeps the uploads page from members: module pages are owner-only", async () => {
+      const uploadsPagePermission = GetPermissionId(MediaUploadsPage);
+      assert.isDefined(uploadsPagePermission, "uploads page permission");
       await setRolePermissions(roles.latecomer, [
         LIBRARY_VIEW_PERMISSION,
         uploadsPagePermission,

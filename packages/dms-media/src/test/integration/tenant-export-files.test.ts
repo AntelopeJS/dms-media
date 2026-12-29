@@ -11,6 +11,7 @@ import { MediaAssetModel, MediaEventModel } from "../../db";
 import { uploadStorageBytes } from "../../derivatives";
 import { newTenant } from "../helpers/automation";
 import { readZip, type ZipEntry } from "../helpers/zip";
+import { asset } from "../unit/library/fixtures";
 
 const FILES_PREFIX = "modules/dms-media/files/";
 const ASSETS_ROWS = "modules/dms-media/media_assets/1.json";
@@ -60,18 +61,9 @@ async function insertAsset(
   },
 ): Promise<string> {
   const _id = randomUUID();
-  await GetModel(MediaAssetModel, tenantId).insert({
-    _id,
-    folderId: "folder",
-    name: "asset",
-    mimetype: "text/plain",
-    size: 1,
-    createdBy: "test",
-    visibility: "private",
-    mediaRevision: randomUUID(),
-    json_retiredFiles: "[]",
-    ...fields,
-  });
+  await GetModel(MediaAssetModel, tenantId).insert(
+    asset(_id, { folderId: "folder", ...fields }),
+  );
   return _id;
 }
 

@@ -4,6 +4,7 @@ import { ExecuteHooks, Hook } from "@antelopejs/interface-dms/hooks";
 import { expect } from "chai";
 import { MediaAssetModel, MediaEventModel, MediaFavoriteModel } from "../../db";
 import { DELETED_USER_NAME } from "../../user-erasure";
+import { asset } from "../unit/library/fixtures";
 
 const TENANT = "media-user-erasure";
 const OTHER_TENANT = "media-user-erasure-other";
@@ -11,17 +12,10 @@ const DOOMED = "doomed-user";
 const BYSTANDER = "bystander-user";
 
 async function insertAsset(tenantId: string, createdBy: string) {
-  const [_id] = await GetModel(MediaAssetModel, tenantId).insert({
-    folderId: "folder",
-    name: `${randomUUID()}.txt`,
-    mimetype: "text/plain",
-    size: 1,
-    storageKey: randomUUID(),
-    createdBy,
-    visibility: "private",
-    mediaRevision: randomUUID(),
-    json_retiredFiles: "[]",
-  });
+  const _id = randomUUID();
+  await GetModel(MediaAssetModel, tenantId).insert(
+    asset(_id, { folderId: "folder", createdBy }),
+  );
   return _id;
 }
 

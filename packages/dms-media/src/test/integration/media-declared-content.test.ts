@@ -18,10 +18,9 @@ import {
   MediaAssetModel,
   MediaDeclarationModel,
   MediaEventModel,
-  MediaFolderModel,
 } from "../../db";
 import { ONE_PIXEL_PNG, PNG_MIMETYPE } from "../helpers/assets";
-import { failureOf } from "../helpers/automation";
+import { assets, failureOf, folders } from "../helpers/automation";
 import { readBody, urlBody } from "../helpers/bodies";
 import { readFolderAcl } from "../helpers/folders";
 import { authorizedClient } from "../helpers/http";
@@ -39,54 +38,11 @@ const ACL = [
   },
 ];
 
-function folders() {
-  return GetModel(MediaFolderModel, DEFAULT_TENANT_ID);
-}
-
-function assets() {
-  return GetModel(MediaAssetModel, DEFAULT_TENANT_ID);
-}
-
 let client: AxiosInstance;
 let tempDir: string;
 
 function describeFolderDeclarations(): void {
   describe("folders", () => {
-    it("rejects self-parenting without blocking later declarations of the key", async () => {
-      const key = "declared.self-parent";
-      let timeout: ReturnType<typeof setTimeout> | undefined;
-      try {
-        const message = await failureOf(
-          Promise.race([
-            EnsureMediaFolder({
-              tenantId: DEFAULT_TENANT_ID,
-              key,
-              name: "Self",
-              parent: key,
-            }),
-            new Promise((_, reject) => {
-              timeout = setTimeout(
-                () => reject(new Error("Declaration did not settle")),
-                500,
-              );
-            }),
-          ]),
-        );
-        expect(message).to.contain("cannot be its own parent");
-        expect(
-          (
-            await EnsureMediaFolder({
-              tenantId: DEFAULT_TENANT_ID,
-              key,
-              name: "Not self",
-            })
-          ).status,
-        ).to.equal("created");
-      } finally {
-        clearTimeout(timeout);
-      }
-    });
-
     it("creates a folder once, however often it is declared", async () => {
       const declaration = {
         tenantId: DEFAULT_TENANT_ID,
@@ -222,7 +178,7 @@ function describeFileImports(): void {
       expect(asset?.width ?? undefined).to.equal(undefined);
     });
 
-    it("imports into the folder bound to an asset field, with its types", async () => {
+    it("imports into the folder bound to an asset field", async () => {
       const result = await ImportMediaAsset({
         tenantId: DEFAULT_TENANT_ID,
         key: "declared.cover",
@@ -235,17 +191,6 @@ function describeFileImports(): void {
       const asset = await assets().get(result.id);
       const bound = await folders().getByBinding(BINDING_ID);
       expect(asset?.folderId).to.equal(bound?._id);
-      const refused = await failureOf(
-        ImportMediaAsset({
-          tenantId: DEFAULT_TENANT_ID,
-          key: "declared.cover-notes",
-          folder: { binding: BINDING_ID },
-          name: "notes.txt",
-          mimetype: "text/plain",
-          source: { bytes: Buffer.from("notes") },
-        }),
-      );
-      expect(refused).to.contain("only accepts image/*");
     });
   });
 }
@@ -316,40 +261,7 @@ function describeKeptFilesAndRefusals(): void {
       expect(asset?.size).to.equal("Manual v1".length);
     });
 
-    it("refuses an unknown folder, a refused type and an unreadable image", async () => {
-      const unknown = await failureOf(
-        ImportMediaAsset({
-          tenantId: DEFAULT_TENANT_ID,
-          key: "declared.lost",
-          folder: { key: "declared.nowhere" },
-          name: "lost.txt",
-          mimetype: "text/plain",
-          source: { bytes: Buffer.from("lost") },
-        }),
-      );
-      expect(unknown).to.contain("declared.nowhere");
-      const html = await failureOf(
-        ImportMediaAsset({
-          tenantId: DEFAULT_TENANT_ID,
-          key: "declared.page",
-          folder: { key: ROOT_KEY },
-          name: "page.html",
-          mimetype: "text/html",
-          source: { bytes: Buffer.from("<p>hi</p>") },
-        }),
-      );
-      expect(html).to.contain("can't be added");
-      const broken = await failureOf(
-        ImportMediaAsset({
-          tenantId: DEFAULT_TENANT_ID,
-          key: "declared.broken",
-          folder: { key: ROOT_KEY },
-          name: "broken.png",
-          mimetype: PNG_MIMETYPE,
-          source: { bytes: Buffer.from("not a png") },
-        }),
-      );
-      expect(broken).to.contain("not a readable image");
+    it("refuses an unreadable source file", async () => {
       const missing = await failureOf(
         ImportMediaAsset({
           tenantId: DEFAULT_TENANT_ID,

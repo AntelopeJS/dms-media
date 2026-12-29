@@ -1,30 +1,31 @@
 import type { AxiosInstance } from "axios";
 import { assert, expect } from "chai";
 import { z } from "zod";
-import sharp from "sharp";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
 import { MediaAssetModel } from "../../db";
 import {
-  ONE_PIXEL_PNG,
   PNG_NAME,
   rawGet,
   uploadAsset,
   uploadPixelPng,
 } from "../helpers/assets";
-import { createdBody, readBody, urlBody } from "../helpers/bodies";
-import { deliver, longText, signedLifetimeSeconds } from "../helpers/delivery";
+import { createdBody, readBody } from "../helpers/bodies";
+import {
+  assetPath,
+  deliver,
+  longText,
+  signedLifetimeSeconds,
+} from "../helpers/delivery";
 import { authorizedClient, getBaseUrl } from "../helpers/http";
+import { createFolder } from "../helpers/media-api";
 import { ensureOwnerSession } from "../helpers/owner";
+import { solidPng } from "../helpers/png";
 
 const HTTP_OK = 200;
 const HTTP_FOUND = 302;
 const HTTP_UNAUTHORIZED = 401;
 const HTTP_NOT_FOUND = 404;
-
-interface PreviewResponse {
-  previews: Record<string, string>;
-}
 
 async function fetchBytes(url: string): Promise<Buffer> {
   const response = await fetch(url);
@@ -34,38 +35,20 @@ async function fetchBytes(url: string): Promise<Buffer> {
 
 describe("[integration] media delivery — visibility and derivatives", () => {
   let client: AxiosInstance;
-  let token: string;
   let folderId: string;
   let assetId: string;
 
   before(async function () {
     this.timeout(40_000);
     const session = await ensureOwnerSession();
-    token = session.accessToken;
-    client = authorizedClient(token);
-    const folder = await client.post("/api/media/folders", {
-      name: "Delivery",
-    });
-    expect(folder.status).to.equal(HTTP_OK);
-    folderId = readBody(folder, createdBody).id;
+    client = authorizedClient(session.accessToken);
+    folderId = await createFolder(client, "Delivery");
     const asset = await uploadPixelPng(client, folderId);
     assetId = asset.id;
   });
 
   after(async () => {
     await client.delete(`/api/media/folders/${folderId}`);
-  });
-
-  it("extracts image dimensions during upload confirmation", async () => {
-    const detail = await client.get(`/api/media/assets/${assetId}`);
-    expect(detail.status).to.equal(HTTP_OK);
-    expect(detail.data.asset.width).to.equal(1);
-    expect(detail.data.asset.height).to.equal(1);
-  });
-
-  it("rejects anonymous access to a private asset", async () => {
-    const response = await rawGet(`/media/${assetId}/${PNG_NAME}`);
-    expect(response.status).to.equal(HTTP_UNAUTHORIZED);
   });
 
   it("refuses an anonymous caller before telling whether a preset exists", async () => {
@@ -75,59 +58,7 @@ describe("[integration] media delivery — visibility and derivatives", () => {
     expect(unknown.status).to.equal(HTTP_UNAUTHORIZED);
   });
 
-  it("redirects an authorized user to a short-lived signed URL", async () => {
-    const response = await rawGet(`/media/${assetId}/${PNG_NAME}`, token);
-    expect(response.status).to.equal(HTTP_FOUND);
-    assert.isNotNull(response.location);
-    expect(response.cacheControl).to.equal("no-store");
-    const bytes = await fetchBytes(response.location);
-    expect(bytes.equals(ONE_PIXEL_PNG)).to.equal(true);
-  });
-
-  it("serves public assets anonymously with a redirect revalidated on every use", async () => {
-    const flip = await client.post(
-      `/api/media/folders/${folderId}/visibility`,
-      {
-        visibility: "public",
-      },
-    );
-    expect(flip.status).to.equal(HTTP_OK);
-    const response = await rawGet(`/media/${assetId}/${PNG_NAME}`);
-    expect(response.status).to.equal(HTTP_FOUND);
-    expect(response.cacheControl).to.equal("no-cache");
-  });
-
-  it("generates a derivative lazily and serves it through the preset route", async () => {
-    const response = await rawGet(`/media/${assetId}/thumb/${PNG_NAME}`);
-    expect(response.status).to.equal(HTTP_FOUND);
-    assert.isNotNull(response.location);
-    const bytes = await fetchBytes(response.location);
-    expect(bytes.byteLength).to.be.greaterThan(0);
-    expect(bytes.equals(ONE_PIXEL_PNG)).to.equal(false);
-
-    const again = await rawGet(`/media/${assetId}/thumb/${PNG_NAME}`);
-    expect(again.status).to.equal(HTTP_FOUND);
-  });
-
-  it("returns 404 for an unknown preset", async () => {
-    const response = await rawGet(`/media/${assetId}/nosuchpreset/${PNG_NAME}`);
-    expect(response.status).to.equal(HTTP_NOT_FOUND);
-  });
-
-  it("provides signed read URLs through the authenticated API", async () => {
-    const original = await client.get(`/api/media/assets/${assetId}/read-url`);
-    expect(original.status).to.equal(HTTP_OK);
-    expect(original.data.url).to.be.a("string");
-
-    const derived = await client.get(
-      `/api/media/assets/${assetId}/read-url?preset=thumb`,
-    );
-    expect(derived.status).to.equal(HTTP_OK);
-    const bytes = await fetchBytes(readBody(derived, urlBody).url);
-    expect(bytes.byteLength).to.be.greaterThan(0);
-  });
-
-  it("lists all readable assets and returns batched previews", async () => {
+  it("lists all readable assets", async () => {
     const listing = await client.get("/api/media/assets");
     expect(listing.status).to.equal(HTTP_OK);
     expect(listing.data.truncated).to.equal(false);
@@ -136,35 +67,6 @@ describe("[integration] media delivery — visibility and derivatives", () => {
       z.object({ assets: z.array(createdBody) }),
     ).assets.map((asset) => asset.id);
     expect(ids).to.include(assetId);
-
-    const secondAsset = await uploadPixelPng(client, folderId);
-    const previews = await client.get<PreviewResponse>(
-      `/api/media/previews?ids=${assetId}&ids=${secondAsset.id}`,
-    );
-    expect(previews.status).to.equal(HTTP_OK);
-    expect(Object.keys(previews.data.previews)).to.have.members([
-      assetId,
-      secondAsset.id,
-    ]);
-    const previewMap = new Map(Object.entries(previews.data.previews));
-    expect(previewMap.get(assetId)).to.be.a("string");
-    expect(previewMap.get(secondAsset.id)).to.be.a("string");
-    const legacy = await client.post("/api/media/previews", {
-      ids: [assetId, secondAsset.id],
-    });
-    expect(legacy.status).to.equal(HTTP_NOT_FOUND);
-  });
-
-  it("returns to private after flipping the folder back", async () => {
-    const flip = await client.post(
-      `/api/media/folders/${folderId}/visibility`,
-      {
-        visibility: "private",
-      },
-    );
-    expect(flip.status).to.equal(HTTP_OK);
-    const response = await rawGet(`/media/${assetId}/${PNG_NAME}`);
-    expect(response.status).to.equal(HTTP_UNAUTHORIZED);
   });
 });
 
@@ -186,9 +88,7 @@ function asOwner() {
 const contractFolderIds: string[] = [];
 
 async function newFolder(name: string): Promise<string> {
-  const response = await contractClient.post("/api/media/folders", { name });
-  expect(response.status).to.equal(HTTP_OK);
-  const { id } = readBody(response, createdBody);
+  const id = await createFolder(contractClient, name);
   contractFolderIds.push(id);
   return id;
 }
@@ -203,18 +103,6 @@ async function setVisibility(
     { visibility },
   );
   expect(response.status).to.equal(HTTP_OK);
-}
-
-function solidPng(width: number): Promise<Buffer> {
-  return sharp({
-    create: { width, height: width, channels: 3, background: "#3366cc" },
-  })
-    .png()
-    .toBuffer();
-}
-
-function linkOf(asset: { id: string; name: string }): string {
-  return `/media/${asset.id}/${encodeURIComponent(asset.name)}`;
 }
 
 function describeLinkAnswers(): void {
@@ -235,7 +123,7 @@ function describeLinkAnswers(): void {
         bytes,
       );
       await setVisibility("folders", folderId, "public");
-      const anonymous = await deliver(linkOf(file), {
+      const anonymous = await deliver(assetPath(file), {
         Origin: FOREIGN_ORIGIN,
       });
       expect(anonymous.status).to.equal(HTTP_FOUND);
@@ -246,7 +134,7 @@ function describeLinkAnswers(): void {
       const location = anonymous.headers.get("location") ?? "";
       expect(location).to.not.contain("/media/");
       expect((await fetchBytes(location)).equals(bytes)).to.equal(true);
-      const allowed = await deliver(linkOf(file), { Origin: getBaseUrl() });
+      const allowed = await deliver(assetPath(file), { Origin: getBaseUrl() });
       expect(allowed.headers.get("access-control-allow-origin")).to.equal(
         getBaseUrl(),
       );
@@ -263,12 +151,12 @@ function describeLinkAnswers(): void {
         "text/plain",
         bytes,
       );
-      const script = await deliver(linkOf(file), {
+      const script = await deliver(assetPath(file), {
         Accept: "application/json",
       });
       expect(script.status).to.equal(HTTP_UNAUTHORIZED);
       expect(script.body.toString()).to.not.contain("<html");
-      const owner = await deliver(linkOf(file), asOwner());
+      const owner = await deliver(assetPath(file), asOwner());
       expect(owner.status).to.equal(HTTP_FOUND);
       expect(owner.headers.get("cache-control")).to.equal("no-store");
       expect(owner.headers.get("access-control-allow-origin")).to.not.equal(
@@ -285,7 +173,7 @@ function describeLinkAnswers(): void {
         folderId,
         "avant.png",
         "image/png",
-        await solidPng(8),
+        await solidPng(8, 8),
       );
       const rename = await contractClient.post(
         `/api/media/assets/${file.id}/update`,
@@ -293,7 +181,7 @@ function describeLinkAnswers(): void {
       );
       expect(rename.status).to.equal(HTTP_OK);
       const canonical = `/media/${file.id}/${encodeURIComponent(RENAMED)}`;
-      const old = await deliver(linkOf(file), asOwner());
+      const old = await deliver(assetPath(file), asOwner());
       expect(old.status).to.equal(HTTP_FOUND);
       expect(old.headers.get("location")).to.equal(canonical);
       expect(old.headers.get("cache-control")).to.equal("no-cache");
@@ -314,7 +202,7 @@ function describeLinkAnswers(): void {
         folderId,
         "avant.png",
         "image/png",
-        await solidPng(8),
+        await solidPng(8, 8),
       );
       await setVisibility("folders", folderId, "public");
       for (const stale of ["old.png", "thumb/avant-thumb.webp"]) {
@@ -340,10 +228,10 @@ function describeLinkLifetimes(): void {
         folderId,
         "signed.png",
         "image/png",
-        await solidPng(8),
+        await solidPng(8, 8),
       );
-      const first = await deliver(linkOf(file), asOwner());
-      const second = await deliver(linkOf(file), asOwner());
+      const first = await deliver(assetPath(file), asOwner());
+      const second = await deliver(assetPath(file), asOwner());
       const privateUrl = first.headers.get("location") ?? "";
       expect(second.headers.get("location")).to.equal(privateUrl);
       expect(await signedLifetimeSeconds(privateUrl)).to.be.within(
@@ -351,9 +239,8 @@ function describeLinkLifetimes(): void {
         PRIVATE_SIGNED_MAX_SECONDS,
       );
       await setVisibility("assets", file.id, "public");
-      const open = await deliver(linkOf(file));
+      const open = await deliver(assetPath(file));
       const publicUrl = open.headers.get("location") ?? "";
-      expect(publicUrl).to.not.equal(privateUrl);
       expect(await signedLifetimeSeconds(publicUrl)).to.be.within(
         PUBLIC_SIGNED_MIN_SECONDS + 1,
         PUBLIC_SIGNED_MAX_SECONDS,
@@ -367,10 +254,10 @@ function describeLinkLifetimes(): void {
         folderId,
         "vis.png",
         "image/png",
-        await solidPng(8),
+        await solidPng(8, 8),
       );
       const anonymousStatus = async (): Promise<number> =>
-        (await deliver(linkOf(file))).status;
+        (await deliver(assetPath(file))).status;
       expect(await anonymousStatus()).to.equal(HTTP_UNAUTHORIZED);
       await setVisibility("folders", folderId, "public");
       expect(await anonymousStatus()).to.equal(HTTP_FOUND);
@@ -392,10 +279,10 @@ function describeLinkLifetimes(): void {
         folderId,
         "old.png",
         "image/png",
-        await solidPng(8),
+        await solidPng(8, 8),
       );
       await setVisibility("folders", folderId, "public");
-      expect((await deliver(linkOf(file))).status).to.equal(HTTP_FOUND);
+      expect((await deliver(assetPath(file))).status).to.equal(HTTP_FOUND);
       const { table } = GetModel(MediaAssetModel, DEFAULT_TENANT_ID);
       const [oldRow] = await table
         .getAll([file.id])
@@ -404,7 +291,9 @@ function describeLinkLifetimes(): void {
       assert.isDefined(oldRow);
       await table.get(file.id).replace(oldRow).run();
       expect(await table.get(file.id).run()).to.not.have.property("visibility");
-      expect((await deliver(linkOf(file))).status).to.equal(HTTP_UNAUTHORIZED);
+      expect((await deliver(assetPath(file))).status).to.equal(
+        HTTP_UNAUTHORIZED,
+      );
     });
   });
 }

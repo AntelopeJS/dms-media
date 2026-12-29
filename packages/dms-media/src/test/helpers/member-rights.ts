@@ -35,6 +35,16 @@ export const assetDetailBody = z.object({
   }),
 });
 
+/** Reads one file's detail fields through the API. */
+export async function fileOf(
+  client: AxiosInstance,
+  id: string,
+): Promise<z.infer<typeof assetDetailBody>["asset"]> {
+  const response = await client.get(`/api/media/assets/${id}`);
+  expect(response.status, `read ${id}`).to.equal(HTTP_OK);
+  return readBody(response, assetDetailBody).asset;
+}
+
 /** A member whose single role holds exactly `permissions`. */
 export async function memberHolding(
   name: string,
