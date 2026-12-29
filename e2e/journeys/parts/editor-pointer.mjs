@@ -1,6 +1,5 @@
-import { createFolder, folderAssets, uploaded } from "../../library.mjs";
-import { check, image, pick } from "../../media.mjs";
-import { field, rotateOnce } from "./editor-page.mjs";
+import { check, pick } from "../../media.mjs";
+import { field, openHydratedEditor, saveAsCopy } from "./editor-page.mjs";
 
 /**
  * @typedef {import("../../media.mjs").Ctx} Ctx
@@ -47,20 +46,11 @@ const theCropFrameFollowsThePointer = {
     "dragging the crop frame with the mouse moves it, dragging its right handle resizes it, and Save as copy applies the dragged frame",
   entryPoint: "/modules/media/editor?asset=<id>, crop frame with a pointer",
   async run(/** @type {Ctx} */ ctx) {
-    const folder = await createFolder(ctx, ctx.unique("Pointer"));
-    const file = await uploaded(ctx, {
-      folderId: folder.id,
+    const { folder, file, tab } = await openHydratedEditor(ctx, {
+      folder: "Pointer",
       name: "souris.png",
-      mimetype: "image/png",
-      bytes: await image(ctx, { width: 400, height: 200 }),
+      viewport: { width: 1600, height: 1000 },
     });
-    const tab = await ctx.tab();
-    await tab.signIn("admin");
-    await tab.page.setViewportSize({ width: 1600, height: 1000 });
-    await tab.goto(`/modules/media/editor?asset=${file.id}`);
-    await rotateOnce(tab);
-    await tab.click({ role: "button", name: "Rotate left" });
-    await tab.page.waitForTimeout(800);
     await tab.fill({ role: "spinbutton", name: "W" }, "200");
     await tab.press("Enter");
     await tab.page.waitForTimeout(800);
@@ -85,17 +75,7 @@ const theCropFrameFollowsThePointer = {
         [moved, resized],
       ),
     ]);
-    await tab.click({ role: "button", name: "Save as copy" });
-    let listed = await folderAssets(ctx, folder.id);
-    for (
-      let attempt = 0;
-      attempt < 20 && listed.assets.length < 2;
-      attempt += 1
-    ) {
-      await tab.page.waitForTimeout(500);
-      listed = await folderAssets(ctx, folder.id);
-    }
-    const copy = listed.assets.find((asset) => pick(asset, "id") !== file.id);
+    const { copy } = await saveAsCopy(ctx, tab, folder.id, [file.id]);
     await ctx.verify("the copy has the dragged frame", [
       check(
         "Save as copy is as wide as the dragged frame",
@@ -113,19 +93,12 @@ const eachRatioSetsTheFrameProportions = {
     "each aspect ratio gives the crop frame its proportions: the original ratio, 1:1, 4:5, 4:3, 16:9, 9:16 and 1.91:1",
   entryPoint: "/modules/media/editor?asset=<id>, Aspect ratio",
   async run(/** @type {Ctx} */ ctx) {
-    const folder = await createFolder(ctx, ctx.unique("Ratios"));
-    const file = await uploaded(ctx, {
-      folderId: folder.id,
+    const { tab } = await openHydratedEditor(ctx, {
+      folder: "Ratios",
       name: "ratios.png",
-      mimetype: "image/png",
-      bytes: await image(ctx, { width: 1200, height: 800 }),
+      width: 1200,
+      height: 800,
     });
-    const tab = await ctx.tab();
-    await tab.signIn("admin");
-    await tab.goto(`/modules/media/editor?asset=${file.id}`);
-    await rotateOnce(tab);
-    await tab.click({ role: "button", name: "Rotate left" });
-    await tab.page.waitForTimeout(800);
     /** @type {[string | RegExp, number][]} */
     const ratios = [
       [/original/, 1.5],

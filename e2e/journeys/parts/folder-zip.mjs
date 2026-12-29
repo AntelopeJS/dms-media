@@ -8,6 +8,7 @@ import {
   raw,
   sha256,
   unzip,
+  waitForDownload,
 } from "../../media.mjs";
 import { chooseFromMenu, stripTab } from "./folder-menu-tab.mjs";
 
@@ -137,12 +138,9 @@ async function makeTheFolderPublic(ctx, scene) {
  */
 async function downloadTheFolderArchive(ctx, scene) {
   const { tab, summerName, notes, png } = scene;
-  const download = tab.page
-    .waitForEvent("download", { timeout: 30_000 })
-    .catch(() => null);
-  await chooseFromMenu(tab, summerName, "Download as .zip");
-  const saved = await download;
-  const savedPath = saved ? await saved.path() : null;
+  const { download: saved, path: savedPath } = await waitForDownload(tab, () =>
+    chooseFromMenu(tab, summerName, "Download as .zip"),
+  );
   const entries = savedPath ? unzip(readFileSync(savedPath)) : [];
   /** @param {string} name @returns {string} */
   const hash = (name) =>

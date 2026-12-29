@@ -1,7 +1,7 @@
 import { guarded } from "../guard.mjs";
 import { createFolder, member } from "../library.mjs";
 import { check, media } from "../media.mjs";
-import { hasRights, probeRights } from "./bindings.mjs";
+import { probeRights } from "./bindings.mjs";
 
 /** @typedef {import("../media.mjs").Ctx} Ctx */
 
@@ -59,6 +59,7 @@ export const journeys = guarded([
           sizes: await tab.page.getByRole("heading", { name: "thumb" }).count(),
         });
       }
+      const rights = await probeRights(ctx, folder.id, "libraryrole");
       await ctx.verify("owner-only", [
         ...answers.map((row) =>
           check(
@@ -74,10 +75,10 @@ export const journeys = guarded([
             row,
           ),
         ),
-        hasRights(
-          await probeRights(ctx, folder.id, "libraryrole"),
-          "none",
-          "the Library page permission grants no folder right",
+        check(
+          "the Library page permission grants no folder right: none",
+          !rights.read && !rights.write,
+          rights,
         ),
       ]);
     },

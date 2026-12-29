@@ -1,5 +1,6 @@
 import { createFolder, uploaded } from "../../library.mjs";
 import { check, image } from "../../media.mjs";
+import { explorer } from "./explorer.mjs";
 
 /**
  * @typedef {import("../../media.mjs").Ctx} Ctx
@@ -73,27 +74,7 @@ const theDetailsPanelFollowsTheExplorersWidth = {
       mimetype: "image/png",
       bytes: await image(ctx, { width: 20, height: 10 }),
     });
-    const tab = await ctx.tab();
-    await tab.signIn("admin");
-    await tab.goto(`/modules/media/files?folder=${folder.id}`);
-    await tab.visible(
-      { role: "option", name: /^a\.png/ },
-      { timeoutMs: 30_000 },
-    );
-    for (let attempt = 0; attempt < 10; attempt += 1) {
-      await tab.page
-        .getByRole("option", { name: /^a\.png/ })
-        .click()
-        .catch(() => undefined);
-      if (
-        (await tab.page
-          .getByRole("option", { name: /^a\.png/ })
-          .getAttribute("aria-selected")
-          .catch(() => "")) === "true"
-      )
-        break;
-      await tab.page.waitForTimeout(1500);
-    }
+    const tab = await explorer(ctx, folder.id, /^a\.png/);
     await fitExplorer(tab, 1500);
     for (
       let attempt = 0;

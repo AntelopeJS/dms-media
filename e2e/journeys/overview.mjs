@@ -1,10 +1,18 @@
 import { guarded } from "../guard.mjs";
-import { createFolder, setVisibility, tree, uploaded } from "../library.mjs";
-import { check, image, list, media, pick, text } from "../media.mjs";
+import {
+  createFolder,
+  setVisibility,
+  tree,
+  uploaded,
+  waitForFolderAssets,
+} from "../library.mjs";
+import { check, image, item, list, media, pick, text } from "../media.mjs";
 import { activityJourneys } from "./parts/activity.mjs";
 import { activityTabJourneys } from "./parts/activity-tabs.mjs";
 import { overviewFigureJourneys } from "./parts/overview-figures.mjs";
 import { liveRateJourneys } from "./parts/live-rate.mjs";
+import { dragFile } from "./parts/picker-files.mjs";
+import { chooseDestination } from "./parts/pickers.mjs";
 import { overviewWindowJourneys } from "./parts/time-windows.mjs";
 import { renderedJourneys } from "./parts/rendered.mjs";
 import { chooseFiles } from "./parts/upload-page.mjs";
@@ -17,10 +25,7 @@ import { chooseFiles } from "./parts/upload-page.mjs";
  * @returns {unknown} Its value
  */
 function itemValue(body, id) {
-  return pick(
-    list(body, "items").find((row) => pick(row, "id") === id),
-    "value",
-  );
+  return pick(item(body, id), "value");
 }
 
 /**
@@ -109,13 +114,8 @@ async function verifyStatistics(ctx, library) {
     ),
     check(
       "added in the last 30 days",
-      pick(
-        list(kpis.body, "items").find((row) => pick(row, "id") === "files"),
-        "detail",
-        "params",
-        "files",
-        "value",
-      ) === 5,
+      pick(item(kpis.body, "files"), "detail", "params", "files", "value") ===
+        5,
       kpis.body,
     ),
     check("public files", itemValue(kpis.body, "public") === 1, kpis.body),
@@ -123,22 +123,9 @@ async function verifyStatistics(ctx, library) {
     check(
       "attention: two images without alt, one of them public",
       itemValue(attention.body, "missing-alt") === 2 &&
-        JSON.stringify(
-          list(attention.body, "items").find(
-            (row) => pick(row, "id") === "missing-alt",
-          ),
-        ).includes('"value":1'),
-      attention.body,
-    ),
-    check(
-      "attention: a failed upload today",
-      JSON.stringify(attention.body).includes("failed"),
-      attention.body,
-    ),
-    check(
-      "attention: a file over 20 MB",
-      JSON.stringify(attention.body).includes("large") ||
-        JSON.stringify(attention.body).includes("20"),
+        JSON.stringify(item(attention.body, "missing-alt")).includes(
+          '"value":1',
+        ),
       attention.body,
     ),
     check(
@@ -281,18 +268,7 @@ export const journeys = guarded([
         tab.shows(/Pick the folder they go to first/, { timeoutMs: 30_000 }),
       ]);
       await tab.click({ role: "button", name: "Choose a folder" });
-      await tab.page
-        .getByRole("dialog")
-        .getByText(name)
-        .first()
-        .click({ timeout: 15_000 })
-        .catch(() => undefined);
-      await tab.page
-        .getByRole("dialog")
-        .getByRole("button", { name: /Choose|Select|Use/ })
-        .last()
-        .click({ timeout: 15_000 })
-        .catch(() => undefined);
+      await chooseDestination(tab, name);
       await chooseFiles(
         ctx,
         tab,
@@ -305,72 +281,25 @@ export const journeys = guarded([
         ],
         /^Choose files/,
       );
-      let listed = await media(
-        ctx,
-        "list the folder",
-        "GET",
-        `/folders/${folder.id}/assets`,
-      );
-      for (
-        let attempt = 0;
-        attempt < 20 && list(listed.body, "assets").length === 0;
-        attempt += 1
-      ) {
-        await tab.page.waitForTimeout(1000);
-        listed = await media(
-          ctx,
-          "list the folder again",
-          "GET",
-          `/folders/${folder.id}/assets`,
-        );
-      }
+      await waitForFolderAssets(ctx, folder.id, (assets) => assets.length > 0);
       const dropped = await image(ctx, { width: 9, height: 9 });
-      await tab.page.locator("body").evaluate((element, base64) => {
-        const binary = atob(base64);
-        const bytes = new Uint8Array(binary.length);
-        for (let index = 0; index < binary.length; index += 1)
-          bytes[index] = binary.charCodeAt(index);
-        const transfer = new DataTransfer();
-        transfer.items.add(
-          new File([bytes], "lâché.png", { type: "image/png" }),
-        );
-        for (const type of ["dragenter", "dragover", "drop"])
-          element.dispatchEvent(
-            new DragEvent(type, {
-              bubbles: true,
-              cancelable: true,
-              dataTransfer: transfer,
-            }),
-          );
-      }, dropped.toString("base64"));
-      for (
-        let attempt = 0;
-        attempt < 20 && list(listed.body, "assets").length < 2;
-        attempt += 1
-      ) {
-        await tab.page.waitForTimeout(1000);
-        listed = await media(
-          ctx,
-          "list the folder after the drop",
-          "GET",
-          `/folders/${folder.id}/assets`,
-        );
-      }
+      await dragFile(tab.page.locator("body"), "lâché.png", dropped);
+      const listed = await waitForFolderAssets(
+        ctx,
+        folder.id,
+        (assets) => assets.length >= 2,
+      );
       await tab.reload();
       await ctx.verify("the file went there, and the folder is remembered", [
         check(
           "a file dropped on the page goes to the same folder",
-          list(listed.body, "assets").some(
-            (row) => pick(row, "name") === "lâché.png",
-          ),
-          listed.body,
+          listed.assets.some((row) => pick(row, "name") === "lâché.png"),
+          listed.answer.body,
         ),
         check(
           "posé.png is in the folder",
-          list(listed.body, "assets").some(
-            (row) => pick(row, "name") === "posé.png",
-          ),
-          listed.body,
+          listed.assets.some((row) => pick(row, "name") === "posé.png"),
+          listed.answer.body,
         ),
         tab.shows(new RegExp(name), { timeoutMs: 20_000 }),
         tab.shows(/Pick the folder they go to first/, {

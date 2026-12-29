@@ -1,7 +1,7 @@
 import {
   createFolder,
-  folderAssets,
   uploaded,
+  waitForFolderAssets,
   withConfig,
 } from "../../library.mjs";
 import { openFilePicker } from "../../chooser.mjs";
@@ -22,7 +22,7 @@ import { boundFolder } from "../folders.mjs";
  * @param {Tab} tab The tab
  * @param {import("playwright-core").Locator} button The button
  * @param {Chosen[]} files The files
- * @returns {Promise<boolean>} Whether a picker opened
+ * @returns {Promise<void>}
  */
 async function pickSeveral(ctx, tab, button, files) {
   for (let attempt = 0; attempt < 6; attempt += 1) {
@@ -40,13 +40,12 @@ async function pickSeveral(ctx, tab, button, files) {
         ctx.step(`choose ${files.map((file) => file.name).join(", ")} at once`),
         [check("the picker takes several files at once", several, several)],
       );
-      return several;
+      return;
     }
   }
   ctx.record(ctx.step(`choose ${files.length} files at once`), [
     check("the picker opened", false, "no file chooser"),
   ]);
-  return false;
 }
 
 /**
@@ -56,7 +55,7 @@ async function pickSeveral(ctx, tab, button, files) {
  * @param {string} name The folder's name
  * @returns {Promise<void>}
  */
-async function chooseDestination(tab, name) {
+export async function chooseDestination(tab, name) {
   const dialog = tab.page.getByRole("dialog");
   await dialog
     .getByText(name)
@@ -79,20 +78,14 @@ async function chooseDestination(tab, name) {
  * @returns {Promise<string[]>} The names the folder holds
  */
 async function landed(ctx, folderId, wanted) {
-  let found = (await folderAssets(ctx, folderId)).assets.map((asset) =>
-    text(asset, "name"),
+  const { assets } = await waitForFolderAssets(
+    ctx,
+    folderId,
+    (rows) =>
+      wanted.every((name) => rows.some((row) => text(row, "name") === name)),
+    { attempts: 30 },
   );
-  for (
-    let attempt = 0;
-    attempt < 30 && !wanted.every((name) => found.includes(name));
-    attempt += 1
-  ) {
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    found = (await folderAssets(ctx, folderId)).assets.map((asset) =>
-      text(asset, "name"),
-    );
-  }
-  return found;
+  return assets.map((asset) => text(asset, "name"));
 }
 
 /**
@@ -127,7 +120,21 @@ const everyFilePickerTakesSeveralFiles = {
     const folder = await createFolder(ctx, name);
     const tab = await ctx.tab();
     await tab.signIn("admin");
+    /** @type {{ where: string, wanted: string[], found: string[] }[]} */
     const results = [];
+    /**
+     * @param {string} where
+     * @param {string} folderId
+     * @param {Chosen[]} files
+     */
+    const recordResult = async (where, folderId, files) => {
+      const wanted = files.map((file) => file.name);
+      results.push({
+        where,
+        wanted,
+        found: await landed(ctx, folderId, wanted),
+      });
+    };
     await tab.goto(`/modules/media/files?folder=${folder.id}`);
     const library = await twoImages(ctx, "bibliotheque");
     await pickSeveral(
@@ -136,15 +143,7 @@ const everyFilePickerTakesSeveralFiles = {
       tab.page.getByRole("button", { name: /^Upload/ }).first(),
       library,
     );
-    results.push({
-      where: "Library Upload",
-      wanted: library.map((file) => file.name),
-      found: await landed(
-        ctx,
-        folder.id,
-        library.map((file) => file.name),
-      ),
-    });
+    await recordResult("Library Upload", folder.id, library);
     await tab.goto("/modules/media/overview");
     await tab.page
       .getByRole("button", { name: "Choose a folder" })
@@ -158,15 +157,7 @@ const everyFilePickerTakesSeveralFiles = {
       tab.page.getByRole("button", { name: /^Choose files/ }),
       overview,
     );
-    results.push({
-      where: "Overview Choose files",
-      wanted: overview.map((file) => file.name),
-      found: await landed(
-        ctx,
-        folder.id,
-        overview.map((file) => file.name),
-      ),
-    });
+    await recordResult("Overview Choose files", folder.id, overview);
     await tab.goto("/modules/media/uploads");
     await tab.page
       .getByRole("link", { name: "Upload files" })
@@ -190,15 +181,7 @@ const everyFilePickerTakesSeveralFiles = {
         several,
       ),
     ]);
-    results.push({
-      where: "Uploads page Upload files",
-      wanted: page.map((file) => file.name),
-      found: await landed(
-        ctx,
-        folder.id,
-        page.map((file) => file.name),
-      ),
-    });
+    await recordResult("Uploads page Upload files", folder.id, page);
     const projects = await boundFolder(ctx, "verify.projects");
     await tab.goto("/e2e-fields");
     const field = await twoImages(ctx, "champ");
@@ -208,15 +191,7 @@ const everyFilePickerTakesSeveralFiles = {
       tab.page.getByRole("button", { name: "Upload to Verify projects" }),
       field,
     );
-    results.push({
-      where: "the Projects field's upload",
-      wanted: field.map((file) => file.name),
-      found: await landed(
-        ctx,
-        projects,
-        field.map((file) => file.name),
-      ),
-    });
+    await recordResult("the Projects field's upload", projects, field);
     await ctx.verify(
       "every file of each pick landed",
       results.map((row) =>

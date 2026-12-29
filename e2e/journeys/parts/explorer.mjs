@@ -1,9 +1,9 @@
 import {
   createFolder,
-  folderAssets,
   setVisibility,
   tree,
   uploaded,
+  waitForFolderAssets,
 } from "../../library.mjs";
 import { readFileSync } from "node:fs";
 import {
@@ -16,7 +16,9 @@ import {
   SVG,
   text,
   unzip,
+  waitForDownload,
 } from "../../media.mjs";
+import { dragFile } from "./picker-files.mjs";
 
 /**
  * @typedef {import("../../media.mjs").Ctx} Ctx
@@ -31,7 +33,7 @@ import {
  * @param {RegExp} first A file the folder shows
  * @returns {Promise<Tab>} The tab
  */
-async function explorer(ctx, folderId, first) {
+export async function explorer(ctx, folderId, first) {
   const tab = await ctx.tab();
   await tab.signIn("admin");
   await tab.goto(`/modules/media/files?folder=${folderId}`);
@@ -229,33 +231,14 @@ async function verifyDisplaysAndLinks(ctx, scene) {
 async function verifyDropViewAndSearch(ctx, scene) {
   const { folder, tab } = scene;
   const dropped = await image(ctx, { width: 7, height: 7 });
-  await tab.page.locator("body").evaluate((element, base64) => {
-    const binary = atob(base64);
-    const bytes = new Uint8Array(binary.length);
-    for (let index = 0; index < binary.length; index += 1)
-      bytes[index] = binary.charCodeAt(index);
-    const transfer = new DataTransfer();
-    transfer.items.add(new File([bytes], "deposee.png", { type: "image/png" }));
-    const target = document.querySelector('[role="listbox"]') ?? document.body;
-    for (const type of ["dragenter", "dragover", "drop"])
-      target.dispatchEvent(
-        new DragEvent(type, {
-          bubbles: true,
-          cancelable: true,
-          dataTransfer: transfer,
-        }),
-      );
-  }, dropped.toString("base64"));
-  let afterDrop = await folderAssets(ctx, folder.id);
-  for (
-    let attempt = 0;
-    attempt < 20 &&
-    !afterDrop.assets.some((asset) => text(asset, "name") === "deposee.png");
-    attempt += 1
-  ) {
-    await tab.page.waitForTimeout(1000);
-    afterDrop = await folderAssets(ctx, folder.id);
-  }
+  const dropTarget =
+    (await tab.page.getByRole("listbox").count()) > 0
+      ? tab.page.getByRole("listbox").first()
+      : tab.page.locator("body");
+  await dragFile(dropTarget, "deposee.png", dropped);
+  const afterDrop = await waitForFolderAssets(ctx, folder.id, (assets) =>
+    assets.some((asset) => text(asset, "name") === "deposee.png"),
+  );
   await ctx.verify("a drop on the explorer uploads to the current folder", [
     check(
       "deposee.png is in the folder",
@@ -339,12 +322,9 @@ async function seedSelectionScene(ctx) {
 async function zipAndPublishTheSelection(ctx, scene) {
   const { a, tab } = scene;
   await tab.press("Control+a");
-  const download = tab.page
-    .waitForEvent("download", { timeout: 30_000 })
-    .catch(() => null);
-  await tab.click({ role: "button", name: "Download .zip" });
-  const saved = await download;
-  const zipPath = saved ? await saved.path() : null;
+  const { path: zipPath } = await waitForDownload(tab, () =>
+    tab.click({ role: "button", name: "Download .zip" }),
+  );
   const entries = zipPath ? unzip(readFileSync(zipPath)) : [];
   await tab.click({ role: "button", name: "Visibility" });
   const dialog = tab.page.getByRole("dialog", {
@@ -414,11 +394,12 @@ async function moveTheSelection(ctx, scene) {
     .last()
     .click({ timeout: 10_000 })
     .catch(() => undefined);
-  let moved = await folderAssets(ctx, target.id);
-  for (let attempt = 0; attempt < 10 && moved.assets.length < 2; attempt += 1) {
-    await tab.page.waitForTimeout(500);
-    moved = await folderAssets(ctx, target.id);
-  }
+  const moved = await waitForFolderAssets(
+    ctx,
+    target.id,
+    (assets) => assets.length >= 2,
+    { attempts: 10, delayMs: 500 },
+  );
   await ctx.verify("Move to…", [
     check(
       "both files moved",

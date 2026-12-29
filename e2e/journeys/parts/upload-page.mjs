@@ -1,3 +1,4 @@
+import { waitForSignInHydration } from "../../guard.mjs";
 import {
   createFolder,
   folderAssets,
@@ -53,16 +54,7 @@ export async function chooseFiles(ctx, tab, files, button = /^Upload/) {
 async function signInAt(ctx, tab, origin) {
   const credentials = ctx.state.accounts?.admin;
   await tab.page.goto(`${origin}/auth`);
-  for (let attempt = 0; attempt < 20; attempt += 1) {
-    await tab.page
-      .getByRole("button", { name: "Show password" })
-      .click({ timeout: 5000 })
-      .catch(() => undefined);
-    if (
-      await tab.page.getByRole("button", { name: "Hide password" }).isVisible()
-    )
-      break;
-  }
+  await waitForSignInHydration(tab);
   await tab.page
     .getByRole("textbox", { name: "Email address" })
     .fill(credentials?.email ?? "");

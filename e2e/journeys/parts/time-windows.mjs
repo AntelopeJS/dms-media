@@ -1,17 +1,8 @@
 import { age } from "../../clock.mjs";
 import { createFolder, uploaded } from "../../library.mjs";
-import { check, image, list, media, pick } from "../../media.mjs";
+import { check, image, item, list, media, pick } from "../../media.mjs";
 
 /** @typedef {import("../../media.mjs").Ctx} Ctx */
-
-/**
- * @param {unknown} body A statistics answer
- * @param {string} id An item
- * @returns {unknown} That item
- */
-function item(body, id) {
-  return list(body, "items").find((row) => pick(row, "id") === id);
-}
 
 /**
  * @typedef {{ before: unknown, baseFiles: number, baseAdded: number, batchIds: string[], aged: number[] }} Windows

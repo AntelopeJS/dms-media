@@ -1,6 +1,12 @@
-import { createFolder, setVisibility, uploaded } from "../../library.mjs";
+import {
+  createFolder,
+  setVisibility,
+  uploaded,
+  waitForFolderAssets,
+} from "../../library.mjs";
 import { openFilePicker, waitForHydration } from "../../chooser.mjs";
 import { check, image, list, media, pick } from "../../media.mjs";
+import { chooseDestination } from "./pickers.mjs";
 
 /** @typedef {import("../../media.mjs").Ctx} Ctx */
 
@@ -21,37 +27,35 @@ async function filesKpi(tab) {
 }
 
 /** Each Activity filter, the event keys its rows may have, and one this journey's writes must show in it. */
-const TAB_KINDS = new Map(
-  Object.entries({
-    uploads: {
-      allowed: ["asset_upload", "upload_batch"],
-      expected: "asset_upload",
-    },
-    edits: {
-      allowed: ["asset_rename", "asset_alt", "asset_transform", "asset_revert"],
-      expected: "asset_transform",
-    },
-    moves: { allowed: ["asset_move", "folder_move"], expected: "asset_move" },
-    deletions: {
-      allowed: ["asset_delete", "folder_delete"],
-      expected: "asset_delete",
-    },
-    visibility: {
-      allowed: ["asset_visibility", "folder_visibility"],
-      expected: "asset_visibility_public",
-    },
-    folders: {
-      allowed: [
-        "folder_create",
-        "folder_rename",
-        "folder_move",
-        "folder_delete",
-        "folder_visibility",
-      ],
-      expected: "folder_rename",
-    },
-  }),
-);
+const TAB_KINDS = {
+  uploads: {
+    allowed: ["asset_upload", "upload_batch"],
+    expected: "asset_upload",
+  },
+  edits: {
+    allowed: ["asset_rename", "asset_alt", "asset_transform", "asset_revert"],
+    expected: "asset_transform",
+  },
+  moves: { allowed: ["asset_move", "folder_move"], expected: "asset_move" },
+  deletions: {
+    allowed: ["asset_delete", "folder_delete"],
+    expected: "asset_delete",
+  },
+  visibility: {
+    allowed: ["asset_visibility", "folder_visibility"],
+    expected: "asset_visibility_public",
+  },
+  folders: {
+    allowed: [
+      "folder_create",
+      "folder_rename",
+      "folder_move",
+      "folder_delete",
+      "folder_visibility",
+    ],
+    expected: "folder_rename",
+  },
+};
 
 /**
  * Uploads, rotates, moves, publishes and deletes files, then renames a folder 55 times.
@@ -123,14 +127,9 @@ async function verifyActivityFilters(ctx) {
       ).body,
       "items",
     ).map((row) => String(pick(row, "title")));
-  const kinds = {
-    uploads: await titles("uploads"),
-    edits: await titles("edits"),
-    moves: await titles("moves"),
-    deletions: await titles("deletions"),
-    visibility: await titles("visibility"),
-    folders: await titles("folders"),
-  };
+  const entries = [];
+  for (const [tab, spec] of Object.entries(TAB_KINDS))
+    entries.push({ tab, ...spec, titles: await titles(tab) });
   await ctx.verify("each filter", [
     check(
       "the latest 50 events, newest first",
@@ -138,12 +137,8 @@ async function verifyActivityFilters(ctx) {
         JSON.stringify(pick(all[0], "params")).includes("Feed target 54"),
       [all.length, pick(all[0], "params")],
     ),
-    ...Object.entries(kinds).flatMap(([tab, titles]) => {
-      const { allowed, expected } = TAB_KINDS.get(tab) ?? {
-        allowed: [],
-        expected: "a kind",
-      };
-      const keys = titles.map((title) => title.split(".").pop() ?? "");
+    ...entries.flatMap(({ tab, allowed, expected, titles: tabTitles }) => {
+      const keys = tabTitles.map((title) => title.split(".").pop() ?? "");
       return [
         check(
           `${tab}: every row is one of ${allowed.join(", ")}`,
@@ -328,17 +323,7 @@ const ownUploadsKeepMovingWhilePaused = {
       .getByRole("button", { name: "Choose a folder" })
       .click({ timeout: 20_000 })
       .catch(() => undefined);
-    const dialog = tab.page.getByRole("dialog");
-    await dialog
-      .getByText(name)
-      .first()
-      .click({ timeout: 15_000 })
-      .catch(() => undefined);
-    await dialog
-      .getByRole("button", { name: /Choose|Select|Use/ })
-      .last()
-      .click({ timeout: 15_000 })
-      .catch(() => undefined);
+    await chooseDestination(tab, name);
     await tab.click({ role: "button", name: "Pause" });
     await tab.page.route("**/file-storage/upload/**", async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 4000));
@@ -360,31 +345,14 @@ const ownUploadsKeepMovingWhilePaused = {
         buffer: await image(ctx, { width: 6, height: 6 }),
       },
     ]);
-    let listed = await media(
+    const listed = await waitForFolderAssets(
       ctx,
-      "list the folder",
-      "GET",
-      `/folders/${folder.id}/assets`,
+      folder.id,
+      (assets) => assets.length > 0,
+      { attempts: 30 },
     );
-    for (
-      let attempt = 0;
-      attempt < 30 && list(listed.body, "assets").length === 0;
-      attempt += 1
-    ) {
-      await tab.page.waitForTimeout(1000);
-      listed = await media(
-        ctx,
-        "list the folder again",
-        "GET",
-        `/folders/${folder.id}/assets`,
-      );
-    }
     await ctx.verify("the paused page's own upload went through", [
-      check(
-        "the file landed",
-        list(listed.body, "assets").length === 1,
-        listed.body,
-      ),
+      check("the file landed", listed.assets.length === 1, listed.answer.body),
       tab.visible({ role: "button", name: "Pause", pressed: true }),
     ]);
     await tab.goto("/modules/media/activity");

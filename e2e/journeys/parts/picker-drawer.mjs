@@ -2,14 +2,13 @@ import { waitForHydration } from "../../chooser.mjs";
 import { createFolder, uploaded } from "../../library.mjs";
 import { check, image } from "../../media.mjs";
 import { boundFolder } from "../folders.mjs";
-import { openPicker } from "./picker-uploads.mjs";
+import { openPicker, PICKER } from "./picker-uploads.mjs";
 
 /**
  * @typedef {import("../../media.mjs").Ctx} Ctx
  * @typedef {import("../../media.mjs").Tab} Tab
  */
 
-const PICKER = { role: "dialog", name: "Choose from the library" };
 const DRAWER = { role: "dialog", name: "Details" };
 const DETAILS_BUTTON = {
   role: "button",

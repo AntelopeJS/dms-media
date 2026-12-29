@@ -1,16 +1,7 @@
 import { createFolder, uploaded } from "../../library.mjs";
-import { check, image, list, media, pick } from "../../media.mjs";
+import { check, image, item, media, pick } from "../../media.mjs";
 
 /** @typedef {import("../../media.mjs").Ctx} Ctx */
-
-/**
- * @param {unknown} body A statistics answer
- * @param {string} id An item
- * @returns {unknown} That item
- */
-function item(body, id) {
-  return list(body, "items").find((row) => pick(row, "id") === id);
-}
 
 /**
  * The next 04:00 on the server's clock after a moment, as the module's nightly clean-up computes it.

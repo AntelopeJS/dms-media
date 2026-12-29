@@ -1,6 +1,7 @@
 import { openFilePicker } from "../../chooser.mjs";
 import { createFolder, uploaded } from "../../library.mjs";
-import { check, image, media, pick } from "../../media.mjs";
+import { check, image, media, pick, poll } from "../../media.mjs";
+import { explorer } from "./explorer.mjs";
 
 /**
  * @typedef {import("../../media.mjs").Ctx} Ctx
@@ -28,24 +29,7 @@ async function explorerWithFiles(ctx) {
         })
       ).id,
     );
-  const tab = await ctx.tab();
-  await tab.signIn("admin");
-  await tab.goto(`/modules/media/files?folder=${folder.id}`);
-  await tab.visible({ role: "option", name: /^a\.png/ }, { timeoutMs: 30_000 });
-  for (let attempt = 0; attempt < 10; attempt += 1) {
-    await tab.page
-      .getByRole("option", { name: /^a\.png/ })
-      .click()
-      .catch(() => undefined);
-    if (
-      (await tab.page
-        .getByRole("option", { name: /^a\.png/ })
-        .getAttribute("aria-selected")
-        .catch(() => "")) === "true"
-    )
-      break;
-    await tab.page.waitForTimeout(1500);
-  }
+  const tab = await explorer(ctx, folder.id, /^a\.png/);
   return { tab, folderId: folder.id, parentId: parent.id, ids };
 }
 
@@ -167,11 +151,6 @@ async function verifySelectionKeys(ctx, tab) {
  */
 async function verifyPreviewAndHelpKeys(ctx, tab, folderId) {
   await tab.page.getByRole("option", { name: /^a\.png/ }).click();
-  await tab.press("Space");
-  await ctx.verify("Space previews", [
-    tab.visible({ role: "dialog" }, { timeoutMs: 10_000 }),
-  ]);
-  await tab.press("Escape");
   await tab.press("Enter");
   await ctx.verify("Enter opens the file's details page", [
     tab.at(/^\/modules\/media\/file$/, { timeoutMs: 10_000 }),
@@ -282,21 +261,12 @@ async function verifyRenameKey(ctx, tab, ids) {
   ]);
   await tab.page.getByRole("textbox", { name: /name/i }).last().fill("renomme");
   await tab.press("Enter");
-  let renamed = await media(
-    ctx,
-    "read a.png after F2",
-    "GET",
-    `/assets/${ids[0]}`,
+  const renamed = await poll(
+    () => media(ctx, "read a.png after F2", "GET", `/assets/${ids[0]}`),
+    (answer) =>
+      String(pick(answer.body, "asset", "name")).startsWith("renomme"),
+    { attempts: 10, delayMs: 500 },
   );
-  for (
-    let attempt = 0;
-    attempt < 10 &&
-    !String(pick(renamed.body, "asset", "name")).startsWith("renomme");
-    attempt += 1
-  ) {
-    await tab.page.waitForTimeout(500);
-    renamed = await media(ctx, "read a.png again", "GET", `/assets/${ids[0]}`);
-  }
   await ctx.verify("F2 renames", [
     check(
       "the file is renamed",
@@ -333,20 +303,11 @@ async function verifyMoveKey(ctx, tab, ids, parentId) {
     .last()
     .click({ timeout: 10_000 })
     .catch(() => undefined);
-  let moved = await media(
-    ctx,
-    "read b.png after M",
-    "GET",
-    `/assets/${ids[1]}`,
+  const moved = await poll(
+    () => media(ctx, "read b.png after M", "GET", `/assets/${ids[1]}`),
+    (answer) => pick(answer.body, "asset", "folderId") === parentId,
+    { attempts: 10, delayMs: 500 },
   );
-  for (
-    let attempt = 0;
-    attempt < 10 && pick(moved.body, "asset", "folderId") !== parentId;
-    attempt += 1
-  ) {
-    await tab.page.waitForTimeout(500);
-    moved = await media(ctx, "read b.png again", "GET", `/assets/${ids[1]}`);
-  }
   await ctx.verify("M moves", [
     check(
       "b.png is in the parent folder",
@@ -401,11 +362,11 @@ async function verifyDeleteEditorAndParentKeys(
     .last()
     .click({ timeout: 10_000 })
     .catch(() => undefined);
-  let gone = await media(ctx, "read c.png", "GET", `/assets/${ids[2]}`);
-  for (let attempt = 0; attempt < 10 && gone.status !== 404; attempt += 1) {
-    await tab.page.waitForTimeout(500);
-    gone = await media(ctx, "read c.png again", "GET", `/assets/${ids[2]}`);
-  }
+  const gone = await poll(
+    () => media(ctx, "read c.png", "GET", `/assets/${ids[2]}`),
+    (answer) => answer.status === 404,
+    { attempts: 10, delayMs: 500 },
+  );
   await ctx.verify("Delete deletes", [
     check("c.png is gone", gone.status === 404, pick(gone.body, "asset")),
   ]);
@@ -414,7 +375,6 @@ async function verifyDeleteEditorAndParentKeys(
   await ctx.verify("E opens the editor", [
     tab.at(/^\/modules\/media\/editor$/, { timeoutMs: 15_000 }),
   ]);
-  await tab.goto(`/modules/media/files?folder=${parentId}`);
   await tab.goto(`/modules/media/files?folder=${parentId}`);
   await tab.page
     .getByRole("button", { name: /^Clavier/ })

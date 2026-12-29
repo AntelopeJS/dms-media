@@ -25,6 +25,14 @@ function startingWith(name) {
 }
 
 /**
+ * @param {string} dir A local storage folder path
+ * @returns {boolean} Whether the directory exists and holds at least one entry
+ */
+function hasStoredFiles(dir) {
+  return existsSync(dir) && readdirSync(dir).length > 0;
+}
+
+/**
  * @typedef {Awaited<ReturnType<typeof createFolder>>} Folder
  * @typedef {Awaited<ReturnType<typeof uploaded>>} UploadedFile
  * @typedef {{ tab: Tab, alpha: Folder, target: Folder, file: UploadedFile, alphaName: string, takenName: string, targetName: string, betaName: string }} RenameScene
@@ -286,6 +294,8 @@ const aFoldersMenuDeletesItAfterTypingItsName = {
       mimetype: "image/png",
       bytes,
     });
+    const subStorage = storagePath(ctx, "files", "media", "default", sub.id);
+    const storedBefore = hasStoredFiles(subStorage);
     const tab = await stripTab(ctx, parent.id, doomedName);
     const dialog = {
       role: "dialog",
@@ -362,7 +372,6 @@ const aFoldersMenuDeletesItAfterTypingItsName = {
       "GET",
       `/assets/${stays.id}`,
     );
-    const subStorage = storagePath(ctx, "files", "media", "default", sub.id);
     await ctx.verify("only the folder's own content is gone", [
       check(
         "both folders are gone",
@@ -377,9 +386,9 @@ const aFoldersMenuDeletesItAfterTypingItsName = {
       ),
       check("its link is 404", goneLink.status === 404, goneLink.status),
       check(
-        "its stored bytes are gone",
-        !existsSync(subStorage) || readdirSync(subStorage).length === 0,
-        subStorage,
+        "its stored bytes existed before deletion and are gone",
+        storedBefore && !hasStoredFiles(subStorage),
+        { subStorage, storedBefore },
       ),
       check("the other file stays", keptRead.status === 200, keptRead.status),
     ]);
