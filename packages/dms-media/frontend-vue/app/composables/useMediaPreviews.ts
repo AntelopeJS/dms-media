@@ -3,6 +3,8 @@ import type { MediaAsset } from "../types/media";
 const PREVIEW_LIFETIME_MS = 11 * 60 * 60 * 1000;
 const BATCH_DELAY_MS = 30;
 const MAX_BATCH = 200;
+/** How long a failed batch waits before each of its next reads. */
+const RETRY_DELAYS_MS = [1_000, 5_000, 30_000];
 
 type PreviewedAsset = Pick<MediaAsset, "id" | "typeGroup" | "updatedAt">;
 
@@ -32,31 +34,42 @@ function isFresh(entry: CachedPreview | undefined): boolean {
 export function useMediaPreviews() {
   const api = useMediaApi();
 
-  async function flush(): Promise<void> {
-    flushTimer = undefined;
-    const versions = new Map([...pending].slice(0, MAX_BATCH));
-    const ids = [...versions.keys()];
-    ids.forEach((id) => pending.delete(id));
-    if (ids.length === 0) return;
+  async function readBatch(
+    versions: Map<string, string>,
+    failures = 0,
+  ): Promise<void> {
     const read = ++lastRead;
     try {
-      const { previews } = await api.previews(ids);
+      const { previews } = await api.previews([...versions.keys()]);
       const expiresAt = Date.now() + PREVIEW_LIFETIME_MS;
       for (const [id, url] of Object.entries(previews)) {
         if ((cache.get(id)?.read ?? 0) > read) continue;
         const version = versions.get(id) ?? "";
         cache.set(id, { url, version, read, expiresAt });
       }
-    } finally {
-      if (pending.size > 0) schedule();
+    } catch {
+      const delay = RETRY_DELAYS_MS[failures];
+      if (delay === undefined) return;
+      setTimeout(() => {
+        const unread = [...versions].filter(
+          ([id]) => (cache.get(id)?.read ?? 0) < read,
+        );
+        if (unread.length > 0) void readBatch(new Map(unread), failures + 1);
+      }, delay);
     }
   }
 
+  async function flush(): Promise<void> {
+    flushTimer = undefined;
+    const versions = new Map([...pending].slice(0, MAX_BATCH));
+    if (versions.size === 0) return;
+    versions.forEach((_, id) => pending.delete(id));
+    await readBatch(versions);
+    if (pending.size > 0) schedule();
+  }
+
   function schedule(): void {
-    flushTimer ??= setTimeout(
-      () => void flush().catch(() => undefined),
-      BATCH_DELAY_MS,
-    );
+    flushTimer ??= setTimeout(() => void flush(), BATCH_DELAY_MS);
   }
 
   function request(assets: PreviewedAsset[]): void {
