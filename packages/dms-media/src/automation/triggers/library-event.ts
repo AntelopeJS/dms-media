@@ -3,6 +3,7 @@ import {
   MEDIA_EVENT_KINDS,
   type MediaEventDetails,
   type MediaEventKind,
+  type RecordedMediaEvent,
 } from "../../library/events";
 import {
   channelTrigger,
@@ -14,7 +15,6 @@ import {
   type CommonFields,
   commonFields,
   type FolderLookup,
-  type RecordedMediaEvent,
 } from "../recorded";
 import {
   acceptsFolder,

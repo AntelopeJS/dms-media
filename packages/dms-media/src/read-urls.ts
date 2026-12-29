@@ -1,7 +1,6 @@
 import { CreateReadUrl } from "@antelopejs/interface-file-storage";
 
 const MS_PER_SECOND = 1000;
-const DEFAULT_TTL_SECONDS = 60 * 60;
 const REUSE_FRACTION = 2;
 const MAX_CACHED_URLS = 5000;
 
@@ -29,7 +28,7 @@ function pruneCachedUrls(now: number): void {
 export async function signedReadUrl(
   storageKey: string,
   storage: string | undefined,
-  ttlSeconds = DEFAULT_TTL_SECONDS,
+  ttlSeconds: number,
   reuseSeconds = ttlSeconds / REUSE_FRACTION,
 ): Promise<string> {
   const cacheKey = `${storage ?? ""}:${ttlSeconds}:${reuseSeconds}:${storageKey}`;

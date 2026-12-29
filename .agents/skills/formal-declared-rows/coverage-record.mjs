@@ -5,7 +5,7 @@ export default {
     "packages/dms-media/src/declared/folders.ts#applyFolderDeclaration": "682b5daa181cbf52",
     "packages/dms-media/src/declared/folders.ts#ensureDeclaredFolder": "3e49047d5c4114bd",
     "packages/dms-media/src/declared/assets.ts#createAsset": "a4f47d4eea6ed321",
-    "packages/dms-media/src/declared/assets.ts#applyAssetDeclaration": "9b72b193b0b485aa",
+    "packages/dms-media/src/declared/assets.ts#applyAssetDeclaration": "ab46a8e7a91ef158",
     "packages/dms-media/src/declared/assets.ts#importDeclaredAsset": "f82e2204c971a4d0",
     "packages/dms-media/src/services/add-file.ts#insertAsset": "8b1b7f56938b9dd6",
     "packages/dms-media/src/services/add-file.ts#storeNewFile": "6e46e5630a7f5707",

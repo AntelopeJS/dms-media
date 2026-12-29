@@ -5,7 +5,7 @@ import type {
 import { z } from "zod";
 import { EDITABLE_IMAGE_MIMETYPES } from "../../constants";
 import { ASSET_TYPE_GROUPS, resolveTypeGroup } from "../../library/type-groups";
-import { parseData } from "./delivery-url";
+import { parseInput } from "../actions/support";
 import { withFieldLabels } from "../labels";
 
 const input = z.object({ mimetype: z.string().trim().min(1).max(255) });
@@ -36,7 +36,7 @@ export const typeGroupData: DataNodeType<JsonObject> = {
     },
   },
   evaluate(value) {
-    const mimetype = parseData(
+    const mimetype = parseInput(
       "media.type-group",
       input,
       value,

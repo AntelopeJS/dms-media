@@ -8,7 +8,11 @@ import {
   transformAsCopy,
   transformInPlace,
 } from "../../services/transform";
-import { cropToPixels, type ImageTransformOps } from "../../transform";
+import {
+  cropToPixels,
+  type ImageTransformOps,
+  rotatedDimensions,
+} from "../../transform";
 import { transformSchema } from "../../validation/media.schema";
 import {
   ASSET_ID_INPUT,
@@ -21,7 +25,6 @@ import {
 } from "./support";
 
 const ROTATIONS = [0, 90, 180, 270] as const;
-const HALF_TURN = 180;
 const ratio = z.number().min(0).max(1).optional();
 
 const input = z
@@ -95,10 +98,10 @@ interface TransformResult {
 
 /** The displayed size the edit gives, from the stored size: what a test run reports. */
 function editedSize(asset: MediaAsset, ops: ImageTransformOps) {
-  const width = asset.width ?? 0;
-  const height = asset.height ?? 0;
-  const turned = (ops.rotate ?? 0) % HALF_TURN !== 0;
-  const rotated = turned ? { width: height, height: width } : { width, height };
+  const rotated = rotatedDimensions(
+    { width: asset.width ?? 0, height: asset.height ?? 0 },
+    ops.rotate ?? 0,
+  );
   if (!ops.crop || rotated.width === 0 || rotated.height === 0) return rotated;
   const region = cropToPixels(ops.crop, rotated);
   return { width: region.width, height: region.height };

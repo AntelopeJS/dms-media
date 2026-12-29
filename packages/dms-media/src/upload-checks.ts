@@ -1,7 +1,7 @@
 import sharp from "sharp";
-import { getRegisteredBindings } from "./bindings";
 import { getMediaConfig } from "./config";
 import type { MediaAssetModel } from "./db";
+import { bindingAccepts } from "./library/binding-labels";
 import { sumStoredBytes } from "./library/listing";
 import {
   expectedImageFormat,
@@ -111,10 +111,8 @@ export function assertUploadTypeAllowed(
       "type_not_allowed",
       "This type of file can't be added to the library",
     );
-  const accepted = getRegisteredBindings().find(
-    (config) => config.id === bindingId,
-  )?.field?.mimetypes;
-  if (accepted?.length && !mimetypeMatches(mimetype, accepted))
+  const accepted = bindingAccepts(bindingId);
+  if (accepted && !mimetypeMatches(mimetype, accepted))
     throw new UploadRefusedError(
       HTTP_UNSUPPORTED_MEDIA_TYPE,
       "field_type",

@@ -29,7 +29,6 @@ export function frontendModule(): AddFrontendModuleOptions {
     sourcePath: path.join(__dirname, "../frontend-vue"),
     renderer: { name: "vue", version: "3" },
     configKey: "dmsMedia",
-    priority: 0,
     backendProxies: [MEDIA_DELIVERY_PROXY],
   };
 }

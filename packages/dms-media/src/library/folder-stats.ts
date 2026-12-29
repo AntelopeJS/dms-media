@@ -53,6 +53,14 @@ export function foldersWithin(
   );
 }
 
+/** Folder names from the root along `pathIds`, empty string for any missing id. */
+export function folderPathNames(
+  pathIds: readonly string[],
+  foldersById: ReadonlyMap<string, MediaFolder>,
+): string[] {
+  return pathIds.map((id) => foldersById.get(id)?.name ?? "");
+}
+
 /** One file's share of its folder's content. */
 export function assetContent(asset: {
   folderId: string;

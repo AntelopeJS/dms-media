@@ -1,5 +1,7 @@
 const MEDIA_MODULE_URL = "/modules/media";
 
+export const TRAILING_SLASHES = /\/+$/;
+
 /** Dashboard routes of the media pages, for links served by the API. */
 export const MEDIA_ROUTES = {
   overview: `${MEDIA_MODULE_URL}/overview`,

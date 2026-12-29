@@ -43,7 +43,6 @@ function filteredFeeds() {
       })),
       variant: "pill",
       fit: true,
-      unmountOnHide: true,
     })
       .meta(blockMeta("activity_filters", "i-ph-funnel"))
       .child(ALL_SLOT, feed(), { slot: ALL_SLOT }),

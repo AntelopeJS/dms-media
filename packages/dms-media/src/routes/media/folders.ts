@@ -28,10 +28,11 @@ import {
 import {
   assertNotBound,
   getDescendantFolders,
+  isFolderVisible,
   type MediaRequestContext,
   requireFolderRight,
 } from "./context";
-import { buildFolderEntry, isFolderVisible, uploadLimits } from "./dto";
+import { buildFolderEntry, uploadLimits } from "./dto";
 
 const HTTP_BAD_REQUEST = 400;
 

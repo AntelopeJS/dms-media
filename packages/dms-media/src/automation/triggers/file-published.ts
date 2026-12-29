@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { MediaAsset } from "../../db";
+import type { RecordedMediaEvent } from "../../library/events";
 import { resolveTypeGroup } from "../../library/type-groups";
 import {
   buildDeliveryPath,
@@ -16,7 +17,6 @@ import {
   type CommonFields,
   commonFields,
   type FolderLookup,
-  type RecordedMediaEvent,
 } from "../recorded";
 import {
   acceptsFolder,

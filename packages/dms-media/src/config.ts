@@ -82,29 +82,22 @@ function buildPresetMap(
   return new Map(presets.map((preset) => [preset.id, preset]));
 }
 
-let currentConfig: ResolvedMediaConfig = {
-  rootAcl: DEFAULT_ROOT_ACL,
-  presets: buildPresetMap(DEFAULT_PRESETS),
-  allowedMimetypes: DEFAULT_ALLOWED_MIMETYPES,
-  readUrlMaxTtlSeconds: DEFAULT_READ_URL_MAX_TTL_SECONDS,
-  privateLinkSeconds: PRIVATE_READ_URL_TTL_SECONDS,
-};
-
 /**
  * The configured lifetime ceiling when it is a number of seconds between
  * {@link MIN_READ_URL_TTL_SECONDS} and the default, else the default.
  */
 function readUrlCeiling(configured: number | undefined): number {
-  const isUsable =
-    Number.isFinite(configured) &&
-    (configured ?? 0) >= MIN_READ_URL_TTL_SECONDS;
-  return isUsable
-    ? Math.min(configured ?? 0, DEFAULT_READ_URL_MAX_TTL_SECONDS)
-    : DEFAULT_READ_URL_MAX_TTL_SECONDS;
+  if (
+    configured === undefined ||
+    !Number.isFinite(configured) ||
+    configured < MIN_READ_URL_TTL_SECONDS
+  )
+    return DEFAULT_READ_URL_MAX_TTL_SECONDS;
+  return Math.min(configured, DEFAULT_READ_URL_MAX_TTL_SECONDS);
 }
 
-export function configureMediaModule(config: DmsMediaConfig): void {
-  currentConfig = {
+function resolveMediaConfig(config: DmsMediaConfig): ResolvedMediaConfig {
+  return {
     rootAcl: config.rootAcl ?? DEFAULT_ROOT_ACL,
     storage: config.storage,
     presets: buildPresetMap(config.presets ?? DEFAULT_PRESETS),
@@ -117,6 +110,12 @@ export function configureMediaModule(config: DmsMediaConfig): void {
     privateLinkSeconds:
       config.privateLinkSeconds ?? PRIVATE_READ_URL_TTL_SECONDS,
   };
+}
+
+let currentConfig: ResolvedMediaConfig = resolveMediaConfig({});
+
+export function configureMediaModule(config: DmsMediaConfig): void {
+  currentConfig = resolveMediaConfig(config);
 }
 
 export function getMediaConfig(): ResolvedMediaConfig {

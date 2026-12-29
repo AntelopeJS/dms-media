@@ -1,6 +1,7 @@
 import { getMediaConfig } from "../config";
 import type { MediaAsset, MediaFolder } from "../db";
 import { loadMimetypeTotals, totalsByTypeGroup } from "../library/asset-totals";
+import { folderPathNames } from "../library/folder-stats";
 import {
   loadAssetsById,
   loadSearchFields,
@@ -56,9 +57,10 @@ export function folderPathName(
   folder: MediaFolder | undefined,
 ): string {
   if (!folder) return "";
-  return [...folder.path, folder._id]
-    .map((id) => context.foldersById.get(id)?.name ?? "")
-    .join(" ");
+  return folderPathNames(
+    [...folder.path, folder._id],
+    context.foldersById,
+  ).join(" ");
 }
 
 /** A folder and, when asked, every folder below it. */
@@ -74,13 +76,6 @@ export function folderScope(
   ];
 }
 
-async function loadPage(
-  context: MediaRequestContext,
-  rows: MediaAsset["_id"][],
-): Promise<MediaAsset[]> {
-  return loadAssetsById(context.assetModel, rows);
-}
-
 /** One page of the live files of `scope`, sorted and filtered on type. */
 export async function listFiles(
   context: MediaRequestContext,
@@ -90,8 +85,8 @@ export async function listFiles(
   const rows = await loadSortFields(context.assetModel, scope, []);
   const page = pageAssets(rows, query);
   return {
-    assets: await loadPage(
-      context,
+    assets: await loadAssetsById(
+      context.assetModel,
       page.assets.map((row) => row._id),
     ),
     total: page.total,
@@ -118,8 +113,8 @@ export async function searchFiles(
     { ...query, sort: "name", direction: "asc" },
   );
   return {
-    assets: await loadPage(
-      context,
+    assets: await loadAssetsById(
+      context.assetModel,
       page.assets.map((row) => row._id),
     ),
     total: page.total,

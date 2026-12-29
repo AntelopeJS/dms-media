@@ -18,7 +18,7 @@ import { getMediaConfig } from "../../config";
 import { EDITABLE_IMAGE_MIMETYPES } from "../../constants";
 import { type MediaAsset, MediaAssetModel, MediaFolderModel } from "../../db";
 import { resolveDerivative, UnreadableImageError } from "../../derivatives";
-import { fileLink } from "../../library/links";
+import { fileLink, TRAILING_SLASHES } from "../../library/links";
 import type { MediaPresetConfig } from "../../presets";
 import { signedReadUrl } from "../../read-urls";
 import {
@@ -38,13 +38,10 @@ const HTTP_NOT_FOUND = 404;
 const HTTP_UNPROCESSABLE_ENTITY = 422;
 const HTTP_SERVICE_UNAVAILABLE = 503;
 const PATH_SEPARATOR = "/";
-const TRAILING_SLASHES = /\/+$/;
 const HTML_MIMETYPE = "text/html";
 /** Language-neutral: the dashboard URL is unknown, so nothing can be localized or linked. */
 const SIGN_IN_PAGE =
   '<!doctype html><html><head><meta charset="utf-8"><title>401</title></head><body><p>401</p></body></html>';
-
-export { EDITABLE_IMAGE_MIMETYPES } from "../../constants";
 
 interface DeliverableAsset {
   asset: MediaAsset;

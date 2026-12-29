@@ -4,15 +4,11 @@ import type {
 } from "@antelopejs/interface-dms-automation";
 import { z } from "zod";
 import { fileLink, folderLink } from "../../library/links";
-import { ORIGIN_INPUT, originField, parseData } from "./delivery-url";
+import { optionalText, parseInput } from "../actions/support";
+import { ORIGIN_INPUT, originField } from "./delivery-url";
 import { withFieldLabels } from "../labels";
 
-const optionalId = z
-  .string()
-  .trim()
-  .max(64)
-  .optional()
-  .transform((value) => value || undefined);
+const optionalId = optionalText(64);
 
 const input = z
   .object({ assetId: optionalId, folderId: optionalId, origin: originField })
@@ -52,7 +48,7 @@ export const dashboardLinkData: DataNodeType<JsonObject> = {
     },
   },
   evaluate(value) {
-    const { assetId, folderId, origin } = parseData(
+    const { assetId, folderId, origin } = parseInput(
       "media.dashboard-link",
       input,
       value,

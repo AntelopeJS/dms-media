@@ -6,6 +6,7 @@ import {
   ASSET_ID_INPUT,
   assetIdField,
   objectSchema,
+  optionalText,
   readAction,
   requireFile,
   TENANT_INPUT,
@@ -16,12 +17,7 @@ const input = z
   .object({
     tenantId: tenantIdField,
     assetId: assetIdField,
-    preset: z
-      .string()
-      .trim()
-      .max(64)
-      .optional()
-      .transform((value) => value || undefined),
+    preset: optionalText(64),
     expiresInSeconds: z.number().int().min(MIN_READ_URL_TTL_SECONDS).optional(),
   })
   .superRefine((value, ctx) => {

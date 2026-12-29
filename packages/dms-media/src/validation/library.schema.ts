@@ -27,7 +27,6 @@ const SMART_VIEWS = [
 export type AssetSortKey = (typeof ASSET_SORT_KEYS)[number];
 export type SortDirection = (typeof SORT_DIRECTIONS)[number];
 export type ModifiedWindow = (typeof MODIFIED_WINDOWS)[number];
-type VisibilityFilter = (typeof VISIBILITY_FILTERS)[number];
 export type OrientationFilter = (typeof ORIENTATION_FILTERS)[number];
 export type SmartView = (typeof SMART_VIEWS)[number];
 
@@ -67,11 +66,10 @@ export type PageQuery = Pick<
 >;
 
 /** The facets narrowing a listing. */
-export interface AssetFilterQuery {
-  visibility: VisibilityFilter;
-  modified: ModifiedWindow;
-  orientation: OrientationFilter;
-}
+export type AssetFilterQuery = Pick<
+  ListingQuery,
+  "visibility" | "modified" | "orientation"
+>;
 
 export const smartViewSchema = z.enum(SMART_VIEWS);
 

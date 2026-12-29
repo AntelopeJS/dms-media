@@ -34,6 +34,7 @@ import {
   objectSchema,
   ONE_FOLDER_TARGET,
   oneFolderTarget,
+  optionalText,
   parseInput,
   requireTargetFolder,
   TENANT_INPUT,
@@ -64,12 +65,7 @@ const input = z
     mimetype: z.string().trim().min(1).max(100),
     alt: altSchema.optional(),
     onNameConflict: z.enum(["rename", "fail"]).default("rename"),
-    key: z
-      .string()
-      .trim()
-      .max(MAX_KEY_LENGTH)
-      .optional()
-      .transform((value) => value || undefined),
+    key: optionalText(MAX_KEY_LENGTH),
   })
   .refine(oneFolderTarget, ONE_FOLDER_TARGET)
   .transform((value, ctx) => {

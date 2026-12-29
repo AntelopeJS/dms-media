@@ -20,12 +20,12 @@ const MIN_CROP_PIXELS = 1;
 const SINGLE_FRAME_PAGE_COUNT = 1;
 const NO_ROTATION = 0;
 
+type EditOutputOptions = sharp.JpegOptions | sharp.WebpOptions;
+
 /**
  * Re-encoding settings of an edited image: high enough that a crop does not
  * visibly degrade the photo. PNG stays lossless (a quality would quantize it).
  */
-type EditOutputOptions = sharp.JpegOptions | sharp.WebpOptions;
-
 const EDIT_OUTPUT_OPTIONS = new Map<keyof sharp.FormatEnum, EditOutputOptions>([
   ["jpeg", { quality: 92, mozjpeg: true }],
   ["webp", { quality: 92 }],
@@ -50,7 +50,7 @@ export interface RenderedTransform {
   cumulative: ImageTransformOps;
 }
 
-function rotatedDimensions(
+export function rotatedDimensions(
   dimensions: PixelDimensions,
   rotate: number,
 ): PixelDimensions {
@@ -92,8 +92,7 @@ export function cropToPixels(
 }
 
 function orientedDimensions(metadata: sharp.Metadata): PixelDimensions {
-  const width = metadata.width ?? MIN_CROP_PIXELS;
-  const height = metadata.height ?? MIN_CROP_PIXELS;
+  const { width, height } = metadata;
   const swapsAxes =
     metadata.orientation != null &&
     metadata.orientation >= EXIF_ORIENTATION_AXIS_SWAP_THRESHOLD;
@@ -101,7 +100,7 @@ function orientedDimensions(metadata: sharp.Metadata): PixelDimensions {
 }
 
 function assertDecodableSize(metadata: sharp.Metadata): void {
-  const pixels = (metadata.width ?? 0) * (metadata.height ?? 0);
+  const pixels = metadata.width * metadata.height;
   if (pixels <= MAX_INPUT_PIXELS) return;
   throw new OversizedImageTransformError("Image too large to be edited");
 }
@@ -120,8 +119,8 @@ function encodeLikeSource(
   metadata: sharp.Metadata,
 ): sharp.Sharp {
   const kept = pipeline.keepMetadata();
-  const options = metadata.format && EDIT_OUTPUT_OPTIONS.get(metadata.format);
-  if (!options || !metadata.format) return kept;
+  const options = EDIT_OUTPUT_OPTIONS.get(metadata.format);
+  if (!options) return kept;
   return kept.toFormat(metadata.format, options);
 }
 

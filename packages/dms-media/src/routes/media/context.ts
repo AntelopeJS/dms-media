@@ -50,17 +50,10 @@ export interface MediaContextDeps {
 /** Who acts: a member, or the module itself for declared content and procedures. */
 export type MediaContextUser = MediaEventAuthor & { language?: string };
 
-export interface MediaRequestContext {
+export interface MediaRequestContext extends ActorAccess {
   user: MediaContextUser;
-  tenantId: string;
-  permissions: Set<string>;
-  actor: AclActor;
   folderModel: MediaFolderModel;
   assetModel: MediaAssetModel;
-  folders: MediaFolder[];
-  foldersById: Map<string, MediaFolder>;
-  access: FolderAccess;
-  rootRights: Set<AclRight>;
 }
 
 const HTTP_NOT_FOUND = 404;
@@ -122,16 +115,23 @@ export async function resolveMediaContext(
   };
 }
 
+export function isFolderVisible(
+  context: MediaRequestContext,
+  folder: MediaFolder,
+): boolean {
+  return (
+    context.access.readable.has(folder._id) ||
+    context.access.shells.has(folder._id)
+  );
+}
+
 export function requireVisibleFolder(
   context: MediaRequestContext,
   folderId: string,
 ): MediaFolder {
   const folder = context.foldersById.get(folderId);
-  const isVisible =
-    context.access.readable.has(folderId) ||
-    context.access.shells.has(folderId);
   assert(
-    folder && isVisible,
+    folder && isFolderVisible(context, folder),
     HTTP_NOT_FOUND,
     "$dms_media.refusals.folder_not_found",
   );

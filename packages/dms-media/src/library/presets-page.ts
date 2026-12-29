@@ -1,10 +1,16 @@
 import type { KeyValueListItem } from "@antelopejs/interface-dms/base/key-value-list";
 import type { ComposedTextDateFormat } from "@antelopejs/interface-dms/base/types";
 import type { SweepReport } from "../crons";
-import { ValueProxy } from "@antelopejs/interface-database";
-import { type MediaAsset, MediaAssetModel } from "../db";
+import type { MediaAsset } from "../db";
 import { DEFAULT_PRESETS, type MediaPresetConfig } from "../presets";
+import {
+  type AssetPredicate,
+  effectiveVisibilityPredicate,
+  isOneOf,
+} from "./asset-filters";
+import type { AssetsTableModel } from "./asset-totals";
 import { composedText, countParam } from "./composed-text";
+import { loadNewestAssets } from "./listing";
 
 const TEXTS = "$dms_media.presets.cache";
 const SECONDS_PER_MINUTE = 60;
@@ -114,48 +120,24 @@ const EXAMPLE_MIMETYPES: ReadonlySet<string> = new Set([
   "image/avif",
 ]);
 
-interface AssetsTableModel {
-  table: MediaAssetModel["table"];
-}
+const isExamplePhoto: AssetPredicate = (asset) =>
+  isOneOf(asset.key("mimetype").downcase(), EXAMPLE_MIMETYPES);
 
 async function newestPhoto(
   model: AssetsTableModel,
   folderIds: string[],
   publicFolderIds: string[] | undefined,
 ): Promise<MediaAsset | undefined> {
-  const [row] = await model.table
-    .getAll(folderIds.length === 1 ? folderIds[0] : folderIds, "folderId")
-    .filter((asset) => {
-      const photo = asset
-        .key("isDeleting")
-        .default(false)
-        .eq(false)
-        .and(
-          ValueProxy.constant([...EXAMPLE_MIMETYPES]).includes(
-            asset.key("mimetype").downcase(),
-          ),
-        );
-      if (!publicFolderIds) return photo;
-      return photo.and(
-        asset
-          .key("visibility")
-          .eq("public")
-          .or(
-            asset
-              .key("visibility")
-              .eq("inherit")
-              .and(
-                ValueProxy.constant(publicFolderIds).includes(
-                  asset.key("folderId"),
-                ),
-              ),
-          ),
-      );
-    })
-    .orderBy("createdAt", "desc")
-    .slice(0, 1)
-    .run();
-  return row ? MediaAssetModel.fromDatabase(row) : undefined;
+  const where: AssetPredicate[] = [isExamplePhoto];
+  if (publicFolderIds)
+    where.push(
+      effectiveVisibilityPredicate(
+        "public",
+        new Map(publicFolderIds.map((id) => [id, "public"])),
+      ),
+    );
+  const [photo] = await loadNewestAssets(model, folderIds, 1, where);
+  return photo;
 }
 
 /** The image shown rendered by each size: the newest public photo of the folders, else their newest photo. */
