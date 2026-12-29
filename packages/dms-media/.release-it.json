@@ -12,7 +12,8 @@
     "before:init": [
       "pnpm --dir ../.. run lint",
       "pnpm --dir ../.. run format:check"
-    ]
+    ],
+    "after:bump": "pnpm exec antelopejs-check-docs-version --write"
   },
   "plugins": {
     "release-it-changelogen": {
