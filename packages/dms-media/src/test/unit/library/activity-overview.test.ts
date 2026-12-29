@@ -250,6 +250,7 @@ describe("[unit] library/overview — figures", () => {
   const plain = { folderId: "root", files: 1, size: 1000, originalSize: 0 };
   const counts = {
     all: [both],
+    large: [],
     subsets: {
       inherited: [both],
       missingAlt: [plain],
