@@ -7,7 +7,7 @@ const uploads = useUploadQueue();
 const overlay = useOverlay();
 const destinationDialog = overlay.create(DestinationDialog);
 const { prefs, update } = useMediaPrefs();
-const { tree, refresh: reload, ready } = useLibraryTree();
+const { tree, foldersById, refresh: reload, ready } = useLibraryTree();
 const { t } = useI18n();
 const toast = useUploadToasts();
 const filePicker = useTemplateRef("filePicker");
@@ -15,10 +15,6 @@ await ready();
 const isDragging = ref(false);
 let dragDepth = 0;
 
-const foldersById = computed(
-  () =>
-    new Map((tree.value?.folders ?? []).map((folder) => [folder.id, folder])),
-);
 const writable = computed(() =>
   (tree.value?.folders ?? []).filter((folder) => folder.rights.write),
 );
@@ -29,10 +25,7 @@ const destination = computed(() => {
   return remembered?.rights.write ? remembered : undefined;
 });
 const parentPath = computed(() =>
-  folderAncestors(destination.value, foldersById.value)
-    .slice(0, -1)
-    .map((folder) => folder.name)
-    .join(" › "),
+  pathLabel(folderAncestors(destination.value, foldersById.value).slice(0, -1)),
 );
 const acceptAttribute = computed(() =>
   fileAcceptAttribute(

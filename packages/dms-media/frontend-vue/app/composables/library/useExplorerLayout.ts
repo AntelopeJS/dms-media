@@ -14,10 +14,6 @@ export interface ExplorerHistory {
 }
 
 export interface ExplorerLayoutOptions {
-  /** Folder the picker is limited to: the tree and the path start there. */
-  scopeFolderId?: string;
-  /** Mimetype patterns a picker takes, for the texts that tell what to drop. */
-  accept?: string[];
   history?: () => ExplorerHistory | undefined;
 }
 
@@ -73,8 +69,6 @@ export function createExplorerLayout(
     opensOnTap,
     isSidebarDrawerOpen,
     isDetailsDrawerOpen,
-    scopeFolderId: options.scopeFolderId,
-    accept: options.accept ?? [],
     history: computed(() => options.history?.()),
   };
 }

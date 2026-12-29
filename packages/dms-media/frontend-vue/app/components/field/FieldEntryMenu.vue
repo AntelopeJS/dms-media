@@ -5,10 +5,8 @@ const props = defineProps<{
   index: number;
   count: number;
   name: string;
-  /** The first entry is the cover: "move to first" says so. */
-  hasCover?: boolean;
   canPreview?: boolean;
-  /** A button on a dark thumbnail rather than in a row. */
+  /** A button on a dark thumbnail rather than in a row; also means the first entry is the cover. */
   overlay?: boolean;
 }>();
 const emit = defineEmits<{ move: [number]; remove: []; preview: [] }>();
@@ -28,10 +26,10 @@ const moves = computed<(DropdownMenuItem | null)[]>(() => [
     : null,
   !isFirst.value
     ? {
-        label: props.hasCover
+        label: props.overlay
           ? t("dms_media.field_widget.menu.make_cover")
           : t("dms_media.field_widget.menu.move_first"),
-        icon: props.hasCover ? "i-ph-star" : "i-ph-arrow-line-up",
+        icon: props.overlay ? "i-ph-star" : "i-ph-arrow-line-up",
         onSelect: () => emit("move", 0),
       }
     : null,

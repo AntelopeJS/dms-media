@@ -7,13 +7,9 @@ const { t } = useI18n();
 
 const SHOWN_NAMES = 2;
 
-function isId(entry: unknown): entry is string {
-  return typeof entry === "string";
-}
-
 const ids = computed<string[]>(() => {
-  if (isId(props.value)) return [props.value];
-  return Array.isArray(props.value) ? props.value.filter(isId) : [];
+  if (isText(props.value)) return [props.value];
+  return Array.isArray(props.value) ? props.value.filter(isText) : [];
 });
 const shownIds = computed(() => ids.value.slice(0, SHOWN_NAMES));
 const hidden = computed(() => Math.max(ids.value.length - SHOWN_NAMES, 0));

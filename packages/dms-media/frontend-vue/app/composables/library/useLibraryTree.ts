@@ -1,11 +1,5 @@
 import type { MediaFolder, MediaTree } from "../../types/media";
 
-function sortFolders(folders: MediaFolder[]): MediaFolder[] {
-  return [...folders].sort((left, right) =>
-    NAME_COLLATOR.compare(left.name, right.name),
-  );
-}
-
 export interface LibraryTreeOptions {
   /** Folder the tree is rooted at, such as a picker's linked folder; the whole library when unset or unknown. */
   scopeFolderId?: string;
@@ -87,18 +81,9 @@ export function useLibraryTree(options: LibraryTreeOptions = {}) {
   const foldersById = computed(
     () => new Map(folders.value.map((folder) => [folder.id, folder])),
   );
-  const childrenByParent = computed(() => {
-    const children = new Map<string | null, MediaFolder[]>();
-    for (const folder of folders.value) {
-      const key =
-        folder.parentId && foldersById.value.has(folder.parentId)
-          ? folder.parentId
-          : null;
-      children.set(key, [...(children.get(key) ?? []), folder]);
-    }
-    for (const [key, list] of children) children.set(key, sortFolders(list));
-    return children;
-  });
+  const childrenByParent = computed(() =>
+    groupFoldersByParent(folders.value, foldersById.value),
+  );
 
   function childrenOf(parentId: string | null): MediaFolder[] {
     return childrenByParent.value.get(parentId) ?? [];

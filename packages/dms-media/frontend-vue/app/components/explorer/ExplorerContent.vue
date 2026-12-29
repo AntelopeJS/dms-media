@@ -7,7 +7,6 @@ import GridView from "./GridView.vue";
 import ListView from "./ListView.vue";
 
 const { library, commands } = useExplorerContext();
-const layout = useExplorerLayout();
 const uploads = useUploadQueue();
 const format = useMediaFormat();
 const { prefs } = useMediaPrefs();
@@ -21,10 +20,8 @@ const NO_NARROWING: Partial<ListingFilters> = {
   orientation: "any",
 };
 
-const location = computed(() => library.listing.location.value);
-const folder = computed(() => library.currentFolder.value);
-const assets = computed(() => library.listing.assets.value);
-const folders = computed(() => library.visibleFolders.value);
+const { location, assets } = library.listing;
+const { currentFolder: folder, visibleFolders: folders } = library;
 const view = computed(() => effectiveViewOf(prefs.value.view, location.value));
 const isTreePending = computed(
   () => !library.tree.tree.value && !library.tree.error.value,
@@ -69,12 +66,11 @@ const isEmpty = computed(
   () => hasNoFiles.value && !isNarrowed.value && folders.value.length === 0,
 );
 const isMissing = computed(() => isOutOfReachError(error.value));
-const acceptedTypes = computed(() => fieldTypesLabel(layout.accept, t));
 const limits = computed(() => {
   const size = format.formatBytes(uploads.maxUploadBytes.value);
-  if (library.mode === "pick" && acceptedTypes.value)
+  if (library.mode === "pick" && library.acceptedTypesLabel.value)
     return t("dms_media.empty.limits_accept", {
-      types: acceptedTypes.value,
+      types: library.acceptedTypesLabel.value,
       size,
     });
   return t("dms_media.empty.limits", { size });
@@ -148,7 +144,7 @@ function clearFilters(): void {
 }
 
 function openStart(): void {
-  void library.openFolder(layout.scopeFolderId ?? null);
+  void library.openFolder(library.scopeFolderId ?? null);
 }
 </script>
 

@@ -26,22 +26,13 @@ const listedSize = computed(() => {
   );
 });
 const selectedCount = computed(() => library.selection.selectedIds.value.size);
-const FAILED_STATUSES = new Set(["failed", "rejected"]);
 const failedUploads = computed(
   () =>
-    uploads.items.value.filter((item) => FAILED_STATUSES.has(item.status))
-      .length,
+    uploads.items.value.filter((item) =>
+      FAILED_UPLOAD_STATUSES.has(item.status),
+    ).length,
 );
 const progress = computed(() => runningUploadProgress(uploads.items.value));
-const sizeControl = useTemplateRef<HTMLElement>("sizeControl");
-
-watchEffect(
-  () =>
-    sizeControl.value
-      ?.querySelector('[role="slider"]')
-      ?.setAttribute("aria-label", t("dms_media.status.tile_size")),
-  { flush: "post" },
-);
 const tileSize = computed({
   get: () => prefs.value.tileSize,
   set: (value: number) => update({ tileSize: value }),
@@ -114,11 +105,7 @@ const tileSize = computed({
       >
         <UKbd value="?" size="sm" />{{ t("dms_media.shortcuts.title") }}
       </UButton>
-      <div
-        v-if="prefs.view === 'grid'"
-        ref="sizeControl"
-        class="flex w-32 items-center gap-2"
-      >
+      <div v-if="prefs.view === 'grid'" class="flex w-32 items-center gap-2">
         <UIcon name="i-ph-image" class="size-3" aria-hidden="true" />
         <USlider
           v-model="tileSize"

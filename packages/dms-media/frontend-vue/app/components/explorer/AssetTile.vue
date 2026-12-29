@@ -27,10 +27,7 @@ const isBrowse = library.mode === "browse";
 const folderPath = computed(() =>
   library.listing.location.value.kind === "folder"
     ? undefined
-    : folderPathLabel(
-        library.tree.foldersById.value.get(props.asset.folderId),
-        library.tree.foldersById.value,
-      ),
+    : assetFolderPath(props.asset, library.tree.foldersById.value),
 );
 const label = computed(() =>
   [interactions.describe(props.asset), folderPath.value]

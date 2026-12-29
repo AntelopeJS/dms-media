@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { UploadItem, UploadStatus } from "../composables/useUploadQueue";
+import type { UploadItem } from "../composables/useUploadQueue";
 import type { FolderListAnswer, MediaFolder, MediaTree } from "../types/media";
 import DestinationDialog from "./dialogs/DestinationDialog.vue";
 import FilePicker from "./shared/FilePicker.vue";
@@ -45,7 +45,6 @@ const speed = ref(0);
 let lastSample = { time: 0, bytes: 0 };
 let dragDepth = 0;
 
-const FAILED: UploadStatus[] = ["failed", "rejected"];
 const items = computed(() => uploads.items.value);
 const counts = computed(() => ({
   done: items.value.filter((item) => item.status === "done").length,
@@ -53,7 +52,8 @@ const counts = computed(() => ({
     (item) => item.status === "uploading" || item.status === "checking",
   ).length,
   waiting: items.value.filter((item) => item.status === "waiting").length,
-  failed: items.value.filter((item) => FAILED.includes(item.status)).length,
+  failed: items.value.filter((item) => FAILED_UPLOAD_STATUSES.has(item.status))
+    .length,
 }));
 const counted = computed(() =>
   items.value.filter((item) => item.status !== "cancelled"),
@@ -104,7 +104,7 @@ const liveSummary = computed(() =>
 
 function sentOf(item: UploadItem): number {
   if (item.status === "done") return item.size;
-  if (FAILED.includes(item.status)) return 0;
+  if (FAILED_UPLOAD_STATUSES.has(item.status)) return 0;
   return item.loaded;
 }
 

@@ -1,3 +1,4 @@
+import { FAILED_UPLOAD_STATUSES } from "./uploadBatchReports";
 import type { UploadFailureSource } from "./useUploadFailureText";
 import type { UploadBatchOutcome, UploadItem } from "./useUploadQueue";
 
@@ -22,7 +23,6 @@ export interface UploadToastOptions {
   showUploadsLink?: boolean;
 }
 
-const FAILED_STATUSES = new Set<UploadItem["status"]>(["failed", "rejected"]);
 const NAMES_SEPARATOR = ", ";
 const announcers = new Map<string, Announcer>();
 let isListening = false;
@@ -156,7 +156,8 @@ export function useUploadToasts() {
       failureText,
       failedItems: (id) =>
         uploads.items.value.filter(
-          (item) => item.batchId === id && FAILED_STATUSES.has(item.status),
+          (item) =>
+            item.batchId === id && FAILED_UPLOAD_STATUSES.has(item.status),
         ),
       showUploadsLink: options.showUploadsLink ?? true,
     };

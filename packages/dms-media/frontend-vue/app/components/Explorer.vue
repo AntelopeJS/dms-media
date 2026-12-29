@@ -5,7 +5,7 @@ import {
   sameLocation,
   VIEW_SORTS,
 } from "../composables/library/useLibraryListing";
-import type { AssetSortKey, SmartView, SortDirection } from "../types/media";
+import type { SmartView } from "../types/media";
 import ExplorerShell from "./explorer/ExplorerShell.vue";
 
 type RouteQuery = {
@@ -31,8 +31,6 @@ const SMART_VIEWS: SmartView[] = [
   "largest",
   "public",
 ];
-const SORT_KEYS: AssetSortKey[] = ["name", "date", "size", "type"];
-const DIRECTIONS: SortDirection[] = ["asc", "desc"];
 const DEFAULT_ORDER = { sort: "name", direction: "asc" };
 const QUERY_KEYS: QueryKey[] = [
   "folder",
@@ -48,18 +46,10 @@ function readQuery(name: QueryKey): string | undefined {
   return Array.isArray(value) ? undefined : value || undefined;
 }
 
-function readChoice<T extends string>(
-  name: QueryKey,
-  choices: readonly T[],
-): T | undefined {
-  const value = readQuery(name);
-  return choices.find((choice) => choice === value);
-}
-
 function locationFromRoute(): LibraryLocation {
   const query = readQuery("q");
   if (query) return { kind: "search", query, scopeId: readQuery("folder") };
-  const view = readChoice("view", SMART_VIEWS);
+  const view = queryChoice(route.query.view, SMART_VIEWS);
   if (view) return { kind: "view", view };
   const folderId = readQuery("folder");
   return folderId ? { kind: "folder", folderId } : { kind: "root" };
@@ -67,10 +57,10 @@ function locationFromRoute(): LibraryLocation {
 
 function filtersFromRoute(): Partial<ListingFilters> {
   const filters: Partial<ListingFilters> = {
-    type: readChoice("type", TYPE_GROUP_ORDER),
+    type: queryChoice(route.query.type, TYPE_GROUP_ORDER),
   };
-  const sort = readChoice("sort", SORT_KEYS);
-  const direction = readChoice("direction", DIRECTIONS);
+  const sort = queryChoice(route.query.sort, ASSET_SORT_KEYS);
+  const direction = queryChoice(route.query.direction, SORT_DIRECTIONS);
   if (sort) filters.sort = sort;
   if (direction) filters.direction = direction;
   return filters;

@@ -6,9 +6,8 @@ const props = withDefaults(
     title: string;
     description?: string;
     icon?: string;
-    tone?: "primary" | "error" | "warning" | "success" | "neutral" | "info";
+    tone?: "primary" | "error";
     size?: "sm" | "md" | "lg";
-    dismissible?: boolean;
     /** Selectors of the element focused on open, by priority; the close button otherwise. */
     initialFocus?: string[];
     /** Bound by the overlay that opens the dialog. */
@@ -17,7 +16,6 @@ const props = withDefaults(
   {
     tone: "primary",
     size: "md",
-    dismissible: true,
     initialFocus: () => ["[data-initial-focus]"],
     open: true,
   },
@@ -78,8 +76,7 @@ onBeforeUnmount(() => stopWatchingBody?.());
     :open="open"
     :title="title"
     :description="description"
-    :dismissible="dismissible"
-    :close="dismissible ? { onClick: () => emit('dismiss') } : false"
+    :close="{ onClick: () => emit('dismiss') }"
     :ui="{ content: widthClass, footer: 'justify-end gap-2' }"
     :content="{ onOpenAutoFocus: focusInitial }"
     @update:open="onOpenChange"

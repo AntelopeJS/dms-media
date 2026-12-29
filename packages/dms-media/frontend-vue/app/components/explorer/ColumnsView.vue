@@ -9,7 +9,6 @@ const props = defineProps<{ assets: MediaAsset[] }>();
 const { library } = useExplorerContext();
 const interactions = useAssetInteractions();
 const navigation = useAssetNavigation();
-const layout = useExplorerLayout();
 const drop = useExplorerDrop();
 const format = useMediaFormat();
 const { t } = useI18n();
@@ -28,14 +27,14 @@ const chain = computed(() => {
     library.tree.foldersById.value,
   );
   const scopeIndex = ancestors.findIndex(
-    (folder) => folder.id === layout.scopeFolderId,
+    (folder) => folder.id === library.scopeFolderId,
   );
   return scopeIndex < 0 ? ancestors : ancestors.slice(scopeIndex);
 });
 
 const columns = computed<FolderColumn[]>(() => {
   const first = chain.value[0];
-  const startId = layout.scopeFolderId && first ? first.id : null;
+  const startId = library.scopeFolderId && first ? first.id : null;
   const parents: Array<string | null> = startId
     ? chain.value.map((folder) => folder.id)
     : [null, ...chain.value.map((folder) => folder.id)];

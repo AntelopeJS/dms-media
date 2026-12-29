@@ -1,16 +1,12 @@
 <script setup lang="ts">
 import type { DeliveryPreset, PresetsResponse } from "../types/media";
+import type { PixelSize } from "../utils/editorAspects";
 
 interface PresetExample {
   id: string;
   name: string;
   width: number | null;
   height: number | null;
-}
-
-interface PixelSize {
-  width: number;
-  height: number;
 }
 
 interface ImageSize extends DeliveryPreset {

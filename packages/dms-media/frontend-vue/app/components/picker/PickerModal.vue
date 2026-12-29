@@ -18,16 +18,18 @@ const props = defineProps<{
   multiple?: boolean;
   max?: number;
   current: number;
+  remaining?: number;
+  isImageField?: boolean;
   accept?: string[];
   startFolderId?: string;
   /** The folder a field linked to one is limited to. */
   scopeFolderId?: string;
   /** Files the field already holds: they are not counted again. */
   alreadyPicked?: string[];
-  /** Where the focus goes once the dialog is gone; the element that had it before, by default. */
-  returnFocus?: () => void;
+  /** Where the focus goes once the dialog is gone. */
+  returnFocus: () => void;
 }>();
-const emit = defineEmits<{ close: [PickerResult | null] }>();
+const emit = defineEmits<{ close: [PickerResult] }>();
 const { t } = useI18n();
 const { confirm: confirmDialog } = useConfirm();
 const isOpen = ref(true);
@@ -36,12 +38,6 @@ const isNarrow = useMediaQuery("(max-width: 639px)");
 const shell = useTemplateRef<InstanceType<typeof ExplorerShell>>("shell");
 const lastFolderId = ref<string | undefined>(props.startFolderId);
 
-const remaining = computed(() => {
-  if (!props.multiple) return 1;
-  return props.max === undefined
-    ? undefined
-    : Math.max(props.max - props.current, 0);
-});
 const initialLocation = computed<LibraryLocation | undefined>(() =>
   props.startFolderId
     ? { kind: "folder", folderId: props.startFolderId }
@@ -56,17 +52,11 @@ const added = computed(() =>
 );
 const isFull = computed(
   () =>
-    remaining.value !== undefined &&
-    remaining.value !== 1 &&
-    picked.value.length >= remaining.value,
+    props.remaining !== undefined &&
+    props.remaining !== 1 &&
+    picked.value.length >= props.remaining,
 );
 const totalAfter = computed(() => props.current + added.value.length);
-const isImageField = computed(() => {
-  const accept = props.accept ?? [];
-  return (
-    accept.length > 0 && accept.every((pattern) => pattern.startsWith("image/"))
-  );
-});
 const acceptedTypes = computed(() => fieldTypesLabel(props.accept ?? [], t));
 const canUpload = computed(() => {
   const tree = library.value?.tree;
@@ -75,7 +65,7 @@ const canUpload = computed(() => {
   return !tree.scopeFolder.value && Boolean(tree.tree.value?.root.manage);
 });
 const confirmLabel = computed(() => {
-  const noun = isImageField.value ? "images" : "files";
+  const noun = props.isImageField ? "images" : "files";
   if (!props.multiple) return t(`dms_media.picker.choose_${noun}`);
   if (added.value.length === 0) return t("dms_media.picker.add_none");
   return t(
@@ -123,7 +113,6 @@ function onOpenAutoFocus(event: Event): void {
 }
 
 function onCloseAutoFocus(event: Event): void {
-  if (!props.returnFocus) return;
   event.preventDefault();
   props.returnFocus();
 }

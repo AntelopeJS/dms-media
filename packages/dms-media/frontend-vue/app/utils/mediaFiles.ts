@@ -1,10 +1,12 @@
 import type {
+  AssetSortKey,
   AssetTypeGroup,
   AssetVisibility,
   ListingParams,
   MediaAsset,
   MediaFolder,
   PathSegment,
+  SortDirection,
 } from "../types/media";
 
 const MEDIA_MODULE_URL = "/modules/media";
@@ -24,6 +26,24 @@ export const VISIBILITY_ICONS: Record<AssetVisibility, string> = {
   private: "i-ph-lock-simple",
   inherit: "i-ph-arrow-elbow-left-up",
 };
+
+export const ASSET_SORT_KEYS: readonly AssetSortKey[] = [
+  "name",
+  "date",
+  "size",
+  "type",
+];
+
+export const SORT_DIRECTIONS: readonly SortDirection[] = ["asc", "desc"];
+
+type QueryValue = string | null | readonly (string | null)[] | undefined;
+
+export function queryChoice<T extends string>(
+  value: QueryValue,
+  choices: readonly T[],
+): T | undefined {
+  return choices.find((choice) => choice === value);
+}
 
 /** File and folder names compared as people read them: `photo 2` before `photo 10`, case ignored. */
 export const NAME_COLLATOR = new Intl.Collator(undefined, {
@@ -179,6 +199,28 @@ export function folderAncestors(
   return chain;
 }
 
+export function groupFoldersByParent(
+  folders: readonly MediaFolder[],
+  foldersById: ReadonlyMap<string, MediaFolder>,
+): Map<string | null, MediaFolder[]> {
+  const byParent = new Map<string | null, MediaFolder[]>();
+  for (const folder of folders) {
+    const key =
+      folder.parentId && foldersById.has(folder.parentId)
+        ? folder.parentId
+        : null;
+    byParent.set(key, [...(byParent.get(key) ?? []), folder]);
+  }
+  for (const [key, list] of byParent)
+    byParent.set(
+      key,
+      [...list].sort((left, right) =>
+        NAME_COLLATOR.compare(left.name, right.name),
+      ),
+    );
+  return byParent;
+}
+
 export function folderPathLabel(
   folder: MediaFolder | undefined,
   foldersById: Map<string, MediaFolder>,
@@ -186,6 +228,16 @@ export function folderPathLabel(
   return folderAncestors(folder, foldersById)
     .map((entry) => entry.name)
     .join(" › ");
+}
+
+export function assetFolderPath(
+  asset: Pick<MediaAsset, "folderId"> | undefined,
+  foldersById: Map<string, MediaFolder>,
+): string {
+  return folderPathLabel(
+    asset ? foldersById.get(asset.folderId) : undefined,
+    foldersById,
+  );
 }
 
 export function pathLabel(path: PathSegment[]): string {

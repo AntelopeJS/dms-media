@@ -1,23 +1,6 @@
-import type {
-  AssetSortKey,
-  AssetTypeGroup,
-  SortDirection,
-} from "../types/media";
 import type { FileListingOrder } from "../utils/mediaFiles";
 import { isText } from "../utils/typeGuards";
 import MediaLightbox from "../components/shared/MediaLightbox.vue";
-
-const SORT_KEYS: readonly AssetSortKey[] = ["name", "date", "size", "type"];
-const SORT_DIRECTIONS: readonly SortDirection[] = ["asc", "desc"];
-
-type QueryValue = ReturnType<typeof useDmsRoute>["query"][string];
-
-function queryValue<T extends string>(
-  value: QueryValue,
-  allowed: readonly T[],
-): T | undefined {
-  return allowed.find((candidate) => candidate === value);
-}
 
 /**
  * The file the file page shows, named by its `asset` query parameter. Each of
@@ -36,9 +19,9 @@ export function useCurrentFile() {
     isText(route.query.asset) ? route.query.asset : undefined,
   );
   const order = computed<FileListingOrder>(() => ({
-    sort: queryValue(route.query.sort, SORT_KEYS),
-    direction: queryValue(route.query.direction, SORT_DIRECTIONS),
-    type: queryValue<AssetTypeGroup>(route.query.type, TYPE_GROUP_ORDER),
+    sort: queryChoice(route.query.sort, ASSET_SORT_KEYS),
+    direction: queryChoice(route.query.direction, SORT_DIRECTIONS),
+    type: queryChoice(route.query.type, TYPE_GROUP_ORDER),
   }));
   const file = useFileDetails(assetId, order);
 
