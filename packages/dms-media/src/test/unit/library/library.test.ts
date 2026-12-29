@@ -19,11 +19,15 @@ import {
   zipArchive,
   type ZipSource,
 } from "../../../library/zip";
+import { walkZip } from "../../helpers/zip";
 import { asset, event, folder } from "./fixtures";
 
 const ZIP_END_SIGNATURE = 0x06054b50;
 const ZIP_END_RECORD_SIZE = 22;
 const ZIP_ENTRY_COUNT_OFFSET = 10;
+const ZIP_CHUNK_BYTES = 64 * 1024;
+const ZIP_SIZE_BEFORE_BYTES = [0x0800, 0];
+const ZIP_SIZE_AFTER_BYTES = [0x0808, 8];
 
 describe("[unit] library — type groups", () => {
   it("files mimetypes into the groups the library shows", () => {
@@ -239,6 +243,43 @@ describe("[unit] library — zip", () => {
     expect(end.readUInt32LE(0)).to.equal(ZIP_END_SIGNATURE);
     expect(end.readUInt16LE(ZIP_ENTRY_COUNT_OFFSET)).to.equal(2);
     expect(archive.includes(Buffer.from("hello"))).to.equal(true);
+  });
+
+  it("writes the size and checksum of a file after its bytes when only reading it tells them", async () => {
+    const chunk = Buffer.alloc(ZIP_CHUNK_BYTES, "x");
+    chunk.write("PK\x07\x08", ZIP_CHUNK_BYTES / 2);
+    const files: [string, Buffer[]][] = [
+      ["été.bin", [chunk]],
+      ["chunks.bin", [Buffer.from("a"), Buffer.alloc(0), chunk]],
+      ["empty.bin", []],
+    ];
+    const last = Buffer.from("last");
+    async function* sources(): AsyncGenerator<ZipSource> {
+      const modifiedAt = new Date("2026-01-01");
+      for (const [name, chunks] of files)
+        yield { name, modifiedAt, open: () => Promise.resolve(chunks) };
+      yield {
+        name: "last.txt",
+        modifiedAt,
+        size: last.length,
+        crc: crc32(last),
+        open: () => Promise.resolve([last]),
+      };
+    }
+    const archive = Buffer.concat(await Array.fromAsync(zipArchive(sources())));
+    const { entries, actual, around, directory } = await walkZip(archive);
+    expect(entries).to.deep.equal([
+      ...files.map(([name, chunks]) => ({
+        name,
+        bytes: Buffer.concat(chunks),
+      })),
+      { name: "last.txt", bytes: last },
+    ]);
+    expect(around, "around the bytes").to.deep.equal(actual);
+    expect(directory, "in the directory").to.deep.equal(actual);
+    expect(directory.map(({ flags, method }) => [flags, method])).to.deep.equal(
+      [...files.map(() => ZIP_SIZE_AFTER_BYTES), ZIP_SIZE_BEFORE_BYTES],
+    );
   });
 
   it("renames duplicate entries", () => {
