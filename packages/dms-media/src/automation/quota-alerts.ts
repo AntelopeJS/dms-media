@@ -3,10 +3,11 @@ import { GetModel } from "@antelopejs/interface-database-decorators";
 import { getMediaConfig } from "../config";
 import { MediaAssetModel, MediaQuotaAlertModel } from "../db";
 import { fixedId } from "../fixed-id";
+import type { RecordedMediaEvent } from "../library/events";
 import { sumStoredBytes } from "../library/listing";
 import { usedPercent } from "../services/listing";
 import { acceptsTenant } from "./channel";
-import { commonFields, type RecordedMediaEvent } from "./recorded";
+import { commonFields } from "./recorded";
 import {
   storageThresholdChannel,
   thresholdPercentOf,

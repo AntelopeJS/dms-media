@@ -30,12 +30,11 @@ import {
   withDeclarationLock,
 } from "./records";
 
-/** A declared file, the folder it goes to and the binding whose field that folder feeds. */
+/** A declared file and the folder it goes to. */
 interface AssetTarget {
   models: DeclaredModels;
   declaration: DeclaredAssetInput;
   folder: MediaFolder;
-  fieldBinding?: string;
 }
 
 type Fail = (reason: string) => never;
@@ -153,16 +152,11 @@ async function applyAssetDeclaration(
     throw new MediaDeclarationError("asset", declaration.key, reason);
   };
   const folder = await findTargetFolder(models, declaration, fail);
-  const target: AssetTarget = {
-    models,
-    declaration,
-    folder,
-    fieldBinding: await fieldBindingOf(models, folder),
-  };
+  const target: AssetTarget = { models, declaration, folder };
   const file = await prepareFile(
     {
       assetModel: models.assetModel,
-      fieldBinding: target.fieldBinding,
+      fieldBinding: await fieldBindingOf(models, folder),
       name: declaration.name,
       mimetype: declaration.mimetype,
     },

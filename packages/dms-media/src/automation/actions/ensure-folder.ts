@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { bindingFolderId } from "../../bindings";
 import type { MediaFolder } from "../../db";
+import { folderPathNames } from "../../library/folder-stats";
 import type { MediaRequestContext } from "../../routes/media/context";
 import {
   applyEnsureFolder,
@@ -42,17 +43,10 @@ function pathOf(
   parent: MediaFolder | undefined,
   name: string,
 ): string {
-  const parentPath = parent ? pathNames(context, parent) : [];
+  const parentPath = parent
+    ? folderPathNames([...parent.path, parent._id], context.foldersById)
+    : [];
   return [...parentPath, name].join("/");
-}
-
-function pathNames(
-  context: MediaRequestContext,
-  folder: MediaFolder,
-): string[] {
-  return [...folder.path, folder._id].map(
-    (id) => context.foldersById.get(id)?.name ?? "",
-  );
 }
 
 function outputOf(

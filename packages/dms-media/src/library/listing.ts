@@ -1,6 +1,9 @@
-import { type ValueProxy } from "@antelopejs/interface-database";
 import { type MediaAsset, MediaAssetModel } from "../db";
-import { literalPattern } from "./asset-totals";
+import {
+  type AssetsTableModel,
+  literalPattern,
+  liveAssetsIn,
+} from "./asset-totals";
 import type {
   AssetSortKey,
   PageQuery,
@@ -37,44 +40,19 @@ const NAME_COLLATOR = new Intl.Collator(undefined, {
 const compareByName: AssetComparator = (left, right) =>
   NAME_COLLATOR.compare(left.name, right.name);
 
-const ASSET_COMPARATORS = new Map<AssetSortKey, AssetComparator>([
-  ["name", compareByName],
-  [
-    "date",
-    (left, right) => left.createdAt.getTime() - right.createdAt.getTime(),
-  ],
-  ["size", (left, right) => left.size - right.size],
-  [
-    "type",
-    (left, right) =>
-      NAME_COLLATOR.compare(left.mimetype, right.mimetype) ||
-      compareByName(left, right),
-  ],
-]);
+const ASSET_COMPARATORS: Record<AssetSortKey, AssetComparator> = {
+  name: compareByName,
+  date: (left, right) => left.createdAt.getTime() - right.createdAt.getTime(),
+  size: (left, right) => left.size - right.size,
+  type: (left, right) =>
+    NAME_COLLATOR.compare(left.mimetype, right.mimetype) ||
+    compareByName(left, right),
+};
 
-const DIRECTION_FACTORS = new Map<SortDirection, number>([
-  ["asc", 1],
-  ["desc", -1],
-]);
-
-interface AssetsTableModel {
-  table: MediaAssetModel["table"];
-}
-
-function liveAssetsIn(
-  model: AssetsTableModel,
-  folderIds: string[],
-  where: AssetPredicate[] = [],
-) {
-  return model.table
-    .getAll(folderIds.length === 1 ? folderIds[0] : folderIds, "folderId")
-    .filter((row) =>
-      where.reduce<ValueProxy<boolean>>(
-        (condition, predicate) => condition.and(predicate(row)),
-        row.key("isDeleting").default(false).eq(false),
-      ),
-    );
-}
+const DIRECTION_FACTORS: Record<SortDirection, number> = {
+  asc: 1,
+  desc: -1,
+};
 
 /** The sort fields of every live asset of the folders that meets `where`, in stored order. */
 export async function loadSortFields(
@@ -169,7 +147,7 @@ export async function loadSortedIds(
       .pluck("_id", field)
       .run(),
   ]);
-  const factor = DIRECTION_FACTORS.get(direction) ?? 1;
+  const factor = DIRECTION_FACTORS[direction];
   return between
     .sort(
       (left, right) => (Number(left[field]) - Number(right[field])) * factor,
@@ -217,13 +195,10 @@ export async function loadAssetsById(
     .run();
   const byId = new Map(
     rows
-      .map((row) => MediaAssetModel.fromDatabase(row))
-      .filter((row): row is MediaAsset => row !== undefined)
+      .flatMap((row) => MediaAssetModel.fromDatabase(row) ?? [])
       .map((row) => [row._id, row]),
   );
-  return ids
-    .map((id) => byId.get(id))
-    .filter((row): row is MediaAsset => row !== undefined);
+  return ids.flatMap((id) => byId.get(id) ?? []);
 }
 
 /** Every live asset stored in the given folders. */
@@ -233,9 +208,7 @@ export async function loadAssetsInFolders(
 ): Promise<MediaAsset[]> {
   if (folderIds.length === 0) return [];
   const rows = await liveAssetsIn(model, folderIds).run();
-  return rows
-    .map((row) => MediaAssetModel.fromDatabase(row))
-    .filter((row): row is MediaAsset => row !== undefined);
+  return rows.flatMap((row) => MediaAssetModel.fromDatabase(row) ?? []);
 }
 
 /**
@@ -290,15 +263,14 @@ export async function loadNewestAssets(
   model: AssetsTableModel,
   folderIds: string[],
   limit: number,
+  where: AssetPredicate[] = [],
 ): Promise<MediaAsset[]> {
   if (folderIds.length === 0) return [];
-  const rows = await liveAssetsIn(model, folderIds)
+  const rows = await liveAssetsIn(model, folderIds, where)
     .orderBy("createdAt", "desc")
     .slice(0, limit)
     .run();
-  return rows
-    .map((row) => MediaAssetModel.fromDatabase(row))
-    .filter((row): row is MediaAsset => row !== undefined);
+  return rows.flatMap((row) => MediaAssetModel.fromDatabase(row) ?? []);
 }
 
 /** Bytes the tenant's live assets keep in storage, edited originals included. */
@@ -316,8 +288,8 @@ function sortAssets<T extends AssetSortFields>(
   sort: AssetSortKey,
   direction: SortDirection,
 ): T[] {
-  const compare = ASSET_COMPARATORS.get(sort) ?? compareByName;
-  const factor = DIRECTION_FACTORS.get(direction) ?? 1;
+  const compare = ASSET_COMPARATORS[sort];
+  const factor = DIRECTION_FACTORS[direction];
   return [...assets].sort((left, right) => compare(left, right) * factor);
 }
 

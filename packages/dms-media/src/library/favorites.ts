@@ -11,7 +11,6 @@ export interface FavoriteOwner {
 export interface StarredTargets {
   assetIds: Set<string>;
   folderIds: Set<string>;
-  all: Set<string>;
 }
 
 function favoriteModel(owner: FavoriteOwner): MediaFavoriteModel {
@@ -31,7 +30,6 @@ export async function loadStarredTargets(
   return {
     assetIds: idsOf("asset"),
     folderIds: idsOf("folder"),
-    all: new Set(favorites.map((favorite) => favorite.targetId)),
   };
 }
 

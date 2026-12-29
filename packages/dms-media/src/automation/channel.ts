@@ -50,7 +50,7 @@ interface Subscription<TConfig, TPayload> {
  */
 export type AutomationWritePolicy = "filtered" | "delivered";
 
-const channels = new Set<{ clear(): void; readonly isArmed: boolean }>();
+const channels = new Set<{ clear(): void }>();
 
 /** Whether a tenant's events reach a subscription with these settings. */
 export function acceptsTenant(
@@ -143,7 +143,6 @@ export class TriggerChannel<
         acceptsOrigin(config, isAutomationWrite) &&
         this.accepts(config, { ...event, payload }),
     );
-    if (receivers.length === 0) return;
     for (const [handle, subscription] of receivers)
       this.deliver(handle, subscription, payload, origin);
   }
@@ -167,11 +166,6 @@ export class TriggerChannel<
       );
     }
   }
-}
-
-/** Whether any media trigger has a subscription on this instance. */
-export function isAnyTriggerArmed(): boolean {
-  return [...channels].some((channel) => channel.isArmed);
 }
 
 /** Drops every subscription of every trigger, so a restarted module starts from nothing. */
@@ -231,19 +225,6 @@ const COMMON_OUTPUTS = {
   },
 } satisfies Record<string, JsonSchema>;
 
-/** The `includeAutomationWrites` setting, which only a `filtered` trigger offers. */
-interface AutomationWritesSetting {
-  includeAutomationWrites?: JsonSchema;
-}
-
-function automationWritesConfig(
-  policy: AutomationWritePolicy,
-): AutomationWritesSetting {
-  if (policy === "filtered")
-    return { includeAutomationWrites: AUTOMATION_WRITES_CONFIG };
-  return {};
-}
-
 /**
  * The trigger type of a channel. Every media trigger arms on every instance
  * (`replicated`): the change exists only in the process that made it.
@@ -255,20 +236,21 @@ export function channelTrigger<
   channel: TriggerChannel<TConfig, TPayload>,
   spec: TriggerSpec,
 ): TriggerType<Partial<TConfig>, TPayload, string> {
+  const baseProperties = { tenantId: TENANT_CONFIG, ...spec.configProperties };
+  const properties =
+    channel.automationWrites === "filtered"
+      ? {
+          ...baseProperties,
+          includeAutomationWrites: AUTOMATION_WRITES_CONFIG,
+        }
+      : baseProperties;
   return {
     id: channel.id,
     name: spec.name,
     description: spec.description,
     icon: spec.icon,
     cluster: "replicated",
-    configSchema: withFieldLabels({
-      type: "object",
-      properties: {
-        tenantId: TENANT_CONFIG,
-        ...spec.configProperties,
-        ...automationWritesConfig(channel.automationWrites),
-      },
-    }),
+    configSchema: withFieldLabels({ type: "object", properties }),
     outputSchema: {
       type: "object",
       properties: { ...COMMON_OUTPUTS, ...spec.outputProperties },

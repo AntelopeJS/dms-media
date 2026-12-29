@@ -1,4 +1,5 @@
 import type { JsonSchema } from "@antelopejs/interface-dms-automation";
+import { ASSET_TYPE_GROUPS } from "../../library/type-groups";
 import { mimetypeMatches } from "../../upload-policy";
 import type { ChannelEvent, TriggerPayload } from "../channel";
 
@@ -70,17 +71,7 @@ export const FILE_OUTPUTS = {
   },
   typeGroup: {
     type: "string",
-    enum: [
-      "image",
-      "video",
-      "audio",
-      "pdf",
-      "document",
-      "spreadsheet",
-      "vector",
-      "archive",
-      "other",
-    ],
+    enum: [...ASSET_TYPE_GROUPS],
   },
   size: { type: "number", description: "$dms_media.automation.outputs.size" },
 } satisfies Record<string, JsonSchema>;

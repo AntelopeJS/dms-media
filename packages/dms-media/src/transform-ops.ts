@@ -1,4 +1,4 @@
-import { isObject } from "./guards";
+import { z } from "zod";
 
 export interface CropRegion {
   x: number;
@@ -75,36 +75,21 @@ export function composeTransforms(
   };
 }
 
-function isNumber(value: unknown): value is number {
-  return typeof value === "number";
-}
+const cropRegionSchema = z.object({
+  x: z.number(),
+  y: z.number(),
+  width: z.number(),
+  height: z.number(),
+});
 
-function isCropRegion(value: unknown): value is CropRegion {
-  return (
-    isObject(value) &&
-    "x" in value &&
-    isNumber(value.x) &&
-    "y" in value &&
-    isNumber(value.y) &&
-    "width" in value &&
-    isNumber(value.width) &&
-    "height" in value &&
-    isNumber(value.height)
-  );
-}
-
-function isTransformOps(value: unknown): value is ImageTransformOps {
-  return (
-    isObject(value) &&
-    !Array.isArray(value) &&
-    (!("crop" in value) || isCropRegion(value.crop)) &&
-    (!("rotate" in value) || isNumber(value.rotate))
-  );
-}
+const transformOpsSchema: z.ZodType<ImageTransformOps> = z.object({
+  crop: cropRegionSchema.optional(),
+  rotate: z.number().optional(),
+});
 
 export function parseTransform(json: string | undefined): ImageTransformOps {
   if (!json) return {};
-  const parsed: unknown = JSON.parse(json);
-  if (isTransformOps(parsed)) return parsed;
+  const parsed = transformOpsSchema.safeParse(JSON.parse(json));
+  if (parsed.success) return parsed.data;
   throw new Error("Stored image edits are not crop and rotate operations");
 }

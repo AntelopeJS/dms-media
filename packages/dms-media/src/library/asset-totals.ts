@@ -1,9 +1,10 @@
 import { type Stream, ValueProxy } from "@antelopejs/interface-database";
 import type { MediaAsset, MediaAssetModel, MediaFolder } from "../db";
 import type { AssetVisibility } from "../types";
+import type { AssetPredicate } from "./asset-filters";
 import { type AssetTypeGroup, resolveTypeGroup } from "./type-groups";
 
-interface AssetsTableModel {
+export interface AssetsTableModel {
   table: MediaAssetModel["table"];
 }
 
@@ -47,10 +48,19 @@ export interface MimetypeTotals {
 
 type AssetRow = ValueProxy<MediaAsset>;
 
-function liveAssetsIn(model: AssetsTableModel, folderIds: string[]) {
+export function liveAssetsIn(
+  model: AssetsTableModel,
+  folderIds: string[],
+  where: AssetPredicate[] = [],
+) {
   return model.table
     .getAll(folderIds.length === 1 ? folderIds[0] : folderIds, "folderId")
-    .filter((row) => row.key("isDeleting").default(false).eq(false));
+    .filter((row) =>
+      where.reduce<ValueProxy<boolean>>(
+        (condition, predicate) => condition.and(predicate(row)),
+        row.key("isDeleting").default(false).eq(false),
+      ),
+    );
 }
 
 /** Images, vectors included, whose alt text is empty once trimmed. */
@@ -229,7 +239,6 @@ export async function countRenderedSizes(
 /** The library's figures, summed from the per-folder rows. */
 export interface LibraryTotals {
   files: number;
-  size: number;
   /** Bytes kept in storage, originals included. */
   storedSize: number;
   publicFiles: number;
@@ -240,7 +249,6 @@ export interface LibraryTotals {
   largeStoredSize: number;
 }
 
-/** Files of the rows. */
 export function sumFiles(rows: FolderFiles[]): number {
   return rows.reduce((total, row) => total + row.files, 0);
 }
@@ -278,7 +286,6 @@ export function sumLibraryTotals(
   const rows = (subset: FolderSubset) => subsetRows(counts, subset);
   return {
     files: sumFiles(counts.all),
-    size: sumSize(counts.all),
     storedSize: sumStoredSize(counts.all),
     publicFiles: countPublicFiles(
       rows("ownPublic"),

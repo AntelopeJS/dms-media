@@ -27,8 +27,8 @@ import { countTodayFailures } from "../../library/upload-history";
 import { MEDIA_PAGE_PERMISSION } from "../../pages/files";
 import { requireReadableAsset } from "./assets";
 import { MediaApiController } from "./controller";
-import type { MediaRequestContext } from "./context";
-import { buildAssetDto, isFolderVisible } from "./dto";
+import { isFolderVisible, type MediaRequestContext } from "./context";
+import { buildAssetDto } from "./dto";
 
 const HTTP_FORBIDDEN = 403;
 const EVENTS_SCANNED = 400;

@@ -60,6 +60,7 @@ import { MediaApiController } from "./controller";
 import {
   assertMediaOwner,
   getDescendantFolders,
+  isFolderVisible,
   isMediaOwner,
   type MediaRequestContext,
   requireFolderRight,
@@ -68,7 +69,6 @@ import {
 import {
   buildAssetDto,
   buildFolderDto,
-  isFolderVisible,
   listVisibleFolders,
   uploadLimits,
 } from "./dto";

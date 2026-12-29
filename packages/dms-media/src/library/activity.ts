@@ -105,8 +105,6 @@ export const ACTIVITY_FILTERS = {
 
 export type ActivityFilter = keyof typeof ACTIVITY_FILTERS;
 
-const ACTIVITY_FILTER_KINDS = new Map(Object.entries(ACTIVITY_FILTERS));
-
 export function isActivityFilter(value: unknown): value is ActivityFilter {
   return typeof value === "string" && Object.hasOwn(ACTIVITY_FILTERS, value);
 }
@@ -333,9 +331,10 @@ export function buildActivityItems(
     ...source,
     deletedAssetIds: deletedAssets(source.events),
   };
-  const kinds: ReadonlySet<string> | undefined = source.filter
-    ? new Set(ACTIVITY_FILTER_KINDS.get(source.filter))
-    : undefined;
+  const kinds: ReadonlySet<string> | undefined =
+    source.filter && Object.hasOwn(ACTIVITY_FILTERS, source.filter)
+      ? new Set(ACTIVITY_FILTERS[source.filter])
+      : undefined;
   const events = kinds
     ? source.events.filter((event) => kinds.has(event.kind))
     : source.events;

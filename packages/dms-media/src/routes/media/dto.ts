@@ -16,7 +16,7 @@ import {
   resolveTypeGroup,
 } from "../../library/type-groups";
 import { MAX_UPLOAD_SIZE_BYTES } from "../../validation/media.schema";
-import type { MediaRequestContext } from "./context";
+import { isFolderVisible, type MediaRequestContext } from "./context";
 
 export interface FolderRightsDto {
   read: boolean;
@@ -113,16 +113,6 @@ export function buildFolderDto(
     size: extras.stats?.size ?? 0,
     starred: extras.starredIds?.has(folder._id) ?? false,
   };
-}
-
-export function isFolderVisible(
-  context: MediaRequestContext,
-  folder: MediaFolder,
-): boolean {
-  return (
-    context.access.readable.has(folder._id) ||
-    context.access.shells.has(folder._id)
-  );
 }
 
 export function listVisibleFolders(

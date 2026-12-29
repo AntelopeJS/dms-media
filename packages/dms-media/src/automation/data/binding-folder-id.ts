@@ -4,8 +4,7 @@ import type {
 } from "@antelopejs/interface-dms-automation";
 import { z } from "zod";
 import { bindingFolderId } from "../../bindings";
-import { tenantIdField } from "../actions/support";
-import { parseData } from "./delivery-url";
+import { parseInput, TENANT_INPUT, tenantIdField } from "../actions/support";
 import { withFieldLabels } from "../labels";
 
 const input = z.object({
@@ -22,11 +21,7 @@ export const bindingFolderIdData: DataNodeType<JsonObject> = {
   inputSchema: withFieldLabels({
     type: "object",
     properties: {
-      tenantId: {
-        type: "string",
-        maxLength: 255,
-        description: "$dms_media.automation.fields.tenant_id",
-      },
+      tenantId: TENANT_INPUT,
       binding: {
         type: "string",
         maxLength: 255,
@@ -40,7 +35,7 @@ export const bindingFolderIdData: DataNodeType<JsonObject> = {
     properties: { folderId: { type: "string" } },
   },
   evaluate(value) {
-    const { tenantId, binding } = parseData(
+    const { tenantId, binding } = parseInput(
       "media.binding-folder-id",
       input,
       value,

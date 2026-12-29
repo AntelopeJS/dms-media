@@ -1,9 +1,8 @@
 import { Logging } from "@antelopejs/interface-core/logging";
 import type { MediaAsset } from "../db";
-import type { MediaEventKind } from "../library/events";
-import { isAnyTriggerArmed } from "./channel";
+import type { MediaEventKind, RecordedMediaEvent } from "../library/events";
 import { evaluateQuotaGrowth, evaluateQuotaShrink } from "./quota-alerts";
-import { FolderLookup, type RecordedMediaEvent } from "./recorded";
+import { FolderLookup } from "./recorded";
 import { emitFileDeleted, fileDeletedChannel } from "./triggers/file-deleted";
 import {
   emitFilePublished,
@@ -93,7 +92,7 @@ export async function notifyMediaEvent(
   try {
     if (SHRINKING_KINDS.has(event.input.kind))
       await evaluateQuotaShrink(event.actor.tenantId);
-    if (isAnyTriggerArmed()) await dispatch(event);
+    await dispatch(event);
   } catch (error) {
     Logging.Warn(
       `[dms-media] Automation triggers failed on a "${event.input.kind}" entry:`,

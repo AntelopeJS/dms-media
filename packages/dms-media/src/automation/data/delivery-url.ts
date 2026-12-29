@@ -3,9 +3,9 @@ import type {
   JsonObject,
 } from "@antelopejs/interface-dms-automation";
 import { z } from "zod";
+import { TRAILING_SLASHES } from "../../library/links";
+import { parseInput } from "../actions/support";
 import { withFieldLabels } from "../labels";
-
-const TRAILING_SLASHES = /\/+$/;
 
 export const originField = z
   .string()
@@ -26,20 +26,6 @@ export const ORIGIN_INPUT = {
   maxLength: 2048,
   description: "$dms_media.automation.delivery_url.fields.origin",
 };
-
-/** Throws the first refused field, failing the step that reads the node. */
-export function parseData<T>(
-  nodeId: string,
-  schema: z.ZodType<T, unknown>,
-  value: JsonObject,
-): T {
-  const parsed = schema.safeParse(value);
-  if (parsed.success) return parsed.data;
-  const issue = parsed.error.issues[0];
-  throw new Error(
-    `${nodeId}: invalid input (${issue?.path.join(".") || "input"}: ${issue?.message ?? "invalid"})`,
-  );
-}
 
 export const deliveryUrlData: DataNodeType<JsonObject> = {
   id: "media.delivery-url",
@@ -76,7 +62,7 @@ export const deliveryUrlData: DataNodeType<JsonObject> = {
     },
   },
   evaluate(value) {
-    const { assetId, name, preset, origin } = parseData(
+    const { assetId, name, preset, origin } = parseInput(
       "media.delivery-url",
       input,
       value,

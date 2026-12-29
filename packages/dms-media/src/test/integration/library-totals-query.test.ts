@@ -204,7 +204,6 @@ function figuresInJavaScript(assets: MediaAsset[]) {
   return {
     totals: {
       files: assets.length,
-      size: sum(assets, (asset) => asset.size),
       storedSize: sum(assets, storedSize),
       publicFiles: assets.filter(isPublic).length,
       missingAlt: undescribed.length,

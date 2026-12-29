@@ -1,6 +1,5 @@
 import { MediaApiController } from "./controller";
 import { randomUUID } from "node:crypto";
-import { buffer } from "node:stream/consumers";
 import {
   HTTPResult,
   IsHTTPResult,
@@ -14,7 +13,6 @@ import {
   GetFileMetadata,
   isStagedKey,
   PromoteFile,
-  ReadFile,
   stripStagingPrefix,
 } from "@antelopejs/interface-file-storage";
 import { TenantScopedModel } from "@antelopejs/interface-dms/tenant-scoped-model";
@@ -22,6 +20,7 @@ import { feedingBinding } from "../../bindings";
 import { getMediaConfig } from "../../config";
 import { ORIGINAL_FILENAME_METADATA_KEY } from "../../constants";
 import { MediaUploadModel } from "../../db";
+import { downloadStorageBytes } from "../../derivatives";
 import { loadNamesContaining } from "../../library/listing";
 import { insertStoredAsset } from "../../services/add-file";
 import { discardStagedUpload } from "../../staged-uploads";
@@ -68,20 +67,13 @@ function mediaUploadPath(tenantId: string, folderId: string): string {
   return `media/${tenantId}/${folderId}`;
 }
 
-async function readStoredFile(
-  storageKey: string,
-  storage: string | undefined,
-): Promise<Buffer> {
-  return buffer((await ReadFile(storageKey, storage)).body);
-}
-
 async function readImage(
   resourceKey: string,
   metadata: FileMetadata,
 ): Promise<ImageProbe> {
   const storage = getMediaConfig().storage;
   return probeImage(
-    () => readStoredFile(resourceKey, storage),
+    () => downloadStorageBytes(resourceKey, storage),
     metadata.mimetype,
     metadata.size,
   );

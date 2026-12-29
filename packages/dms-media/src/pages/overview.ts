@@ -60,7 +60,6 @@ const activity = ActivityFeed({
   realtimeTopic: MEDIA_LIBRARY_TOPIC,
   maxItems: ACTIVITY_LENGTH,
   groupByDay: false,
-  card: true,
   skeletonCount: ACTIVITY_LENGTH,
   empty: { title: `${TEXTS}.activity.empty` },
   actions: [

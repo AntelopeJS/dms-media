@@ -15,9 +15,8 @@ import {
   type MediaEventInput,
   recordMediaEvent,
 } from "../../library/events";
+import { TRAILING_SLASHES } from "../../library/links";
 import { type MediaRequestContext, resolveMediaContext } from "./context";
-
-const TRAILING_SLASHES = /\/+$/;
 
 /**
  * The module's `publicBaseUrl`, else the DMS `apiBaseUrl`; empty when neither
@@ -28,6 +27,14 @@ export function resolvePublicOrigin(
   apiBaseUrl: string | undefined,
 ): string {
   return (configured || apiBaseUrl || "").replace(TRAILING_SLASHES, "");
+}
+
+/** The origin `/media` links start with: the module's `publicBaseUrl`, else the DMS `apiBaseUrl`. */
+export async function publicMediaOrigin(): Promise<string> {
+  return resolvePublicOrigin(
+    getMediaConfig().publicBaseUrl,
+    await GetApiBaseUrl(),
+  );
 }
 
 /**
@@ -58,11 +65,8 @@ export class MediaApiController extends Controller("/api/media") {
    * to any browser (the dashboard's origin only relays non-HTML requests
    * there). The module's `publicBaseUrl` wins over the DMS `apiBaseUrl`.
    */
-  protected async publicOrigin(): Promise<string> {
-    return resolvePublicOrigin(
-      getMediaConfig().publicBaseUrl,
-      await GetApiBaseUrl(),
-    );
+  protected publicOrigin(): Promise<string> {
+    return publicMediaOrigin();
   }
 
   protected resolveContext(): Promise<MediaRequestContext> {

@@ -6,8 +6,7 @@ import {
   DECLARED_CONTENT_AUTHOR,
 } from "../declared/records";
 import type { RecordedMediaEvent } from "../library/events";
-
-export type { RecordedMediaEvent } from "../library/events";
+import { folderPathNames } from "../library/folder-stats";
 
 export type ActorKind = "member" | "declared" | "automation";
 
@@ -55,13 +54,13 @@ export function commonFields(
 }
 
 /** Where a folder sits: its names and ids from the root, and the binding it feeds. */
-export interface FolderPlace {
+export type FolderPlace = {
   folderId: string;
   folderName: string;
   folderPath: string;
   folderPathIds: string[];
   binding: string | null;
-}
+};
 
 /**
  * The tenant's folders as the write saw them, else read once from the
@@ -95,9 +94,7 @@ export class FolderLookup {
     return {
       folderId,
       folderName: folder?.name ?? "",
-      folderPath: pathIds
-        .map((id) => foldersById.get(id)?.name ?? "")
-        .join("/"),
+      folderPath: folderPathNames(pathIds, foldersById).join("/"),
       folderPathIds: pathIds,
       binding: feedingBinding(folder, foldersById) ?? null,
     };

@@ -1,6 +1,5 @@
 import { assert } from "@antelopejs/interface-api-util";
 import { GetModel } from "@antelopejs/interface-database-decorators";
-import { GetApiBaseUrl } from "@antelopejs/interface-dms/api-base-url";
 import { UserModel } from "@antelopejs/interface-dms/auth/db";
 import { GetClientBaseUrl } from "@antelopejs/interface-dms/client-base-url";
 import {
@@ -8,15 +7,15 @@ import {
   type PresignedReadResponse,
 } from "@antelopejs/interface-file-storage";
 import { feedingBinding } from "../bindings";
-import { getMediaConfig } from "../config";
 import type { MediaAsset, MediaFolder } from "../db";
 import {
   AUTOMATION_AUTHOR,
   DECLARED_CONTENT_AUTHOR,
 } from "../declared/records";
 import { resolveDerivative } from "../derivatives";
-import { fileLink } from "../library/links";
-import { resolvePublicOrigin } from "../routes/media/controller";
+import { folderPathNames } from "../library/folder-stats";
+import { fileLink, TRAILING_SLASHES } from "../library/links";
+import { publicMediaOrigin } from "../routes/media/controller";
 import {
   type MediaRequestContext,
   requireVisibleFolder,
@@ -25,7 +24,6 @@ import { isActiveContent } from "../routes/media/delivery-headers";
 import { assertDerivableAsset, requirePreset } from "../routes/media/delivery";
 
 const HTTP_UNPROCESSABLE_ENTITY = 422;
-const TRAILING_SLASHES = /\/+$/;
 const MODULE_AUTHORS = new Map(
   [DECLARED_CONTENT_AUTHOR, AUTOMATION_AUTHOR].map((author) => [
     author._id,
@@ -51,14 +49,6 @@ async function uploaderName(createdBy: string): Promise<string | null> {
   return user ? user.name || user.email : null;
 }
 
-/** The origin `/media` links start with: the module's `publicBaseUrl`, else the DMS `apiBaseUrl`. */
-async function deliveryOrigin(): Promise<string> {
-  return resolvePublicOrigin(
-    getMediaConfig().publicBaseUrl,
-    await GetApiBaseUrl(),
-  );
-}
-
 async function dashboardOrigin(): Promise<string> {
   const base = await GetClientBaseUrl().catch(() => undefined);
   return (base ?? "").replace(TRAILING_SLASHES, "");
@@ -72,15 +62,16 @@ export async function describeFile(
   const folder = requireVisibleFolder(context, asset.folderId);
   const [uploader, apiOrigin, clientOrigin] = await Promise.all([
     uploaderName(asset.createdBy),
-    deliveryOrigin(),
+    publicMediaOrigin(),
     dashboardOrigin(),
   ]);
   return {
     asset,
     folder,
-    folderPath: [...folder.path, folder._id]
-      .map((id) => context.foldersById.get(id)?.name ?? "")
-      .join("/"),
+    folderPath: folderPathNames(
+      [...folder.path, folder._id],
+      context.foldersById,
+    ).join("/"),
     binding: feedingBinding(folder, context.foldersById) ?? null,
     uploaderName: uploader,
     deliveryUrl: `${apiOrigin}${deliveryPath}`,

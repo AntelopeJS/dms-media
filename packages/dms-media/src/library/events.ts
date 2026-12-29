@@ -201,8 +201,7 @@ export async function listEventsSince(
     })
     .run();
   return rows
-    .map((row) => MediaEventModel.fromDatabase(row))
-    .filter((row): row is MediaEvent => row !== undefined)
+    .flatMap((row) => MediaEventModel.fromDatabase(row) ?? [])
     .sort(
       (left, right) => right.createdAt.getTime() - left.createdAt.getTime(),
     );

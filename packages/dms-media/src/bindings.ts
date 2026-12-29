@@ -19,12 +19,10 @@ const provisioningLocks = new Map<string, Promise<void>>();
 
 export function addAssetBinding(id: string, config: AssetBindingConfig): void {
   registeredBindings.set(id, config);
-  provisionedTenants.clear();
 }
 
 export function removeAssetBinding(id: string): void {
   registeredBindings.delete(id);
-  provisionedTenants.clear();
 }
 
 export function getRegisteredBindings(): AssetBindingConfig[] {
@@ -59,14 +57,8 @@ export function feedingBinding(
   return undefined;
 }
 
-interface BindingFingerprintEntry {
-  id: string;
-  folderName?: string;
-  acl: AclEntry[];
-}
-
 function registryFingerprint(): string {
-  const entries: BindingFingerprintEntry[] = getRegisteredBindings()
+  const entries = getRegisteredBindings()
     .sort((a, b) => a.id.localeCompare(b.id))
     .map((config) => ({
       id: config.id,

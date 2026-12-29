@@ -41,7 +41,6 @@ export function matchAsset(
   words: string[],
   folderPathOf: () => string = () => "",
 ): SearchMatch | undefined {
-  if (words.length === 0) return "name";
   const name = normalizeSearchText(asset.name);
   const alt = normalizeSearchText(asset.alt ?? "");
   const own = `${name} ${alt}`;

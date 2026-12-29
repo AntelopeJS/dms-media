@@ -64,11 +64,13 @@ function previewPresetOf(
   asset: MediaAsset,
   presets: PreviewPresets,
 ): MediaPresetConfig {
-  const isVector = asset.mimetype === SVG_MIMETYPE;
-  const isUncropped = presets.uncropped && presets.uncropped.fit !== "cover";
-  return isVector && isUncropped && presets.uncropped
-    ? presets.uncropped
-    : presets.thumb;
+  if (
+    asset.mimetype === SVG_MIMETYPE &&
+    presets.uncropped &&
+    presets.uncropped.fit !== "cover"
+  )
+    return presets.uncropped;
+  return presets.thumb;
 }
 
 async function buildPreviewEntry(

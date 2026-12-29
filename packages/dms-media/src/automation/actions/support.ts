@@ -106,7 +106,7 @@ export const tenantIdField = z
 
 export const assetIdField = z.string().trim().min(1).max(MAX_ID_LENGTH);
 
-const optionalText = (max: number) =>
+export const optionalText = (max: number) =>
   z
     .string()
     .trim()

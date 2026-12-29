@@ -1,5 +1,5 @@
 import type { MediaAsset } from "../../db";
-import type { MediaFileSource } from "../../library/events";
+import type { MediaFileSource, RecordedMediaEvent } from "../../library/events";
 import { resolveTypeGroup } from "../../library/type-groups";
 import {
   buildDeliveryPath,
@@ -14,7 +14,7 @@ import {
   type CommonFields,
   commonFields,
   type FolderLookup,
-  type RecordedMediaEvent,
+  type FolderPlace,
 } from "../recorded";
 import {
   acceptsFolder,
@@ -35,26 +35,22 @@ export interface FileUploadedConfig extends TriggerSettings, FolderSettings {
   sources?: MemberSource[];
 }
 
-export type FileUploadedPayload = CommonFields & {
-  assetId: string;
-  source: MediaFileSource;
-  name: string;
-  mimetype: string;
-  typeGroup: string;
-  size: number;
-  width: number | null;
-  height: number | null;
-  visibility: string;
-  effectiveVisibility: string;
-  folderId: string;
-  folderName: string;
-  folderPath: string;
-  folderPathIds: string[];
-  binding: string | null;
-  batchId: string | null;
-  copiedFromAssetId: string | null;
-  deliveryPath: string;
-};
+export type FileUploadedPayload = CommonFields &
+  FolderPlace & {
+    assetId: string;
+    source: MediaFileSource;
+    name: string;
+    mimetype: string;
+    typeGroup: string;
+    size: number;
+    width: number | null;
+    height: number | null;
+    visibility: string;
+    effectiveVisibility: string;
+    batchId: string | null;
+    copiedFromAssetId: string | null;
+    deliveryPath: string;
+  };
 
 const DEFAULT_SOURCES: readonly MemberSource[] = ["upload", "copy"];
 
