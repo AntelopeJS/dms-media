@@ -2,6 +2,7 @@ import type { AxiosInstance } from "axios";
 import { expect } from "chai";
 import { z } from "zod";
 import { readBody } from "../helpers/bodies";
+import { createFolder } from "../helpers/media-api";
 import {
   aclFolder,
   assetDetailBody,
@@ -13,7 +14,6 @@ import {
   zipFolder,
 } from "../helpers/member-rights";
 import {
-  createFolder,
   HTTP_FORBIDDEN,
   HTTP_OK,
   owner,

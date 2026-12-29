@@ -18,6 +18,7 @@ import {
 import { createdBody, readBody } from "../helpers/bodies";
 import { fetchFolderNodes } from "../helpers/folders";
 import { authorizedClient } from "../helpers/http";
+import { createFolder } from "../helpers/media-api";
 import { ensureOwnerSession } from "../helpers/owner";
 import { solidPng } from "../helpers/png";
 import { readZip } from "../helpers/zip";
@@ -76,12 +77,6 @@ let client: AxiosInstance;
 let rootId: string;
 let otherId: string;
 
-async function folderIdOf(name: string, parentId?: string): Promise<string> {
-  const created = await client.post("/api/media/folders", { name, parentId });
-  expect(created.status, name).to.equal(HTTP_OK);
-  return readBody(created, createdBody).id;
-}
-
 async function removeFolder(folderId: string): Promise<void> {
   expect(
     (await client.delete(`/api/media/folders/${folderId}`)).status,
@@ -109,8 +104,8 @@ function describeFolderNames(): void {
     });
 
     it("refuses a sibling name taken ignoring case and Unicode form on create, rename and move, and allows it in another folder", async () => {
-      const parent = await folderIdOf("Unicode siblings", rootId);
-      await folderIdOf("Été", parent);
+      const parent = await createFolder(client, "Unicode siblings", rootId);
+      await createFolder(client, "Été", parent);
       for (const name of ["ÉTÉ", NFD_SUMMER]) {
         const twin = await client.post("/api/media/folders", {
           name,
@@ -119,13 +114,13 @@ function describeFolderNames(): void {
         expect(twin.status, name).to.equal(HTTP_CONFLICT);
         expect(twin.data, name).to.equal(`${ERRORS}.folder_name_taken`);
       }
-      const winter = await folderIdOf("Hiver", parent);
+      const winter = await createFolder(client, "Hiver", parent);
       const rename = await client.post(`/api/media/folders/${winter}/rename`, {
         name: "été",
       });
       expect(rename.status).to.equal(HTTP_CONFLICT);
       expect(rename.data).to.equal(`${ERRORS}.folder_name_taken`);
-      const elsewhere = await folderIdOf("Été");
+      const elsewhere = await createFolder(client, "Été");
       try {
         const move = await client.post(`/api/media/folders/${elsewhere}/move`, {
           parentId: parent,
@@ -162,7 +157,7 @@ function describeFolderNames(): void {
       }
       const longest = `${"y".repeat(NAME_LIMIT - " été".length)} été`;
       expect(longest).to.have.length(NAME_LIMIT);
-      await folderIdOf(longest, rootId);
+      await createFolder(client, longest, rootId);
     });
 
     it("records the created folder's id on its activity event", async () => {
@@ -252,7 +247,7 @@ function describeFileNames(): void {
     });
 
     it("renames a file to the name of a file being deleted", async () => {
-      const folder = await folderIdOf("Deleting names", rootId);
+      const folder = await createFolder(client, "Deleting names", rootId);
       const leaving = await uploadTextAsset(client, folder, "plan.txt");
       const file = await uploadTextAsset(client, folder, "draft.txt");
       await GetModel(MediaAssetModel, DEFAULT_TENANT_ID).update(leaving.id, {
@@ -265,7 +260,7 @@ function describeFileNames(): void {
     });
 
     it("refuses a file name taken ignoring Unicode form, and reads back a name, an alt and an alt of 255 characters", async () => {
-      const folder = await folderIdOf("File names", rootId);
+      const folder = await createFolder(client, "File names", rootId);
       await uploadTextAsset(client, folder, `${NFD_SUMMER}.txt`);
       const file = await uploadTextAsset(client, folder, "a.txt");
       const update = (body: Record<string, string>) =>
@@ -324,9 +319,9 @@ function describeFileNames(): void {
 function describeZip(): void {
   describe("folder zip", () => {
     it("zips a selection as media.zip and a folder under its own name, every byte of each file kept", async () => {
-      const folder = await folderIdOf("Été 2026");
+      const folder = await createFolder(client, "Été 2026");
       try {
-        const sub = await folderIdOf("Sous-dossier", folder);
+        const sub = await createFolder(client, "Sous-dossier", folder);
         const notes = textLines(20_000);
         const png = await solidPng(30, 30);
         const first = await uploadAsset(
@@ -424,7 +419,7 @@ function describeZip(): void {
 function describeZipLimits(): void {
   describe("zip limits", () => {
     it("zips at most 200 files, and lists more than 200 in one page", async () => {
-      const many = await folderIdOf("Many files");
+      const many = await createFolder(client, "Many files");
       try {
         const ids = await fillFolder(many, ZIP_FILE_LIMIT + 1);
         const zipIds = (selection: string[]) =>

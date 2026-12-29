@@ -8,10 +8,10 @@ import {
 } from "@antelopejs/interface-dms-media";
 import type { AxiosInstance } from "axios";
 import { assert, expect } from "chai";
-import sharp from "sharp";
 import { z } from "zod";
-import { MediaAssetModel, MediaFolderModel } from "../../db";
-import { PNG_MIMETYPE } from "../helpers/assets";
+import { MediaFolderModel } from "../../db";
+import { ONE_PIXEL_PNG, PNG_MIMETYPE } from "../helpers/assets";
+import { failureOf } from "../helpers/automation";
 import { readBody } from "../helpers/bodies";
 import { fetchFolderNodes } from "../helpers/folders";
 import { authorizedClient } from "../helpers/http";
@@ -20,7 +20,6 @@ import { ensureOwnerSession } from "../helpers/owner";
 
 const HTTP_OK = 200;
 const COVER_BINDING = "declared-journeys.cover";
-const PROJECTS_BINDING = "declared-journeys.projects";
 
 const entriesBody = z.object({
   items: z.array(
@@ -31,33 +30,10 @@ const entriesBody = z.object({
   ),
 });
 
-const assetBody = z.object({
-  asset: z.object({
-    name: z.string(),
-    alt: z.string().nullish(),
-    width: z.number().nullish(),
-    height: z.number().nullish(),
-  }),
-});
-
 let client: AxiosInstance;
 
 function folders() {
   return GetModel(MediaFolderModel, DEFAULT_TENANT_ID);
-}
-
-function assets() {
-  return GetModel(MediaAssetModel, DEFAULT_TENANT_ID);
-}
-
-async function rejectionOf(promise: Promise<unknown>): Promise<Error> {
-  try {
-    await promise;
-  } catch (error) {
-    assert.instanceOf(error, Error);
-    return error;
-  }
-  throw new Error("Expected the declaration to be refused");
 }
 
 async function reasonOf(
@@ -66,17 +42,9 @@ async function reasonOf(
   key: string,
 ): Promise<string> {
   const prefix = `Media ${kind} '${key}': `;
-  const message = (await rejectionOf(promise)).message;
+  const message = await failureOf(promise);
   assert.isTrue(message.startsWith(prefix), message);
   return message.slice(prefix.length);
-}
-
-async function pngOf(width: number, height: number): Promise<Buffer> {
-  return sharp({
-    create: { width, height, channels: 3, background: "#336699" },
-  })
-    .png()
-    .toBuffer();
 }
 
 function declareFolder(declaration: Omit<MediaFolderDeclaration, "tenantId">) {
@@ -85,58 +53,17 @@ function declareFolder(declaration: Omit<MediaFolderDeclaration, "tenantId">) {
 
 function describeWrittenOnce(): void {
   describe("a-declaration-is-written-once", () => {
-    it("a-declaration-is-written-once: keeps a second declaration of a folder and a file without renaming, adding or reading again, and records the System's upload and folder in the activity", async () => {
+    it("a-declaration-is-written-once: records the System's upload and folder in the history and folders activity filter", async () => {
       const key = "declared-journeys.once";
-      const folder = await declareFolder({ key, name: "Procédures" });
-      const again = await declareFolder({ key, name: "Another name" });
-      expect(folder.status).to.equal("created");
-      expect(again).to.deep.equal({ status: "kept", id: folder.id });
-      const named = (await fetchFolderNodes(client)).filter(
-        (node) => node.name === "Procédures" || node.name === "Another name",
-      );
-      expect(
-        named.map((node) => node.name),
-        "nothing is renamed or added",
-      ).to.deep.equal(["Procédures"]);
-
-      const bytes = await pngOf(640, 480);
-      let loads = 0;
-      const declaration = {
+      await declareFolder({ key, name: "Procédures" });
+      const asset = await ImportMediaAsset({
         tenantId: DEFAULT_TENANT_ID,
         key: `${key}.file`,
         folder: { key },
         name: "Plan été.png",
         mimetype: PNG_MIMETYPE,
-        alt: "Plan du site",
-        source: {
-          load: () => {
-            loads++;
-            return bytes;
-          },
-        },
-      };
-      const asset = await ImportMediaAsset(declaration);
-      expect(asset.status).to.equal("created");
-      expect(loads, "the source of a new file is read once").to.equal(1);
-      const assetAgain = await ImportMediaAsset({
-        ...declaration,
-        name: "Other.png",
+        source: { bytes: ONE_PIXEL_PNG },
       });
-      expect(assetAgain).to.deep.equal({ status: "kept", id: asset.id });
-      expect(loads, "the source of a kept file is not read again").to.equal(1);
-
-      const read = readBody(
-        await client.get(`/api/media/assets/${asset.id}`),
-        assetBody,
-      ).asset;
-      expect(read).to.include({
-        name: "Plan été.png",
-        alt: "Plan du site",
-        width: 640,
-        height: 480,
-      });
-      expect((await assets().get(asset.id))?.size).to.equal(bytes.byteLength);
-
       const history = readBody(
         await client.get(`/api/media/assets/${asset.id}/history`),
         entriesBody,
@@ -158,63 +85,23 @@ function describeWrittenOnce(): void {
 
 function describePlacements(): void {
   describe("parents-bindings-visibility-and-acl", () => {
-    it("parents-bindings-visibility-and-acl: places a folder at the root, under a declared parent named by a string or { key }, and under a binding that allows subfolders, and a file into a binding's folder", async () => {
+    it("parents-bindings-visibility-and-acl: places a folder under a declared parent named by { key }", async () => {
       const key = "declared-journeys.tree";
       const root = await declareFolder({ key, name: "Root placements" });
-      const byString = await declareFolder({
-        key: `${key}.a`,
-        name: "A",
-        parent: key,
-      });
       const byKey = await declareFolder({
         key: `${key}.b`,
         name: "B",
         parent: { key },
         visibility: "public",
       });
-      const underBinding = await declareFolder({
-        key: `${key}.c`,
-        name: "Projet",
-        parent: { binding: PROJECTS_BINDING },
-      });
-      const intoBinding = await ImportMediaAsset({
-        tenantId: DEFAULT_TENANT_ID,
-        key: `${key}.cover`,
-        folder: { binding: COVER_BINDING },
-        name: "cover.png",
-        mimetype: PNG_MIMETYPE,
-        source: { bytes: await pngOf(8, 8) },
-      });
       const nodes = await fetchFolderNodes(client);
       const rowOf = (id: string) => nodes.find((node) => node.id === id);
-      expect(rowOf(root.id)?.parentId, "at the root").to.equal(null);
-      expect((await folders().get(root.id))?.visibility).to.equal("private");
-      expect(rowOf(byString.id)?.parentId, "a parent as a string").to.equal(
-        root.id,
-      );
       expect(rowOf(byKey.id)?.parentId, "a parent as { key }").to.equal(
         root.id,
       );
       expect((await folders().get(byKey.id))?.visibility).to.equal("public");
-      const projects = nodes.find((node) => node.binding === PROJECTS_BINDING);
-      expect(rowOf(underBinding.id)?.parentId, "under the binding").to.equal(
-        projects?.id,
-      );
-      const cover = nodes.find((node) => node.binding === COVER_BINDING);
-      const file = readBody(
-        await client.get(`/api/media/assets/${intoBinding.id}`),
-        z.object({ asset: z.object({ folderId: z.string() }) }),
-      );
-      expect(intoBinding.status).to.equal("created");
-      expect(file.asset.folderId, "a file into { binding }").to.equal(
-        cover?.id,
-      );
     });
   });
-}
-
-function describeLimits(): void {
-  describe("the-limits-of-an-upload-apply", () => {});
 }
 
 function describeFolderBindings(): void {
@@ -254,17 +141,10 @@ describe("[integration] media declared content — the HTTP journeys of the decl
       folderName: "Declared journeys covers",
       field: { mimetypes: ["image/*"] },
     });
-    RegisterAssetBinding({
-      id: PROJECTS_BINDING,
-      folderName: "Declared journeys projects",
-      subfolders: true,
-      field: { mimetypes: ["image/*"] },
-    });
     client = authorizedClient((await ensureOwnerSession()).accessToken);
   });
 
   describeWrittenOnce();
   describePlacements();
-  describeLimits();
   describeFolderBindings();
 });

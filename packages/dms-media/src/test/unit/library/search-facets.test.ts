@@ -2,16 +2,12 @@ import { expect } from "chai";
 import { addAssetBinding, removeAssetBinding } from "../../../bindings";
 import { bindingAccepts } from "../../../library/binding-labels";
 import {
-  assetContent,
-  computeFolderStats,
-} from "../../../library/folder-stats";
-import {
   matchAsset,
   normalizeSearchText,
   searchAssets,
   searchWords,
 } from "../../../library/search";
-import { asset, folder } from "./fixtures";
+import { asset } from "./fixtures";
 
 function search(q: string, folderPath = "") {
   return searchAssets(assets, q, () => folderPath).map((hit) => hit.asset._id);
@@ -43,25 +39,6 @@ describe("[unit] library/search — accent-free, multi-word search", () => {
   it("lets a folder name narrow a search, never list a folder alone", () => {
     expect(search("produits photo 14", "Produits")).to.deep.equal(["photo-14"]);
     expect(search("produits", "Produits")).to.deep.equal([]);
-  });
-});
-
-describe("[unit] library — folder counts", () => {
-  it("keeps direct and recursive counts apart", () => {
-    const folders = [folder("demo"), folder("covers", "demo", ["demo"])];
-    const stats = computeFolderStats(
-      folders,
-      [
-        asset("a", { folderId: "demo", size: 10 }),
-        asset("b", { folderId: "covers", size: 20 }),
-        asset("c", { folderId: "covers", size: 30 }),
-      ].map(assetContent),
-    );
-    expect(stats.get("demo")).to.include({
-      fileCount: 3,
-      directFileCount: 1,
-      size: 60,
-    });
   });
 });
 

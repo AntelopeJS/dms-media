@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { GetModel } from "@antelopejs/interface-database-decorators";
+import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
 import { TenantModel } from "@antelopejs/interface-dms/db";
 import {
   type ActionType,
@@ -15,6 +16,7 @@ import {
   EnsureMediaFolder,
   ImportMediaAsset,
 } from "@antelopejs/interface-dms-media";
+import { MediaAssetModel, MediaEventModel, MediaFolderModel } from "../../db";
 
 export interface LoggedEntry {
   level: LogLevel;
@@ -127,4 +129,14 @@ export async function failureOf(work: Promise<unknown>): Promise<string> {
   } catch (error) {
     return error instanceof Error ? error.message : String(error);
   }
+}
+
+export const assets = (tenantId = DEFAULT_TENANT_ID) =>
+  GetModel(MediaAssetModel, tenantId);
+
+export const folders = (tenantId = DEFAULT_TENANT_ID) =>
+  GetModel(MediaFolderModel, tenantId);
+
+export async function eventsOf(assetId: string) {
+  return GetModel(MediaEventModel, DEFAULT_TENANT_ID).listByAsset(assetId);
 }

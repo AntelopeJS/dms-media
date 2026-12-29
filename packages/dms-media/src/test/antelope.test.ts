@@ -207,10 +207,8 @@ export default defineConfig({
       storageDir = await mkdtemp(join(tmpdir(), "dms-media-test-storage-"));
 
       const mongoUrl = mongod.getUri();
-      process.env.TEST_MONGO_URL = mongoUrl;
       process.env.TEST_STORAGE_DIR = storageDir;
       process.env.TEST_API_BASE_URL = apiBaseUrl;
-      process.env.TEST_JWT_SECRET = JWT_SECRET;
       process.env.DMS_SETUP_TOKEN = SETUP_TOKEN;
 
       return {

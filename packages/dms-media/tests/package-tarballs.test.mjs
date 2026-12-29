@@ -82,11 +82,16 @@ void test("the interface tarball ships its build, and its declarations export th
   for (const file of ["dist/index.js", "dist/index.d.ts"]) {
     assert.ok(files.includes(file), `${file} is packed`);
   }
-  const declarations = ["index", "acl", "asset-type", "bindings", "content"]
-    .map((name) =>
+  const entry = readRepoFile("packages/interface-dms-media/dist/index.d.ts");
+  const reexported = [
+    ...entry.matchAll(/^export \* from "\.\/([^"]+)";$/gm),
+  ].map((match) => match[1]);
+  const declarations = [
+    entry,
+    ...reexported.map((name) =>
       readRepoFile(`packages/interface-dms-media/dist/${name}.d.ts`),
-    )
-    .join("\n");
+    ),
+  ].join("\n");
   const missing = [
     "AssetType",
     "RegisterAssetBinding",

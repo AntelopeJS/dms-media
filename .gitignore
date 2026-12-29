@@ -184,23 +184,8 @@ dist
 # Serverless Webpack directories
 .webpack/
 
-# Optional stylelint cache
-
 # SvelteKit build / generate output
 .svelte-kit
-
-### SonarQube ###
-# SonarQube ignore files.
-#
-# https://docs.sonarqube.org/display/SCAN/Analyzing+with+SonarQube+Scanner
-# Sonar Scanner working directories
-.sonar/
-.sonarqube/
-.scannerwork/
-
-# http://www.sonarlint.org/commandline/
-# SonarLint working directories, configuration files (including credentials)
-.sonarlint/
 
 ### VisualStudioCode ###
 .vscode/*
@@ -370,12 +355,8 @@ $RECYCLE.BIN/
 # The production frontend workspace `ajs dms build` writes into a project
 .dms-frontend
 
-# Runtime i18n workspace storage (created via the module UI)
-/i18n-workspaces/
-
 # pnpm store
 .pnpm-store
-/nuxt-layer/.output/
 
 # The Playwright suite's reports and test output
 e2e/playwright-report

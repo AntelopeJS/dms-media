@@ -9,6 +9,7 @@ import {
 import {
   BINDING_INPUT,
   FOLDER_ID_INPUT,
+  FOLDER_VISIBILITIES,
   folderTargetSchema,
   folderTargetFields,
   objectSchema,
@@ -19,8 +20,6 @@ import {
   tenantIdField,
   writeAction,
 } from "./support";
-
-const FOLDER_VISIBILITIES = ["private", "public"] as const;
 
 const input = z
   .object({

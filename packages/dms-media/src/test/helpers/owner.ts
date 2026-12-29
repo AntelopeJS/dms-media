@@ -12,7 +12,6 @@ const HTTP_BAD_REQUEST = 400;
 
 export interface OwnerSession {
   accessToken: string;
-  email: string;
 }
 
 let ownerSession: Promise<OwnerSession> | undefined;
@@ -51,5 +50,5 @@ async function signInOwner(): Promise<OwnerSession> {
     );
   }
   const session = readBody(login, z.object({ access_token: z.string() }));
-  return { accessToken: session.access_token, email: OWNER_EMAIL };
+  return { accessToken: session.access_token };
 }

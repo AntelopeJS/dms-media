@@ -29,7 +29,11 @@ import {
 import { resolveFolderReader } from "./folder-reader";
 import { isActiveContent } from "./delivery-headers";
 import { openPublicCors, streamStoredFile } from "./delivery-stream";
-import { buildDerivativePath, resolveEffectiveVisibility } from "./dto";
+import {
+  buildDeliveryPath,
+  buildDerivativePath,
+  resolveEffectiveVisibility,
+} from "./dto";
 
 const HTTP_FOUND = 302;
 const HTTP_UNAUTHORIZED = 401;
@@ -246,11 +250,6 @@ async function requireDerivative(
   );
 }
 
-function assetPath(asset: MediaAsset, presetId?: string): string {
-  const segments = [asset._id, presetId, encodeURIComponent(asset.name)];
-  return `/media/${segments.filter(Boolean).join(PATH_SEPARATOR)}`;
-}
-
 /** Answers the sign-in page or redirect instead of a bare 401 to a browser. */
 function guardSignIn<T>(
   ctx: RequestContext,
@@ -268,7 +267,7 @@ async function deliverAsset(
   ctx: RequestContext,
   { asset, isPublic }: DeliverableAsset,
 ): Promise<HTTPResult | undefined> {
-  const redirect = canonicalRedirect(ctx, assetPath(asset), isPublic);
+  const redirect = canonicalRedirect(ctx, buildDeliveryPath(asset), isPublic);
   if (redirect) return redirect;
   if (!isActiveContent(asset.mimetype)) {
     return redirectToStorage(ctx, asset.storageKey, asset.storage, isPublic);
@@ -293,7 +292,7 @@ async function deliverDerivativeOf(
   if (!isRequestedPath(ctx, buildDerivativePath(asset, preset))) {
     const redirect = canonicalRedirect(
       ctx,
-      assetPath(asset, preset.id),
+      buildDeliveryPath(asset, preset.id),
       isPublic,
     );
     if (redirect) return redirect;

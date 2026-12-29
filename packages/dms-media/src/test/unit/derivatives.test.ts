@@ -52,9 +52,14 @@ describe("[unit] derivatives — partitionDerivatives", () => {
   it("changes the cache key whenever any preset parameter changes", () => {
     const base = presetCacheKey(THUMB_PRESET);
     expect(presetCacheKey({ ...THUMB_PRESET, width: 301 })).to.not.equal(base);
+    expect(presetCacheKey({ ...THUMB_PRESET, height: 301 })).to.not.equal(base);
+    expect(presetCacheKey({ ...THUMB_PRESET, fit: "inside" })).to.not.equal(
+      base,
+    );
     expect(presetCacheKey({ ...THUMB_PRESET, format: "jpeg" })).to.not.equal(
       base,
     );
+    expect(presetCacheKey({ ...THUMB_PRESET, quality: 79 })).to.not.equal(base);
     expect(presetCacheKey({ ...THUMB_PRESET })).to.equal(base);
   });
 });

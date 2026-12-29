@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkSpec } from "@antelopejs/tooling-configs/formal";
+import { checkModel, occurrences } from "../../formal/coverage.mjs";
 import { staleFunctions, writeRecord } from "./coverage.mjs";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -97,15 +98,6 @@ const SEEDED = [
   },
 ];
 
-/**
- * @param {string} text
- * @param {string} part
- * @returns {number}
- */
-function occurrences(text, part) {
-  return text.split(part).length - 1;
-}
-
 /** @param {Mutation} mutation */
 async function checkMutation(mutation) {
   const spec = readFileSync(path.join(DIR, `${SPEC}.tla`), "utf8");
@@ -155,28 +147,7 @@ async function checkMutation(mutation) {
  *   length. Exits 1 on the first mutation the check misses.
  * - `check.mjs --sync` records the covered functions' fingerprints. Run it
  *   only once the spec describes the covered code.
- *
- * Checks every configuration, and fails when a covered function changed since the record.
  */
-async function checkModel() {
-  const stale = staleFunctions();
-  for (const key of stale) console.log(`STALE ${key}`);
-  for (const config of CONFIGS) {
-    await checkSpec({
-      dir: DIR,
-      spec: SPEC,
-      config,
-      findings: (Object.hasOwn(FINDINGS, config) && FINDINGS[config]) || {},
-    });
-  }
-  if (stale.length > 0) {
-    console.log(
-      `The covered code changed since the record. ${CHANGES} shows how: update ${SPEC}.tla to match, then run check.mjs --sync.`,
-    );
-    process.exit(1);
-  }
-}
-
 const [mode] = process.argv.slice(2);
 if (mode === "--seeded") {
   for (const mutation of SEEDED) await checkMutation(mutation);
@@ -185,6 +156,13 @@ if (mode === "--seeded") {
   const record = writeRecord();
   console.log(`recorded ${Object.keys(record.functions).length} functions`);
 } else {
-  await checkModel();
+  await checkModel({
+    dir: DIR,
+    spec: SPEC,
+    configs: CONFIGS,
+    findings: FINDINGS,
+    changes: CHANGES,
+    staleFunctions,
+  });
 }
 

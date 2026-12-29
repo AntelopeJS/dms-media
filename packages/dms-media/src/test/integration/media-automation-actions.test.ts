@@ -1,4 +1,3 @@
-import { GetModel } from "@antelopejs/interface-database-decorators";
 import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
 import type { AxiosInstance } from "axios";
 import { expect } from "chai";
@@ -10,8 +9,15 @@ import {
   bindingFolderId,
   removeAssetBinding,
 } from "../../bindings";
-import { MediaAssetModel, MediaEventModel, MediaFolderModel } from "../../db";
-import { asStep, failureOf, newTenant, stepCtx } from "../helpers/automation";
+import {
+  assets,
+  asStep,
+  eventsOf,
+  failureOf,
+  folders,
+  newTenant,
+  stepCtx,
+} from "../helpers/automation";
 import { authorizedClient } from "../helpers/http";
 import { createFolder } from "../helpers/media-api";
 import { withMediaConfig } from "../helpers/media-config";
@@ -24,15 +30,6 @@ const LOCKED_BINDING = "automation-tests.locked";
 
 let client: AxiosInstance;
 let rootId: string;
-
-const assets = (tenantId = DEFAULT_TENANT_ID) =>
-  GetModel(MediaAssetModel, tenantId);
-const folders = (tenantId = DEFAULT_TENANT_ID) =>
-  GetModel(MediaFolderModel, tenantId);
-
-async function eventsOf(assetId: string) {
-  return GetModel(MediaEventModel, DEFAULT_TENANT_ID).listByAsset(assetId);
-}
 
 function describeCreateFile(): void {
   describe("media.create-file", () => {

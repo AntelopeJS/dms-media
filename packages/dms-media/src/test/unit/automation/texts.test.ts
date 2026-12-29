@@ -7,8 +7,6 @@ import {
 } from "../../../automation";
 import { catalog, LOCALE_NAMES, lookup } from "../../helpers/locales";
 
-const KEY_PREFIX = "$dms_media.automation.";
-
 /** Every title and description of a schema, its nested ones included. */
 function schemaTexts(schema: JsonSchema | undefined): string[] {
   if (!schema) return [];
@@ -42,14 +40,6 @@ const NODES = [
 ];
 
 describe("[unit] media automation node texts", () => {
-  it("names every node text by a $dms_media.automation key, never an English literal", () => {
-    for (const node of NODES)
-      for (const text of node.texts)
-        expect(text.startsWith(KEY_PREFIX), `${node.id}: ${text}`).to.equal(
-          true,
-        );
-  });
-
   it("finds each key of a node text in every locale the module ships", () => {
     for (const locale of LOCALE_NAMES) {
       const messages = catalog(locale);

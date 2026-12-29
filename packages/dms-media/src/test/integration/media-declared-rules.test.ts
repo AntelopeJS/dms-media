@@ -15,6 +15,7 @@ import { assert, expect } from "chai";
 import sharp from "sharp";
 import { MediaAssetModel, MediaFolderModel } from "../../db";
 import { PNG_MIMETYPE } from "../helpers/assets";
+import { failureOf } from "../helpers/automation";
 import { withMediaConfig } from "../helpers/media-config";
 import { authorizedClient } from "../helpers/http";
 import { ensureOwnerSession } from "../helpers/owner";
@@ -31,23 +32,13 @@ function assets() {
   return GetModel(MediaAssetModel, DEFAULT_TENANT_ID);
 }
 
-async function rejectionOf(promise: Promise<unknown>): Promise<Error> {
-  try {
-    await promise;
-  } catch (error) {
-    assert.instanceOf(error, Error);
-    return error;
-  }
-  throw new Error("Expected the declaration to be refused");
-}
-
 async function reasonOf(
   promise: Promise<unknown>,
   kind: "folder" | "file",
   key: string,
 ): Promise<string> {
   const prefix = `Media ${kind} '${key}': `.normalize("NFC");
-  const message = (await rejectionOf(promise)).message.normalize("NFC");
+  const message = (await failureOf(promise)).normalize("NFC");
   assert.isTrue(message.startsWith(prefix), message);
   return message.slice(prefix.length);
 }

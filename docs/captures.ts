@@ -6,6 +6,24 @@
  * the last onboarding button depends on the frontend's build mode, so the
  * onboarding only waits for the title of that step.
  */
+const OPEN_FIRST_IMAGE = [
+  {
+    action: "click",
+    selector: '[data-folder-card]:has-text("Photos de chantier")',
+  },
+  { action: "press", key: "Enter" },
+  { action: "wait", selector: '[data-folder-card]:has-text(" - ")' },
+  {
+    action: "click",
+    selector: '[data-folder-card]:has-text(" - ") >> nth=0',
+  },
+  { action: "press", key: "Enter" },
+  { action: "wait", selector: "[data-asset-id]" },
+  { action: "click", selector: "[data-asset-id] >> nth=0" },
+  { action: "press", key: "Enter" },
+  { action: "wait", selector: 'button:has-text("Edit image")' },
+];
+
 export default [
   {
     id: "onboarding",
@@ -68,44 +86,14 @@ export default [
   {
     id: "file",
     route: "/modules/media/files",
-    steps: [
-      {
-        action: "click",
-        selector: '[data-folder-card]:has-text("Photos de chantier")',
-      },
-      { action: "press", key: "Enter" },
-      { action: "wait", selector: '[data-folder-card]:has-text(" - ")' },
-      {
-        action: "click",
-        selector: '[data-folder-card]:has-text(" - ") >> nth=0',
-      },
-      { action: "press", key: "Enter" },
-      { action: "wait", selector: "[data-asset-id]" },
-      { action: "click", selector: "[data-asset-id] >> nth=0" },
-      { action: "press", key: "Enter" },
-      { action: "wait", selector: 'button:has-text("Edit image")' },
-    ],
+    steps: OPEN_FIRST_IMAGE,
     output: "packages/dms-media/docs/images/captures/file.webp",
   },
   {
     id: "editor",
     route: "/modules/media/files",
     steps: [
-      {
-        action: "click",
-        selector: '[data-folder-card]:has-text("Photos de chantier")',
-      },
-      { action: "press", key: "Enter" },
-      { action: "wait", selector: '[data-folder-card]:has-text(" - ")' },
-      {
-        action: "click",
-        selector: '[data-folder-card]:has-text(" - ") >> nth=0',
-      },
-      { action: "press", key: "Enter" },
-      { action: "wait", selector: "[data-asset-id]" },
-      { action: "click", selector: "[data-asset-id] >> nth=0" },
-      { action: "press", key: "Enter" },
-      { action: "wait", selector: 'button:has-text("Edit image")' },
+      ...OPEN_FIRST_IMAGE,
       { action: "click", selector: 'button:has-text("Edit image")' },
       {
         action: "wait",

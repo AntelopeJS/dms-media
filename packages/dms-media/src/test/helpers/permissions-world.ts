@@ -5,20 +5,18 @@ import {
   type AclEntry,
   RegisterAssetBinding,
 } from "@antelopejs/interface-dms-media";
-import {
-  configureMediaModule,
-  type DmsMediaConfig,
-  getMediaConfig,
-} from "../../config";
+import { configureMediaModule, type DmsMediaConfig } from "../../config";
 import { MEDIA_PAGE_PERMISSION } from "../../pages/files";
-import { createdBody, readBody } from "../helpers/bodies";
+import { readBody } from "../helpers/bodies";
 import {
   type UploadedAsset,
   uploadPixelPng,
   uploadTextAsset,
 } from "../helpers/assets";
+import { snapshotConfig } from "../helpers/config";
 import { writeFolderAcl } from "../helpers/folders";
 import { authorizedClient } from "../helpers/http";
+import { createFolder } from "../helpers/media-api";
 import {
   createRole,
   type MemberSession,
@@ -44,10 +42,7 @@ export const ROTATE_QUARTER_TURN = 90;
 const treeFolderNodeBody = z.object({
   id: z.string(),
   name: z.string(),
-  parentId: z.string().nullable(),
   shell: z.boolean(),
-  bound: z.boolean(),
-  visibility: z.string(),
   rights: z.object({
     read: z.boolean(),
     write: z.boolean(),
@@ -133,16 +128,6 @@ export function requireById(tree: TreeResponse, id: string): TreeFolderNode {
   return folder;
 }
 
-export async function createFolder(
-  owner: AxiosInstance,
-  name: string,
-  parentId?: string,
-): Promise<string> {
-  const response = await owner.post("/api/media/folders", { name, parentId });
-  expect(response.status, `create folder ${name}`).to.equal(HTTP_OK);
-  return readBody(response, createdBody).id;
-}
-
 export function roleEntry(
   roleId: string,
   rights: AclEntry["rights"],
@@ -155,16 +140,6 @@ export function permissionEntry(
   rights: AclEntry["rights"],
 ): AclEntry {
   return { subject: { kind: "permission", id }, rights };
-}
-
-export function snapshotMediaConfig(): DmsMediaConfig {
-  const config = getMediaConfig();
-  return {
-    rootAcl: config.rootAcl,
-    storage: config.storage,
-    presets: [...config.presets.values()],
-    storageQuotaBytes: config.storageQuotaBytes,
-  };
 }
 
 export function grantLibraryAtRoot(config: DmsMediaConfig): void {
@@ -320,7 +295,7 @@ let previousConfig: DmsMediaConfig;
 
 /** Builds the world every permissions suite reads: root grant, binding, roles, members, folders and assets. */
 export async function setUpPermissionsWorld(): Promise<void> {
-  previousConfig = snapshotMediaConfig();
+  previousConfig = snapshotConfig();
   grantLibraryAtRoot(previousConfig);
   RegisterAssetBinding({
     id: STOCK_BINDING_ID,

@@ -5,8 +5,9 @@ import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
 import { z } from "zod";
 import { MediaAssetModel } from "../../db";
 import { uploadAsset } from "../helpers/assets";
-import { createdBody, readBody } from "../helpers/bodies";
+import { readBody } from "../helpers/bodies";
 import { authorizedClient } from "../helpers/http";
+import { createFolder } from "../helpers/media-api";
 import { ensureOwnerSession } from "../helpers/owner";
 import { solidPng } from "../helpers/png";
 
@@ -25,12 +26,6 @@ const foldersBody = z.object({
 });
 
 let library: AxiosInstance;
-
-async function libraryFolder(name: string, parentId?: string): Promise<string> {
-  const created = await library.post("/api/media/folders", { name, parentId });
-  expect(created.status, name).to.equal(HTTP_OK);
-  return readBody(created, createdBody).id;
-}
 
 /** The names a listing, search or view answers, in the order it answers them. */
 async function namesOf(
@@ -54,12 +49,12 @@ async function treeViews() {
 function describeSmartViews(): void {
   describe("smart views gather files across folders", () => {
     it("lists each view's files, counts them in the tree, and treats a blank alt text as missing", async () => {
-      const parent = await libraryFolder("Smart views");
+      const parent = await createFolder(library, "Smart views");
       try {
         const before = await treeViews();
-        const one = await libraryFolder("One", parent);
-        const two = await libraryFolder("Two", parent);
-        const inner = await libraryFolder("Inner", one);
+        const one = await createFolder(library, "One", parent);
+        const two = await createFolder(library, "Two", parent);
+        const inner = await createFolder(library, "Inner", one);
         const upload = async (folder: string, name: string, size: number) =>
           uploadAsset(
             library,
@@ -156,7 +151,7 @@ interface FacetFixture {
 function useFacetFolder(): FacetFixture {
   let folder = "";
   before(async () => {
-    folder = await libraryFolder("Facets journey");
+    folder = await createFolder(library, "Facets journey");
     const files: [string, string, Buffer][] = [
       ["c-wide.png", "image/png", await solidPng(60, 20)],
       ["a-tall.png", "image/png", await solidPng(20, 60)],
@@ -259,7 +254,7 @@ function describePaging(): void {
     });
 
     it("orders file names in natural order", async () => {
-      const numbered = await libraryFolder("Numbered names");
+      const numbered = await createFolder(library, "Numbered names");
       try {
         for (const name of ["img10.png", "img2.png", "img1.png"])
           await uploadAsset(
@@ -295,7 +290,7 @@ function byName(names: string[]): string[] {
 function describeModifiedWindows(): void {
   describe("the modified filter keeps its window", () => {
     it("keeps the files changed in the last 7 days, the last 30 days or since 1 January, and every file for any date", async () => {
-      const folder = await libraryFolder("Modified windows");
+      const folder = await createFolder(library, "Modified windows");
       try {
         const model = GetModel(MediaAssetModel, DEFAULT_TENANT_ID);
         const now = Date.now();
