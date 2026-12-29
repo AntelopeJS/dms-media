@@ -1,4 +1,3 @@
-import { Query } from "@antelopejs/interface-database";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { expect } from "chai";
 import { type MediaAsset, MediaAssetModel, type MediaFolder } from "../../db";
@@ -32,7 +31,7 @@ import { copyStem, suggestFreeNames } from "../../upload-names";
 import { resolveEffectiveVisibility } from "../../routes/media/dto";
 import { parseDerivatives } from "../../routes/media/storage-keys";
 import { folder } from "../unit/library/fixtures";
-import { patchMethod } from "../helpers/prototype";
+import { captureQueryStages } from "../helpers/prototype";
 
 const TENANT = "library-totals-query";
 const OTHER_TENANT = "library-totals-query-other";
@@ -218,20 +217,6 @@ function figuresInJavaScript(assets: MediaAsset[]) {
   };
 }
 
-function captureStages() {
-  const stages: string[][] = [];
-  const restore = patchMethod<Query<unknown>, "run">(
-    Query.prototype,
-    "run",
-    (run) =>
-      function (this: Query<unknown>) {
-        stages.push(this.stages.map((stage) => stage.stage));
-        return run.call(this);
-      },
-  );
-  return { stages, restore };
-}
-
 let model: MediaAssetModel;
 let assets: MediaAsset[];
 
@@ -271,7 +256,7 @@ describe("[integration] library counts and sizes in the query", () => {
   });
 
   it("sums the same figures as the loaded assets, folder visibility resolved", async () => {
-    const { stages, restore } = captureStages();
+    const { stages, restore } = captureQueryStages();
     let counts;
     try {
       counts = await loadFolderCounts(

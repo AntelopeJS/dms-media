@@ -9,6 +9,7 @@ import {
   assetIdField,
   BINDING_INPUT,
   FOLDER_ID_INPUT,
+  FOLDER_VISIBILITIES,
   folderTargetSchema,
   folderTargetFields,
   objectSchema,
@@ -20,8 +21,6 @@ import {
   tenantIdField,
   writeAction,
 } from "./support";
-
-const VISIBILITIES = ["private", "public"];
 
 const input = z
   .object({
@@ -64,8 +63,11 @@ export const moveFileAction = writeAction({
       type: "boolean",
       description: "$dms_media.automation.move_file.outputs.moved",
     },
-    effectiveVisibility: { type: "string", enum: VISIBILITIES },
-    previousEffectiveVisibility: { type: "string", enum: VISIBILITIES },
+    effectiveVisibility: { type: "string", enum: [...FOLDER_VISIBILITIES] },
+    previousEffectiveVisibility: {
+      type: "string",
+      enum: [...FOLDER_VISIBILITIES],
+    },
   }),
   input,
   async plan(context, value) {

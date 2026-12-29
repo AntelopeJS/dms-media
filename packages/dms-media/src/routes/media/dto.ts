@@ -138,8 +138,12 @@ export function resolveEffectiveVisibility(
   return folder?.visibility ?? "private";
 }
 
-export function buildDeliveryPath(asset: MediaAsset): string {
-  return `/media/${asset._id}/${encodeURIComponent(asset.name)}`;
+export function buildDeliveryPath(
+  asset: MediaAsset,
+  presetId?: string,
+): string {
+  const segments = [asset._id, presetId, encodeURIComponent(asset.name)];
+  return `/media/${segments.filter(Boolean).join("/")}`;
 }
 
 /** The path the file page links a size by: it ends with the extension of the format it serves. */

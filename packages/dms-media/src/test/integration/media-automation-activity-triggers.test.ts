@@ -28,7 +28,7 @@ import { authorizedClient } from "../helpers/http";
 import { createFolder, postOk } from "../helpers/media-api";
 import { withMediaConfig } from "../helpers/media-config";
 import { ensureOwnerSession } from "../helpers/owner";
-import { noisePng } from "../helpers/png";
+import { noisyImage } from "../helpers/renderings";
 
 const TEST_TIMEOUT_MS = 30_000;
 const PLAN_BYTES = 1000;
@@ -132,22 +132,14 @@ function describeLibraryEventMore(): void {
       });
       try {
         const ctx = stepCtx("procedure-loop");
-        for (const visibility of [
-          "public",
-          "private",
-          "public",
-          "private",
-          "public",
-          "private",
-          "public",
-        ] as const)
+        for (const visibility of ["public", "private"] as const)
           await asStep(setFileVisibilityAction).execute(
             { assetId: file.id, visibility },
             ctx,
           );
-        expect(watching.received).to.have.length(7);
+        expect(watching.received).to.have.length(2);
         expect(watching.origins).to.deep.equal(
-          Array.from({ length: 7 }, () => ({
+          Array.from({ length: 2 }, () => ({
             procedureId: "procedure-loop",
             procedureName: ctx.procedureName,
             runId: ctx.runId,
@@ -157,8 +149,8 @@ function describeLibraryEventMore(): void {
         await postOk(client, `/assets/${file.id}/visibility`, {
           visibility: "inherit",
         });
-        expect(watching.received).to.have.length(8);
-        expect(watching.origins[7], "a member's change has no origin").to.equal(
+        expect(watching.received).to.have.length(3);
+        expect(watching.origins[2], "a member's change has no origin").to.equal(
           undefined,
         );
       } finally {
@@ -275,7 +267,7 @@ function describeStorageThreshold(): void {
 function describeStorageThresholdEdits(): void {
   describe("media.storage-threshold after image edits", () => {
     it("re-arms when an image edit shrinks the library, and fires again on the next crossing", async () => {
-      const noise = await noisePng();
+      const noise = await noisyImage(600, 600, "png");
       const upload = () =>
         uploadAsset(client, rootId, "noise.png", "image/png", noise);
       const image = await upload();

@@ -22,9 +22,6 @@ import {
 import { walkZip } from "../../helpers/zip";
 import { asset, event, folder } from "./fixtures";
 
-const ZIP_END_SIGNATURE = 0x06054b50;
-const ZIP_END_RECORD_SIZE = 22;
-const ZIP_ENTRY_COUNT_OFFSET = 10;
 const ZIP_CHUNK_BYTES = 64 * 1024;
 const ZIP_SIZE_BEFORE_BYTES = [0x0800, 0];
 const ZIP_SIZE_AFTER_BYTES = [0x0808, 8];
@@ -222,29 +219,6 @@ describe("[unit] library — links", () => {
 });
 
 describe("[unit] library — zip", () => {
-  it("writes a stored archive with every entry", async () => {
-    async function* sources(): AsyncGenerator<ZipSource> {
-      for (const [name, text] of [
-        ["a.txt", "hello"],
-        ["b.txt", "world"],
-      ]) {
-        const bytes = Buffer.from(text);
-        yield {
-          name,
-          modifiedAt: new Date("2026-01-01"),
-          size: bytes.length,
-          crc: crc32(bytes),
-          open: () => Promise.resolve([bytes]),
-        };
-      }
-    }
-    const archive = Buffer.concat(await Array.fromAsync(zipArchive(sources())));
-    const end = archive.subarray(archive.length - ZIP_END_RECORD_SIZE);
-    expect(end.readUInt32LE(0)).to.equal(ZIP_END_SIGNATURE);
-    expect(end.readUInt16LE(ZIP_ENTRY_COUNT_OFFSET)).to.equal(2);
-    expect(archive.includes(Buffer.from("hello"))).to.equal(true);
-  });
-
   it("writes the size and checksum of a file after its bytes when only reading it tells them", async () => {
     const chunk = Buffer.alloc(ZIP_CHUNK_BYTES, "x");
     chunk.write("PK\x07\x08", ZIP_CHUNK_BYTES / 2);

@@ -5,6 +5,7 @@ import { PNG_MIMETYPE, uploadAsset } from "../helpers/assets";
 import { createdBody, readBody, urlBody } from "../helpers/bodies";
 import { signedLifetimeSeconds } from "../helpers/delivery";
 import { authorizedClient, getBaseUrl } from "../helpers/http";
+import { createFolder } from "../helpers/media-api";
 import { withMediaConfig } from "../helpers/media-config";
 import { ensureOwnerSession } from "../helpers/owner";
 import { solidPng } from "../helpers/png";
@@ -25,16 +26,10 @@ const historyBody = z.object({
 
 let client: AxiosInstance;
 
-async function scratchFolder(name: string): Promise<string> {
-  const created = await client.post("/api/media/folders", { name });
-  expect(created.status, name).to.equal(HTTP_OK);
-  return readBody(created, createdBody).id;
-}
-
 function describeReadUrls(): void {
   describe("read URLs, previews and asset search", () => {
     it("serves a read URL of five minutes for the original and a size, previews images only at an address that stays the same, lists every readable file, and searches by name and type", async () => {
-      const folder = await scratchFolder("Read URLs");
+      const folder = await createFolder(client, "Read URLs");
       try {
         const bytes = await solidPng(500, 400);
         const photo = await uploadAsset(
@@ -137,7 +132,7 @@ function describeFileTabs(): void {
     }
 
     it("reads a renamed file's details and history, with delivery links on the public origin for the original and each size", async () => {
-      const folder = await scratchFolder("File tabs");
+      const folder = await createFolder(client, "File tabs");
       try {
         const photo = await uploadAsset(
           client,
@@ -178,7 +173,7 @@ function describeFileTabs(): void {
     });
 
     it("starts every copied link with the configured public URL, never with a request header, and drops trailing slashes", async () => {
-      const folder = await scratchFolder("Link origin");
+      const folder = await createFolder(client, "Link origin");
       try {
         const photo = await uploadAsset(
           client,

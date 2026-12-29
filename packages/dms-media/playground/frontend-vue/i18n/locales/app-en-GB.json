@@ -28,7 +28,6 @@
       "name_placeholder": "Jane Doe",
       "page_description": "A sample page outside any module",
       "page_title": "Welcome",
-      "submit": "Send message",
       "success": "Your message has been sent."
     }
   }

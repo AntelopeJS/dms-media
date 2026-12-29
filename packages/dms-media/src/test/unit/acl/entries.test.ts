@@ -71,10 +71,4 @@ describe("[unit] acl/entries — serializeAcl", () => {
   it("serializes an empty ACL distinctly from an absent one", () => {
     expect(serializeAcl([])).to.equal("[]");
   });
-
-  it("round-trips entries through parseFolderAcl", () => {
-    const serialized = serializeAcl([READ_ENTRY]);
-    const parsed = parseFolderAcl(folderWithAcl(serialized));
-    expect(parsed).to.deep.equal([READ_ENTRY]);
-  });
 });

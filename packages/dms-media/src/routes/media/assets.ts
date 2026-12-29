@@ -17,9 +17,10 @@ import {
   Post,
   type QueryValue,
 } from "@antelopejs/interface-api";
+import { Logging } from "@antelopejs/interface-core/logging";
 import { getMediaConfig } from "../../config";
 import { type MediaAsset, MediaAssetModel } from "../../db";
-import { resolveDerivative } from "../../derivatives";
+import { resolveDerivative, UnreadableImageError } from "../../derivatives";
 import { loadAssetsById } from "../../library/listing";
 import { type MediaPresetConfig, SVG_MIMETYPE } from "../../presets";
 import { signedReadUrl } from "../../read-urls";
@@ -94,7 +95,13 @@ async function buildPreviewEntry(
       PREVIEW_URL_REUSE_SECONDS,
     );
     return [asset._id, url];
-  } catch {
+  } catch (error) {
+    if (!(error instanceof UnreadableImageError)) {
+      Logging.Error(
+        `Media preview '${preset.id}' of ${asset._id} failed:`,
+        error,
+      );
+    }
     return null;
   }
 }

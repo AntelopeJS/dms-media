@@ -53,7 +53,6 @@ function openZip(folderId: string, token: string): Promise<IncomingMessage> {
       agent: false,
       headers: {
         Authorization: `Bearer ${token}`,
-        "x-antelopejs-namespace": "default",
       },
     })
       .on("response", resolve)

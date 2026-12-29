@@ -22,7 +22,6 @@ export interface MemberSession {
   client: AxiosInstance;
   accessToken: string;
   userId: string;
-  email: string;
 }
 
 export async function createRole(
@@ -86,6 +85,5 @@ export async function registerMember(
     client: authorizedClient(session.access_token),
     accessToken: session.access_token,
     userId: session.user._id,
-    email,
   };
 }

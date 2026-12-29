@@ -1,5 +1,5 @@
 import type { AxiosInstance } from "axios";
-import { assert, expect } from "chai";
+import { expect } from "chai";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
 import {
@@ -21,6 +21,7 @@ import {
   uploadPixelPng,
   uploadTextAsset,
 } from "../helpers/assets";
+import { failureOf } from "../helpers/automation";
 import { createdBody, readBody } from "../helpers/bodies";
 import { type FolderNode, fetchFolderNodes } from "../helpers/folders";
 import { authorizedClient } from "../helpers/http";
@@ -38,16 +39,6 @@ const ERRORS = "$dms_media.errors";
 
 function folders() {
   return GetModel(MediaFolderModel, DEFAULT_TENANT_ID);
-}
-
-async function rejectionOf(promise: Promise<unknown>): Promise<Error> {
-  try {
-    await promise;
-  } catch (error) {
-    assert.instanceOf(error, Error);
-    return error;
-  }
-  throw new Error("Expected the declaration to be refused");
 }
 
 /** Linked folders are locked through the API: later suites expect an empty library. */
@@ -191,7 +182,7 @@ function describeDecodedTypes(): void {
       );
       expect(uploaded.status).to.equal(HTTP_UNSUPPORTED_MEDIA_TYPE);
       expect(uploaded.data.reason).to.equal("field_type");
-      const declared = await rejectionOf(
+      const declared = await failureOf(
         ImportMediaAsset({
           tenantId: DEFAULT_TENANT_ID,
           key: "subfolders.webp-as-png",
@@ -201,7 +192,7 @@ function describeDecodedTypes(): void {
           source: { bytes: webp },
         }),
       );
-      expect(declared.message).to.contain("only accepts image/png");
+      expect(declared).to.contain("only accepts image/png");
     });
   });
 }
@@ -320,7 +311,7 @@ function describeDeclaredFolders(): void {
         source: { bytes: ONE_PIXEL_PNG },
       });
       expect(photo.status).to.equal("created");
-      const notes = await rejectionOf(
+      const notes = await failureOf(
         ImportMediaAsset({
           tenantId: DEFAULT_TENANT_ID,
           key: "subfolders.project-c.roof.notes",
@@ -330,7 +321,7 @@ function describeDeclaredFolders(): void {
           source: { bytes: Buffer.from("notes") },
         }),
       );
-      expect(notes.message).to.contain("only accepts image/*");
+      expect(notes).to.contain("only accepts image/*");
     });
   });
 }

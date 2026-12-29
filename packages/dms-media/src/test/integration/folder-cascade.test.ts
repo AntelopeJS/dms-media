@@ -28,27 +28,30 @@ async function insertFolder(
 async function insertAsset(
   model: MediaAssetModel,
   folderId: string,
-): Promise<string> {
+  options: { isDeleting?: boolean; retireOwnKey?: boolean } = {},
+): Promise<{ id: string; storageKey: string }> {
   const _id = randomUUID();
+  const storageKey = await uploadStorageBytes(
+    Buffer.from("cascade"),
+    "asset.txt",
+    "text/plain",
+    randomUUID(),
+    undefined,
+  );
   await model.insert({
     _id,
     folderId,
     name: "asset.txt",
     mimetype: "text/plain",
     size: 7,
-    storageKey: await uploadStorageBytes(
-      Buffer.from("cascade"),
-      "asset.txt",
-      "text/plain",
-      randomUUID(),
-      undefined,
-    ),
+    storageKey,
     createdBy: "test",
     visibility: "inherit",
+    isDeleting: options.isDeleting,
     mediaRevision: randomUUID(),
-    json_retiredFiles: "[]",
+    json_retiredFiles: JSON.stringify(options.retireOwnKey ? [storageKey] : []),
   });
-  return _id;
+  return { id: _id, storageKey };
 }
 
 describe("[integration] folder deletion cascade", function () {
@@ -81,7 +84,7 @@ describe("[integration] folder deletion cascade", function () {
     const folders = await folderModel.getAll();
     expect(folders.map((folder) => folder._id)).to.deep.equal(["kept"]);
     const assets = await assetModel.getAll();
-    expect(assets.map((asset) => asset._id)).to.deep.equal([keptAsset]);
+    expect(assets.map((asset) => asset._id)).to.deep.equal([keptAsset.id]);
   });
 });
 
@@ -93,26 +96,9 @@ describe("[integration] folder deletion of a file already being deleted", functi
     const folderId = await declaredFolder(tenantId, "half-deleted");
     const assets = GetModel(MediaAssetModel, tenantId);
     const live = await insertAsset(assets, folderId);
-    const storageKey = await uploadStorageBytes(
-      Buffer.from("tombstoned"),
-      "tombstoned.txt",
-      "text/plain",
-      randomUUID(),
-      undefined,
-    );
-    const tombstoned = randomUUID();
-    await assets.insert({
-      _id: tombstoned,
-      folderId,
-      name: "tombstoned.txt",
-      mimetype: "text/plain",
-      size: 10,
-      storageKey,
-      createdBy: "test",
-      visibility: "inherit",
+    const tombstoned = await insertAsset(assets, folderId, {
       isDeleting: true,
-      mediaRevision: randomUUID(),
-      json_retiredFiles: JSON.stringify([storageKey]),
+      retireOwnKey: true,
     });
 
     const deleted = await deleteFolderAction.execute(
@@ -121,8 +107,8 @@ describe("[integration] folder deletion of a file already being deleted", functi
     );
 
     expect(deleted).to.deep.include({ deletedFiles: 1, deletedFolders: 1 });
-    expect(await assets.get(live)).to.equal(undefined);
-    expect(await assets.get(tombstoned)).to.equal(undefined);
-    expect(await FileExists(storageKey)).to.equal(false);
+    expect(await assets.get(live.id)).to.equal(undefined);
+    expect(await assets.get(tombstoned.id)).to.equal(undefined);
+    expect(await FileExists(tombstoned.storageKey)).to.equal(false);
   });
 });

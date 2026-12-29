@@ -72,6 +72,8 @@ function readableError(message: string): string {
   return englishRefusal(message.slice(REFUSAL_PREFIX.length)) ?? message;
 }
 
+export const FOLDER_VISIBILITIES = ["private", "public"] as const;
+
 export const TENANT_INPUT: JsonSchema = {
   type: "string",
   maxLength: MAX_TENANT_ID_LENGTH,

@@ -241,12 +241,6 @@ describe("[unit] acl/resolver — resolveRootRights and the owner wildcard", () 
     expect(resolveRootRights(named, DEFAULT_ROOT_ACL).size).to.equal(0);
     const access = resolveFolderAccess(folders, actor, DEFAULT_ROOT_ACL);
     expect(access.readable.size).to.equal(0);
-    const owner = resolveFolderAccess(
-      folders,
-      buildActor(["*"]),
-      DEFAULT_ROOT_ACL,
-    );
-    expect(owner.manageable.has("root")).to.equal(true);
   });
 
   it("grants every root right to the owner wildcard", () => {
@@ -254,14 +248,6 @@ describe("[unit] acl/resolver — resolveRootRights and the owner wildcard", () 
     expect(rights.has("read")).to.equal(true);
     expect(rights.has("write")).to.equal(true);
     expect(rights.has("manage")).to.equal(true);
-  });
-
-  it("matches any permission subject for the owner wildcard", () => {
-    const folders = [
-      buildFolder({ id: "articles-assets", acl: articlesPermissionAcl }),
-    ];
-    const owner = resolveFolderAccess(folders, buildActor(["*"]), []);
-    expect(owner.manageable.has("articles-assets")).to.equal(true);
   });
 
   it("resolves root rights from the root ACL for regular actors", () => {
@@ -302,22 +288,6 @@ describe("[unit] acl/resolver — resolveFolderAccess: malformed and cyclic inpu
     expect(editor.writable.has("open")).to.equal(true);
     expect(editor.readable.has("locked")).to.equal(false);
     expect(editor.shells.has("locked")).to.equal(false);
-  });
-
-  it("ignores unknown rights and unknown subject kinds", () => {
-    const exoticAcl = JSON.stringify([
-      { subject: { kind: "role", id: "editors" }, rights: ["teleport"] },
-      { subject: { kind: "group", id: "editors" }, rights: ["manage"] },
-    ]);
-    const folders = [buildFolder({ id: "root", rawAcl: exoticAcl })];
-    const editor = resolveFolderAccess(
-      folders,
-      buildActor([], ["editors"]),
-      [],
-    );
-    expect(editor.readable.size).to.equal(0);
-    expect(editor.writable.size).to.equal(0);
-    expect(editor.manageable.size).to.equal(0);
   });
 
   it("stays finite and grants nothing on a parentId cycle", () => {

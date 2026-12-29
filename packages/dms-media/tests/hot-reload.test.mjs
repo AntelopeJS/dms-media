@@ -78,18 +78,13 @@ const MEDIA_ID_PATTERN = /^(media|modules\.media|settings\.media)(\.|$)/;
 const RUNTIME = Symbol.for("@antelopejs/interface-core/runtime");
 const PROXY_BRAND = Symbol.for("@antelopejs/interface-core/proxy");
 
-/**
- * @param {string} specifier
- * @param {string} bindingId
- * @param {string} folderName
- * @param {number} revision
- */
-function consumerSource(specifier, bindingId, folderName, revision) {
-  return `const { AssetType } = require("${specifier}");
+/** @param {number} revision */
+function consumerSource(revision) {
+  return `const { AssetType } = require("@antelopejs/interface-dms-media");
 
 exports.coverField = new AssetType({
   mimetypes: ["image/*"],
-  binding: { id: "${bindingId}", folderName: "${folderName}" },
+  binding: { id: "${CONSUMER_BINDING}", folderName: "${CONSUMER_FOLDER}" },
 });
 exports.construct = () => {};
 exports.start = () => {};
@@ -114,9 +109,6 @@ async function writeConsumer(folder, manifest, source) {
 }
 
 /**
- * Stands in for the npm copy a consumer installs: the manifest and the
- * `exports` target, nothing of the module itself.
- *
  * @param {string} name
  * @param {string} version
  */
@@ -340,7 +332,6 @@ function request(pathname, init = {}) {
     ...init,
     headers: {
       "content-type": "application/json",
-      "x-antelopejs-namespace": "default",
       ...init.headers,
     },
   });
@@ -393,12 +384,7 @@ async function populateProject(projectFolder, mongoUri) {
         "@antelopejs/interface-dms-media": ">=0.1.0 <1.0.0",
       },
     },
-    consumerSource(
-      "@antelopejs/interface-dms-media",
-      CONSUMER_BINDING,
-      CONSUMER_FOLDER,
-      1,
-    ),
+    consumerSource(1),
   );
   const config = projectConfig(mongoUri, storagePath);
   await fs.writeFile(
@@ -474,15 +460,7 @@ void describe("hot reload keeps dms-media's registrations with dms-media", () =>
   void it("keeps routes, pages and topics through a consumer reload", async () => {
     const consumerOwner = findEntry(CONSUMER_BINDING).owner;
     const mediaOwners = ownersOf(ownedBy(MEDIA_MODULE));
-    await fs.writeFile(
-      consumerIndex,
-      consumerSource(
-        "@antelopejs/interface-dms-media",
-        CONSUMER_BINDING,
-        CONSUMER_FOLDER,
-        2,
-      ),
-    );
+    await fs.writeFile(consumerIndex, consumerSource(2));
     await waitFor("the consumer to reload", () => {
       const binding = findEntry(CONSUMER_BINDING);
       return Boolean(binding && binding.owner !== consumerOwner);

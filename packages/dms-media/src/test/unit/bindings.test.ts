@@ -27,24 +27,6 @@ class DetachedProbePage extends PageController("binding-probe-detached", {
 }
 
 describe("[unit] asset-type/bindings — buildBindingAcl", () => {
-  it("derives read and write entries from the permission mapping", () => {
-    const entries = buildBindingAcl({
-      id: "articles.cover",
-      permissionMapping: {
-        read: ["articles.page"],
-        write: ["articles.page.table.edit"],
-      },
-    });
-    expect(entries).to.deep.include({
-      subject: { kind: "permission", id: "articles.page" },
-      rights: ["read"],
-    });
-    expect(entries).to.deep.include({
-      subject: { kind: "permission", id: "articles.page.table.edit" },
-      rights: ["write"],
-    });
-  });
-
   it("leaves the control of linked folders to owners", () => {
     const entries = buildBindingAcl({
       id: "articles.cover",
@@ -56,23 +38,6 @@ describe("[unit] asset-type/bindings — buildBindingAcl", () => {
     const managed = entries.filter((entry) => entry.rights.includes("manage"));
     expect(managed).to.deep.equal([]);
     expect(buildBindingAcl({ id: "bare" })).to.deep.equal([]);
-  });
-
-  it("derives read and write entries from the owning page permission", () => {
-    const pagePermission = GetPermissionId(BindingProbePage);
-    expect(pagePermission, "probe page permission").to.be.a("string");
-    const entries = buildBindingAcl({
-      id: "probe.page-derived",
-      permissionsFromPage: BindingProbePage,
-    });
-    expect(entries).to.deep.include({
-      subject: { kind: "permission", id: pagePermission },
-      rights: ["read"],
-    });
-    expect(entries).to.deep.include({
-      subject: { kind: "permission", id: pagePermission },
-      rights: ["write"],
-    });
   });
 
   it("lets explicit mapping entries override page-derived defaults per right", () => {

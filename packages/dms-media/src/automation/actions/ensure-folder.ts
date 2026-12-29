@@ -10,14 +10,13 @@ import {
 } from "../../services/folders";
 import { nameSchema } from "../../validation/media.schema";
 import {
+  FOLDER_VISIBILITIES,
   folderTargetFields,
   objectSchema,
   TENANT_INPUT,
   tenantIdField,
   writeAction,
 } from "./support";
-
-const FOLDER_VISIBILITIES = ["private", "public"] as const;
 
 const input = z
   .object({

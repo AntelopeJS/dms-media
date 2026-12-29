@@ -10,9 +10,6 @@ export function createClient(): AxiosInstance {
   return axios.create({
     baseURL: getBaseUrl(),
     validateStatus: () => true,
-    headers: {
-      "x-antelopejs-namespace": "default",
-    },
   });
 }
 

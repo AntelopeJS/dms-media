@@ -4,9 +4,10 @@ import sharp from "sharp";
 import { z } from "zod";
 import { configureMediaModule, type DmsMediaConfig } from "../../config";
 import { uploadAsset, uploadAssetInBatch } from "../helpers/assets";
-import { createdBody, readBody } from "../helpers/bodies";
+import { readBody } from "../helpers/bodies";
 import { snapshotConfig } from "../helpers/config";
 import { authorizedClient } from "../helpers/http";
+import { createFolder } from "../helpers/media-api";
 import { ensureOwnerSession } from "../helpers/owner";
 import { confirm, stage } from "../helpers/uploads";
 
@@ -54,12 +55,6 @@ let client: AxiosInstance;
 let folderId: string;
 let initialConfig: DmsMediaConfig;
 
-async function scratchFolder(name: string): Promise<string> {
-  const created = await client.post("/api/media/folders", { name });
-  expect(created.status).to.equal(HTTP_OK);
-  return readBody(created, createdBody).id;
-}
-
 function jpeg(): Promise<Buffer> {
   return sharp({
     create: { width: 4, height: 4, channels: 3, background: "#808080" },
@@ -106,7 +101,7 @@ function describeTypes(): void {
 function describeNames(): void {
   describe("free names", () => {
     it("keep-both-names-add-a-number: a taken name, whose own (2) is taken in another case, gets (3)", async () => {
-      const folder = await scratchFolder("Uploads journeys names");
+      const folder = await createFolder(client, "Uploads journeys names");
       try {
         await uploadAsset(
           client,
@@ -139,7 +134,7 @@ function describeBatches(): void {
   describe("recorded batches", () => {
     it("batches-are-recorded-and-listed: a listed batch with a failure keeps its folder, counts, size, refused file, finish time and a flag for attention", async () => {
       const folderName = "Uploads journeys batches";
-      const folder = await scratchFolder(folderName);
+      const folder = await createFolder(client, folderName);
       try {
         const batchId = "uploads-journeys-batch";
         await uploadAssetInBatch(client, folder, {
@@ -184,7 +179,7 @@ describe("[integration] uploads journeys — accepted types, free names and reco
     this.timeout(40_000);
     initialConfig = snapshotConfig();
     client = authorizedClient((await ensureOwnerSession()).accessToken);
-    folderId = await scratchFolder("Uploads journeys");
+    folderId = await createFolder(client, "Uploads journeys");
   });
 
   after(async () => {

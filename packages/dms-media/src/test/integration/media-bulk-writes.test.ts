@@ -2,9 +2,10 @@ import type { AxiosInstance } from "axios";
 import { expect } from "chai";
 import { z } from "zod";
 import { rawGet, uploadTextAsset } from "../helpers/assets";
-import { createdBody, readBody } from "../helpers/bodies";
+import { readBody } from "../helpers/bodies";
 import { fetchFolderNodes } from "../helpers/folders";
 import { authorizedClient } from "../helpers/http";
+import { createFolder } from "../helpers/media-api";
 import { ensureOwnerSession } from "../helpers/owner";
 
 const HTTP_OK = 200;
@@ -18,12 +19,6 @@ const ERRORS = "$dms_media.errors.";
 
 let client: AxiosInstance;
 
-async function scratchFolder(name: string): Promise<string> {
-  const created = await client.post("/api/media/folders", { name });
-  expect(created.status, name).to.equal(HTTP_OK);
-  return readBody(created, createdBody).id;
-}
-
 function unknownIds(count: number): string[] {
   return Array.from({ length: count }, (_, index) => `id-${index}`);
 }
@@ -31,8 +26,8 @@ function unknownIds(count: number): string[] {
 function describeBulkJourney(): void {
   describe("bulk writes over the whole API", () => {
     it("publishes and hides files in bulk with the anonymous link following, then deletes them", async () => {
-      const folder = await scratchFolder("Bulk journey");
-      const target = await scratchFolder("Bulk journey target");
+      const folder = await createFolder(client, "Bulk journey");
+      const target = await createFolder(client, "Bulk journey target");
       try {
         const first = await uploadTextAsset(client, folder, "a.txt");
         const second = await uploadTextAsset(client, folder, "b.txt");
@@ -87,9 +82,9 @@ function describeBulkJourney(): void {
     });
 
     it("moves only the first of two files that share a name into one folder", async () => {
-      const source = await scratchFolder("Bulk twins source");
-      const other = await scratchFolder("Bulk twins other source");
-      const target = await scratchFolder("Bulk twins target");
+      const source = await createFolder(client, "Bulk twins source");
+      const other = await createFolder(client, "Bulk twins other source");
+      const target = await createFolder(client, "Bulk twins target");
       try {
         const first = await uploadTextAsset(client, source, "twin.txt");
         const second = await uploadTextAsset(client, other, "Twin.txt");
@@ -112,7 +107,7 @@ function describeBulkJourney(): void {
     });
 
     it("takes up to 500 ids on every bulk route, refusing each unknown one, and 501 with an error key", async () => {
-      const target = await scratchFolder("Bulk cap target");
+      const target = await createFolder(client, "Bulk cap target");
       try {
         const routes = [
           { route: "move", body: { folderId: target } },
@@ -195,7 +190,7 @@ function describeStarterFolders(): void {
 
     it("refuses the names the folder route refuses: one taken in another case or Unicode form, one sent twice, one with a slash", async () => {
       const before = (await fetchFolderNodes(client)).map(({ id }) => id);
-      await scratchFolder("Été Starters");
+      await createFolder(client, "Été Starters");
       const attempts = [
         { names: ["été starters"], status: HTTP_CONFLICT },
         { names: ["Été Starters".normalize("NFD")], status: HTTP_CONFLICT },

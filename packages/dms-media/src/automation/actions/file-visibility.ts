@@ -7,6 +7,7 @@ import {
 import {
   ASSET_ID_INPUT,
   assetIdField,
+  FOLDER_VISIBILITIES,
   objectSchema,
   requireFile,
   TENANT_INPUT,
@@ -15,7 +16,6 @@ import {
 } from "./support";
 
 const ASSET_VISIBILITIES = ["inherit", "private", "public"] as const;
-const EFFECTIVE = ["private", "public"];
 
 const input = z.object({
   tenantId: tenantIdField,
@@ -51,8 +51,11 @@ export const setFileVisibilityAction = writeAction({
     assetId: { type: "string" },
     visibility: { type: "string", enum: [...ASSET_VISIBILITIES] },
     previousVisibility: { type: "string", enum: [...ASSET_VISIBILITIES] },
-    effectiveVisibility: { type: "string", enum: EFFECTIVE },
-    previousEffectiveVisibility: { type: "string", enum: EFFECTIVE },
+    effectiveVisibility: { type: "string", enum: [...FOLDER_VISIBILITIES] },
+    previousEffectiveVisibility: {
+      type: "string",
+      enum: [...FOLDER_VISIBILITIES],
+    },
     changed: {
       type: "boolean",
       description: "$dms_media.automation.set_file_visibility.outputs.changed",

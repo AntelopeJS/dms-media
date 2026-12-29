@@ -13,7 +13,7 @@ import {
   RegisterAssetBinding,
 } from "@antelopejs/interface-dms-media";
 import type { AxiosInstance } from "axios";
-import { assert, expect } from "chai";
+import { expect } from "chai";
 import {
   MediaAssetModel,
   MediaDeclarationModel,
@@ -21,6 +21,7 @@ import {
   MediaFolderModel,
 } from "../../db";
 import { ONE_PIXEL_PNG, PNG_MIMETYPE } from "../helpers/assets";
+import { failureOf } from "../helpers/automation";
 import { readBody, urlBody } from "../helpers/bodies";
 import { readFolderAcl } from "../helpers/folders";
 import { authorizedClient } from "../helpers/http";
@@ -46,16 +47,6 @@ function assets() {
   return GetModel(MediaAssetModel, DEFAULT_TENANT_ID);
 }
 
-async function rejectionOf(promise: Promise<unknown>): Promise<Error> {
-  try {
-    await promise;
-  } catch (error) {
-    assert.instanceOf(error, Error);
-    return error;
-  }
-  throw new Error("Expected the declaration to be refused");
-}
-
 let client: AxiosInstance;
 let tempDir: string;
 
@@ -65,7 +56,7 @@ function describeFolderDeclarations(): void {
       const key = "declared.self-parent";
       let timeout: ReturnType<typeof setTimeout> | undefined;
       try {
-        const error = await rejectionOf(
+        const message = await failureOf(
           Promise.race([
             EnsureMediaFolder({
               tenantId: DEFAULT_TENANT_ID,
@@ -81,7 +72,7 @@ function describeFolderDeclarations(): void {
             }),
           ]),
         );
-        expect(error.message).to.contain("cannot be its own parent");
+        expect(message).to.contain("cannot be its own parent");
         expect(
           (
             await EnsureMediaFolder({
@@ -244,7 +235,7 @@ function describeFileImports(): void {
       const asset = await assets().get(result.id);
       const bound = await folders().getByBinding(BINDING_ID);
       expect(asset?.folderId).to.equal(bound?._id);
-      const refused = await rejectionOf(
+      const refused = await failureOf(
         ImportMediaAsset({
           tenantId: DEFAULT_TENANT_ID,
           key: "declared.cover-notes",
@@ -254,7 +245,7 @@ function describeFileImports(): void {
           source: { bytes: Buffer.from("notes") },
         }),
       );
-      expect(refused.message).to.contain("only accepts image/*");
+      expect(refused).to.contain("only accepts image/*");
     });
   });
 }
@@ -268,7 +259,7 @@ function describeKeptFilesAndRefusals(): void {
         name: "lazy.txt",
         mimetype: "text/plain",
       };
-      const thrown = await rejectionOf(
+      const thrown = await failureOf(
         ImportMediaAsset({
           ...declaration,
           key: "declared.lazy-throws",
@@ -279,10 +270,10 @@ function describeKeptFilesAndRefusals(): void {
           },
         }),
       );
-      expect(thrown.message)
+      expect(thrown)
         .to.contain("declared.lazy-throws")
         .and.contain("renderer crashed");
-      const wrong = await rejectionOf(
+      const wrong = await failureOf(
         javaScript.ImportMediaAsset({
           ...declaration,
           key: "declared.lazy-wrong",
@@ -291,7 +282,7 @@ function describeKeptFilesAndRefusals(): void {
           },
         }),
       );
-      expect(wrong.message).to.contain("must return a Uint8Array");
+      expect(wrong).to.contain("must return a Uint8Array");
     });
 
     it("never changes a file declared before, nor reads its source again", async () => {
@@ -326,7 +317,7 @@ function describeKeptFilesAndRefusals(): void {
     });
 
     it("refuses an unknown folder, a refused type and an unreadable image", async () => {
-      const unknown = await rejectionOf(
+      const unknown = await failureOf(
         ImportMediaAsset({
           tenantId: DEFAULT_TENANT_ID,
           key: "declared.lost",
@@ -336,8 +327,8 @@ function describeKeptFilesAndRefusals(): void {
           source: { bytes: Buffer.from("lost") },
         }),
       );
-      expect(unknown.message).to.contain("declared.nowhere");
-      const html = await rejectionOf(
+      expect(unknown).to.contain("declared.nowhere");
+      const html = await failureOf(
         ImportMediaAsset({
           tenantId: DEFAULT_TENANT_ID,
           key: "declared.page",
@@ -347,8 +338,8 @@ function describeKeptFilesAndRefusals(): void {
           source: { bytes: Buffer.from("<p>hi</p>") },
         }),
       );
-      expect(html.message).to.contain("can't be added");
-      const broken = await rejectionOf(
+      expect(html).to.contain("can't be added");
+      const broken = await failureOf(
         ImportMediaAsset({
           tenantId: DEFAULT_TENANT_ID,
           key: "declared.broken",
@@ -358,8 +349,8 @@ function describeKeptFilesAndRefusals(): void {
           source: { bytes: Buffer.from("not a png") },
         }),
       );
-      expect(broken.message).to.contain("not a readable image");
-      const missing = await rejectionOf(
+      expect(broken).to.contain("not a readable image");
+      const missing = await failureOf(
         ImportMediaAsset({
           tenantId: DEFAULT_TENANT_ID,
           key: "declared.missing-file",
@@ -369,7 +360,7 @@ function describeKeptFilesAndRefusals(): void {
           source: { filePath: join(tempDir, "missing.txt") },
         }),
       );
-      expect(missing.message).to.contain("cannot read");
+      expect(missing).to.contain("cannot read");
     });
   });
 }
@@ -411,30 +402,28 @@ describe("[integration] media declared content — folders and files shipped as 
       mimetype: PNG_MIMETYPE,
       source: { bytes: ONE_PIXEL_PNG },
     };
-    expect(
-      (await rejectionOf(javaScript.EnsureMediaFolder(folder))).message,
-    ).to.contain("tenantId");
-    expect(
-      (await rejectionOf(javaScript.ImportMediaAsset(file))).message,
-    ).to.contain("tenantId");
+    expect(await failureOf(javaScript.EnsureMediaFolder(folder))).to.contain(
+      "tenantId",
+    );
+    expect(await failureOf(javaScript.ImportMediaAsset(file))).to.contain(
+      "tenantId",
+    );
     for (const tenantId of ["", " \t\n "]) {
       expect(
-        (await rejectionOf(EnsureMediaFolder({ ...folder, tenantId }))).message,
+        await failureOf(EnsureMediaFolder({ ...folder, tenantId })),
       ).to.contain("tenantId");
       expect(
-        (await rejectionOf(ImportMediaAsset({ ...file, tenantId }))).message,
+        await failureOf(ImportMediaAsset({ ...file, tenantId })),
       ).to.contain("tenantId");
     }
     expect(
-      (
-        await rejectionOf(
-          ImportMediaAsset({
-            ...file,
-            tenantId: "",
-            source: { filePath: join(tempDir, "does-not-exist.png") },
-          }),
-        )
-      ).message,
+      await failureOf(
+        ImportMediaAsset({
+          ...file,
+          tenantId: "",
+          source: { filePath: join(tempDir, "does-not-exist.png") },
+        }),
+      ),
       "validation precedes source reads, not only the final database write",
     ).to.contain("tenantId");
     expect({

@@ -12,12 +12,12 @@ import { MEDIA_ROUTES } from "../../library/links";
 import { uploadTextAsset } from "../helpers/assets";
 import { createdBody, readBody } from "../helpers/bodies";
 import { readFolderAcl, writeFolderAcl } from "../helpers/folders";
+import { createFolder } from "../helpers/media-api";
 import { readPageAccess } from "../helpers/pages";
 import { setRolePermissions } from "../helpers/members";
 
 import {
   assets,
-  createFolder,
   fetchTree,
   findById,
   folders,

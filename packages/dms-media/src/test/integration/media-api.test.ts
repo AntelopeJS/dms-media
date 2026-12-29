@@ -8,6 +8,7 @@ import { MediaAssetModel } from "../../db";
 import { putPresigned, rawGet, uploadAsset } from "../helpers/assets";
 import { createdBody, presignBody, readBody } from "../helpers/bodies";
 import { authorizedClient } from "../helpers/http";
+import { createFolder } from "../helpers/media-api";
 import { ensureOwnerSession } from "../helpers/owner";
 import { solidPng } from "../helpers/png";
 
@@ -17,24 +18,9 @@ const HTTP_BAD_REQUEST = 400;
 const HTTP_FOUND = 302;
 const HTTP_UNAUTHORIZED = 401;
 const READY_TIMEOUT_MS = 30_000;
-const POLL_INTERVAL_MS = 200;
 const FILE_CONTENT = "hello media library";
 const FILE_NAME = "hello.txt";
 const FILE_MIMETYPE = "text/plain";
-
-function delay(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-async function waitForMediaApi(client: AxiosInstance): Promise<void> {
-  const deadline = Date.now() + READY_TIMEOUT_MS;
-  while (Date.now() < deadline) {
-    const response = await client.get("/api/media/tree");
-    if (response.status === HTTP_OK) return;
-    await delay(POLL_INTERVAL_MS);
-  }
-  throw new Error("Timed out waiting for the media API to be ready");
-}
 
 const treeBody = z.object({
   folders: z.array(
@@ -60,7 +46,6 @@ describe("[integration] media API — owner lifecycle: folders", () => {
     this.timeout(READY_TIMEOUT_MS + 10_000);
     const session = await ensureOwnerSession();
     client = authorizedClient(session.accessToken);
-    await waitForMediaApi(client);
   });
 
   it("starts with an empty tree and full root rights for the owner", async () => {
@@ -219,12 +204,6 @@ describe("[integration] media API — owner lifecycle: teardown", () => {
   });
 });
 
-async function folderIdOf(name: string, parentId?: string): Promise<string> {
-  const created = await client.post("/api/media/folders", { name, parentId });
-  expect(created.status, name).to.equal(HTTP_OK);
-  return readBody(created, createdBody).id;
-}
-
 async function treeById() {
   const tree = await client.get("/api/media/tree");
   return new Map(
@@ -234,11 +213,11 @@ async function treeById() {
 
 describe("[integration] media API — folder changes read back", () => {
   it("shows a renamed, moved and published folder in the tree and its impact, and keeps a subfolder private", async () => {
-    const top = await folderIdOf("Tree top");
-    const target = await folderIdOf("Tree target");
+    const top = await createFolder(client, "Tree top");
+    const target = await createFolder(client, "Tree target");
     try {
-      const child = await folderIdOf("Child", top);
-      const grand = await folderIdOf("Grand", child);
+      const child = await createFolder(client, "Child", top);
+      const grand = await createFolder(client, "Grand", child);
       const png = await solidPng(4, 4);
       const inTop = await uploadAsset(client, top, "top.png", "image/png", png);
       const inChild = await uploadAsset(
@@ -291,10 +270,10 @@ describe("[integration] media API — folder changes read back", () => {
   });
 
   it("deletes a folder with its subfolders, their files and stored bytes, and leaves another folder's file serving the same bytes", async () => {
-    const doomed = await folderIdOf("Doomed");
-    const kept = await folderIdOf("Kept");
+    const doomed = await createFolder(client, "Doomed");
+    const kept = await createFolder(client, "Kept");
     try {
-      const sub = await folderIdOf("Sub", doomed);
+      const sub = await createFolder(client, "Sub", doomed);
       const bytes = await solidPng(8, 8);
       const gone = await uploadAsset(
         client,

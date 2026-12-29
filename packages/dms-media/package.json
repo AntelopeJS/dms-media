@@ -55,7 +55,6 @@
     "dev": "ajs project run -w -p playground",
     "typecheck": "pnpm --filter @antelopejs/interface-dms-media exec antelopejs-tsc && antelopejs-tsc --noEmit",
     "test": "[ -n \"$DMS_PREBUILT\" ] || pnpm run build && ajs module test . --timeout 30000",
-    "test:unit": "[ -n \"$DMS_PREBUILT\" ] || pnpm run build && DMS_MEDIA_TEST_DIR=dist/test/unit ajs module test . --timeout 30000",
     "test:integration": "[ -n \"$DMS_PREBUILT\" ] || pnpm run build && DMS_MEDIA_TEST_DIR=dist/test/integration ajs module test . --timeout 30000",
     "test:reload": "[ -n \"$DMS_PREBUILT\" ] || pnpm run build && node --test --test-force-exit tests/hot-reload.test.mjs",
     "test:frontend": "ajs dms verify-source --layer node_modules/@antelopejs/dms/frontend-vue --module frontend-vue",

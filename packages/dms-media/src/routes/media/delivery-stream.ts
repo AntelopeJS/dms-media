@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { HTTPResult, RequestContext } from "@antelopejs/interface-api";
 import { assert } from "@antelopejs/interface-api-util";
+import { Logging } from "@antelopejs/interface-core/logging";
 import { ReadFile } from "@antelopejs/interface-file-storage";
 import { PRIVATE_CACHE_CONTROL, PUBLIC_CACHE_CONTROL } from "./constants";
 import {
@@ -96,7 +97,10 @@ export async function streamStoredFile(
     return response;
   }
   const stored = await ReadFile(file.storageKey, file.storage).catch(
-    () => undefined,
+    (error: unknown) => {
+      Logging.Error(`Reading stored media '${file.storageKey}' failed:`, error);
+      return undefined;
+    },
   );
   assert(stored, HTTP_BAD_GATEWAY, "File unavailable");
   response.addHeader("Content-Length", String(stored.size));

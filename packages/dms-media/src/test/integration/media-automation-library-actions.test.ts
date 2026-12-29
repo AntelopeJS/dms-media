@@ -1,4 +1,3 @@
-import { GetModel } from "@antelopejs/interface-database-decorators";
 import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
 import type { AxiosInstance } from "axios";
 import { expect } from "chai";
@@ -16,12 +15,14 @@ import {
   bindingFolderId,
   removeAssetBinding,
 } from "../../bindings";
-import { MediaAssetModel, MediaEventModel, MediaFolderModel } from "../../db";
 import { uploadAsset, uploadTextAsset } from "../helpers/assets";
 import {
+  assets,
   capture,
   declaredFolder,
+  eventsOf,
   failureOf,
+  folders,
   newTenant,
   stepCtx,
 } from "../helpers/automation";
@@ -32,19 +33,9 @@ import { solidPng } from "../helpers/png";
 
 const TEST_TIMEOUT_MS = 30_000;
 const IMAGE_BINDING = "automation-tests.library-covers";
-const LOCKED_BINDING = "automation-tests.library-locked";
 
 let client: AxiosInstance;
 let rootId: string;
-
-const assets = (tenantId = DEFAULT_TENANT_ID) =>
-  GetModel(MediaAssetModel, tenantId);
-const folders = (tenantId = DEFAULT_TENANT_ID) =>
-  GetModel(MediaFolderModel, tenantId);
-
-async function eventsOf(assetId: string) {
-  return GetModel(MediaEventModel, DEFAULT_TENANT_ID).listByAsset(assetId);
-}
 
 function describeFileWrites(): void {
   describe("file writes", () => {
@@ -431,14 +422,12 @@ describe("[integration] media automation — library write actions", function ()
       subfolders: true,
       field: { mimetypes: ["image/*"] },
     });
-    addAssetBinding(LOCKED_BINDING, { id: LOCKED_BINDING });
     client = authorizedClient((await ensureOwnerSession()).accessToken);
     rootId = await createFolder(client, "Library actions");
   });
 
   after(() => {
     removeAssetBinding(IMAGE_BINDING);
-    removeAssetBinding(LOCKED_BINDING);
   });
 
   describeFileWrites();

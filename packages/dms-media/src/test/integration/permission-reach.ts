@@ -4,6 +4,7 @@ import { z } from "zod";
 import { configureMediaModule } from "../../config";
 import { readBody } from "../helpers/bodies";
 import { snapshotConfig } from "../helpers/config";
+import { createFolder } from "../helpers/media-api";
 import {
   aclFolder,
   assetDetailBody,
@@ -14,7 +15,6 @@ import {
   zipFolder,
 } from "../helpers/member-rights";
 import {
-  createFolder,
   folders as worldFolders,
   HTTP_FORBIDDEN,
   HTTP_OK,
