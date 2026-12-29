@@ -2,14 +2,12 @@ import { waitForHydration } from "../../chooser.mjs";
 import { uploaded } from "../../library.mjs";
 import { check, image, media, pick } from "../../media.mjs";
 import { boundFolder } from "../folders.mjs";
-import { openPicker } from "./picker-uploads.mjs";
+import { openPicker, PICKER } from "./picker-uploads.mjs";
 
 /**
  * @typedef {import("../../media.mjs").Ctx} Ctx
  * @typedef {import("../../media.mjs").Tab} Tab
  */
-
-const PICKER = { role: "dialog", name: "Choose from the library" };
 
 /**
  * The entries a multiple field lists, by their labels: the file's name, its position and, for the first, Cover.
@@ -297,7 +295,7 @@ async function saveTheProjects(ctx, tab, images) {
  * @returns {Promise<void>}
  */
 async function replaceAndRemoveTheCover(ctx, tab, images) {
-  const { two, three, sky, sea } = images;
+  const { two, three, sea } = images;
   await tab.click({ role: "button", name: "Cover", exact: true });
   await tab.click({ role: "option", name: /^ciel\.png/, within: PICKER });
   await tab.click({
@@ -340,7 +338,6 @@ async function replaceAndRemoveTheCover(ctx, tab, images) {
       pick(replaced, "cover") === sea.id,
       replaced,
     ),
-    check("not ciel.png's", pick(replaced, "cover") !== sky.id, replaced),
   ]);
   await tab.click({ role: "button", name: "Remove mer.png", exact: true });
   await ctx.verify("the field is empty again", [

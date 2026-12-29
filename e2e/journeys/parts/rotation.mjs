@@ -1,12 +1,12 @@
+import sharp from "sharp";
 import {
   createFolder,
   deliveryPath,
-  folderAssets,
   follow,
   uploaded,
 } from "../../library.mjs";
-import { check, media, pick, sharpOf, text } from "../../media.mjs";
-import { rotateOnce, settled } from "./editor-page.mjs";
+import { check, media, pick, text } from "../../media.mjs";
+import { rotateOnce, saveAsCopy, settled, turnOnce } from "./editor-page.mjs";
 
 /**
  * @typedef {import("../../media.mjs").Ctx} Ctx
@@ -49,7 +49,7 @@ async function quadrants() {
       pixels.set(colour, (y * width + x) * 3);
     }
   }
-  return sharpOf()(pixels, { raw: { width, height, channels: 3 } })
+  return sharp(pixels, { raw: { width, height, channels: 3 } })
     .png()
     .toBuffer();
 }
@@ -82,7 +82,7 @@ async function seen(ctx, path) {
   const delivered = await follow(ctx, path, { as: "admin" });
   if (!delivered.file || delivered.file.bytes.byteLength === 0)
     return { width: 0, height: 0, corners: "" };
-  const { data, info } = await sharpOf()(delivered.file.bytes)
+  const { data, info } = await sharp(delivered.file.bytes)
     .removeAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
@@ -235,40 +235,6 @@ const aSavedRotationTurnsEverySizeClockwise = {
   },
 };
 
-/**
- * Clicks a rotate button until the editor lists the turn as a pending change: the page renders on the server and a
- * click before it hydrates does nothing.
- *
- * @param {import("../../media.mjs").Tab} tab The editor tab
- * @param {string} button The button's name
- * @param {RegExp} pending The pending change it adds
- * @returns {Promise<boolean>} Whether the turn is pending
- */
-async function turnOnce(tab, button, pending) {
-  await tab.page
-    .getByRole("button", { name: button })
-    .waitFor({ timeout: 30_000 })
-    .catch(() => undefined);
-  for (let attempt = 0; attempt < 10; attempt += 1) {
-    await tab.page
-      .getByRole("button", { name: button })
-      .click()
-      .catch(() => undefined);
-    if (
-      await tab.page
-        .getByText(pending)
-        .first()
-        .isVisible({ timeout: 1500 })
-        .catch(() => false)
-    ) {
-      await tab.page.waitForTimeout(1000);
-      return true;
-    }
-    await tab.page.waitForTimeout(1500);
-  }
-  return false;
-}
-
 /** @type {{ id: string, title: string, entryPoint: string, run: (ctx: Ctx) => Promise<void> }} */
 const theEditorsRotateButtonsSaveTheTurnTheyName = {
   id: "the-editors-rotate-buttons-save-the-turn-they-name",
@@ -309,19 +275,10 @@ const theEditorsRotateButtonsSaveTheTurnTheyName = {
     ]);
     await tab.goto(`/modules/media/editor?asset=${left.id}`);
     const pendingLeft = await turnOnce(tab, "Rotate left", /Rotate 270°/);
-    await tab.click({ role: "button", name: "Save as copy" });
-    let listed = await folderAssets(ctx, folder.id);
-    for (
-      let attempt = 0;
-      attempt < 20 && listed.assets.length < 3;
-      attempt += 1
-    ) {
-      await tab.page.waitForTimeout(500);
-      listed = await folderAssets(ctx, folder.id);
-    }
-    const copy = listed.assets.find(
-      (asset) => ![right.id, left.id].includes(text(asset, "id")),
-    );
+    const { copy, assets } = await saveAsCopy(ctx, tab, folder.id, [
+      right.id,
+      left.id,
+    ]);
     const copied = copy
       ? await allSizes(
           ctx,
@@ -335,7 +292,7 @@ const theEditorsRotateButtonsSaveTheTurnTheyName = {
       check(
         "a copy was added beside the source",
         copy !== undefined && deliveryPath(copy) !== "",
-        listed.assets.length,
+        assets.length,
       ),
       ...(copied
         ? showTurn("the copy", copied, QUARTER_COUNTER_CLOCKWISE, {

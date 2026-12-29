@@ -2,8 +2,8 @@ import { openFilePicker } from "../../chooser.mjs";
 import { declareFolder, member, tree, withConfig } from "../../library.mjs";
 import { check, fixture, image, media, pick, text } from "../../media.mjs";
 import { boundFolder } from "../folders.mjs";
-import { dragFile, landed } from "./picker-files.mjs";
-import { openPicker } from "./picker-uploads.mjs";
+import { dragFile, landed, registerReadOnlyProjects } from "./picker-files.mjs";
+import { openPicker, PICKER } from "./picker-uploads.mjs";
 
 /** @typedef {import("../../media.mjs").Ctx} Ctx */
 
@@ -15,19 +15,7 @@ const aPickersDestinationDialogOffersOnlyItsScope = {
   entryPoint:
     "/e2e-fields, Projects picker bound read-only, writable Chantier Sud inside and Ailleurs outside, Upload",
   async run(/** @type {Ctx} */ ctx) {
-    await fixture(
-      ctx,
-      "RegisterAssetBinding verify.projects read-only",
-      "POST",
-      "/binding",
-      {
-        id: "verify.projects",
-        folderName: "Verify projects",
-        subfolders: true,
-        permissionMapping: { write: [] },
-        permissionsFromPage: "fields",
-      },
-    );
+    await registerReadOnlyProjects(ctx);
     const projects = await boundFolder(ctx, "verify.projects");
     const declared = await declareFolder(ctx, {
       key: ctx.unique("verify.sud"),
@@ -68,9 +56,7 @@ const aPickersDestinationDialogOffersOnlyItsScope = {
         { timeoutMs: 10_000 },
       ),
     ]);
-    const pickerDialog = tab.page.getByRole("dialog", {
-      name: "Choose from the library",
-    });
+    const pickerDialog = tab.page.getByRole("dialog", { name: PICKER.name });
     await pickerDialog
       .getByRole("button", { name: "Upload", exact: true })
       .click({ timeout: 10_000 })
@@ -144,19 +130,7 @@ const aPickerWithNothingWritableInScopeOffersNoUpload = {
   entryPoint:
     "/e2e-fields, Projects picker bound read-only, read-only Lecture inside, writable Ailleurs outside, Upload and a drop",
   async run(/** @type {Ctx} */ ctx) {
-    await fixture(
-      ctx,
-      "RegisterAssetBinding verify.projects read-only",
-      "POST",
-      "/binding",
-      {
-        id: "verify.projects",
-        folderName: "Verify projects",
-        subfolders: true,
-        permissionMapping: { write: [] },
-        permissionsFromPage: "fields",
-      },
-    );
+    await registerReadOnlyProjects(ctx);
     await boundFolder(ctx, "verify.projects");
     await declareFolder(ctx, {
       key: ctx.unique("verify.lecture"),
@@ -178,9 +152,7 @@ const aPickerWithNothingWritableInScopeOffersNoUpload = {
     await tab.signIn("impasse");
     await tab.goto("/e2e-fields");
     const opened = await openPicker(tab, "Projects");
-    const pickerDialog = tab.page.getByRole("dialog", {
-      name: "Choose from the library",
-    });
+    const pickerDialog = tab.page.getByRole("dialog", { name: PICKER.name });
     const shown = await tab.visible(
       { role: "heading", name: "Verify projects", level: 2 },
       { timeoutMs: 10_000 },
@@ -235,19 +207,7 @@ const rootWriteAloneOffersNoUploadInAnUnscopedPicker = {
       ctx,
       { VERIFY_MEDIA_ROOT_ACL: "permission:verify.root:write" },
       async () => {
-        await fixture(
-          ctx,
-          "RegisterAssetBinding verify.projects read-only",
-          "POST",
-          "/binding",
-          {
-            id: "verify.projects",
-            folderName: "Verify projects",
-            subfolders: true,
-            permissionMapping: { write: [] },
-            permissionsFromPage: "fields",
-          },
-        );
+        await registerReadOnlyProjects(ctx);
         await fixture(
           ctx,
           "RegisterAssetBinding verify.cover read-only",
@@ -282,7 +242,7 @@ const rootWriteAloneOffersNoUploadInAnUnscopedPicker = {
         await tab.goto("/e2e-fields");
         const opened = await openPicker(tab, "Attachment");
         const pickerDialog = tab.page.getByRole("dialog", {
-          name: "Choose from the library",
+          name: PICKER.name,
         });
         await tab.page.waitForTimeout(3000);
         const uploadButtons = await pickerDialog

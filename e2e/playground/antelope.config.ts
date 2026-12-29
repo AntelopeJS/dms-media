@@ -15,18 +15,7 @@ function storageBaseUrl(): string {
   return "${@api.API_PUBLIC_BASE_URL}";
 }
 
-type PresetFit = "cover" | "contain" | "inside";
-type PresetFormat = "webp" | "jpeg" | "png" | "avif";
 type AclRight = "read" | "write" | "manage";
-
-interface PresetConfig {
-  id: string;
-  width?: number;
-  height?: number;
-  fit?: PresetFit;
-  format?: PresetFormat;
-  quality?: number;
-}
 
 interface AclEntryConfig {
   subject: { kind: "permission" | "role"; id: string };
@@ -36,41 +25,17 @@ interface AclEntryConfig {
 interface MediaConfig {
   storage?: string;
   rootAcl?: AclEntryConfig[];
-  allowedMimetypes?: string[];
   storageQuotaBytes?: number;
-  publicBaseUrl?: string;
-  presets?: PresetConfig[];
   privateLinkSeconds?: number;
 }
 
-const FITS: readonly PresetFit[] = ["cover", "contain", "inside"];
-const FORMATS: readonly PresetFormat[] = ["webp", "jpeg", "png", "avif"];
 const RIGHTS: readonly AclRight[] = ["read", "write", "manage"];
-
-function numberOrUndefined(text: string | undefined): number | undefined {
-  return text === undefined || text === "" ? undefined : Number(text);
-}
 
 function pickFrom<T extends string>(
   values: readonly T[],
   text: string | undefined,
 ): T | undefined {
   return values.find((value) => value === text);
-}
-
-/** `id:width:height:fit:format:quality`, presets separated by `;`, empty fields left out. */
-function parsePresets(text: string): PresetConfig[] {
-  return text.split(";").map((spec) => {
-    const [id = "", width, height, fit, format, quality] = spec.split(":");
-    return {
-      id,
-      width: numberOrUndefined(width),
-      height: numberOrUndefined(height),
-      fit: pickFrom(FITS, fit),
-      format: pickFrom(FORMATS, format),
-      quality: numberOrUndefined(quality),
-    };
-  });
 }
 
 /** `permission:<id>:read|write` or `role:<id>:manage`, entries separated by `;`. */
@@ -97,14 +62,8 @@ function mediaConfig(): MediaConfig {
   if (env.VERIFY_MEDIA_STORAGE) config.storage = env.VERIFY_MEDIA_STORAGE;
   if (env.VERIFY_MEDIA_ROOT_ACL)
     config.rootAcl = parseAcl(env.VERIFY_MEDIA_ROOT_ACL);
-  if (env.VERIFY_MEDIA_MIMETYPES)
-    config.allowedMimetypes = env.VERIFY_MEDIA_MIMETYPES.split(",");
   if (env.VERIFY_MEDIA_QUOTA)
     config.storageQuotaBytes = Number(env.VERIFY_MEDIA_QUOTA);
-  if (env.VERIFY_MEDIA_PUBLIC_BASE_URL)
-    config.publicBaseUrl = env.VERIFY_MEDIA_PUBLIC_BASE_URL;
-  if (env.VERIFY_MEDIA_PRESETS)
-    config.presets = parsePresets(env.VERIFY_MEDIA_PRESETS);
   if (env.VERIFY_MEDIA_PRIVATE_LINK_SECONDS)
     config.privateLinkSeconds = Number(env.VERIFY_MEDIA_PRIVATE_LINK_SECONDS);
   return config;
@@ -218,10 +177,9 @@ export default defineConfig({
         servers: [{ protocol: "http", port: preferredApiPort }],
         publicBaseUrl: process.env.DMS_CLIENT_BASE_URL,
         cors: {
-          allowedOrigins:
-            process.env.VERIFY_MEDIA_NO_CORS === "1"
-              ? ["https://elsewhere.example.org"]
-              : [process.env.DMS_CLIENT_BASE_URL ?? "http://localhost:3001"],
+          allowedOrigins: [
+            process.env.DMS_CLIENT_BASE_URL ?? "http://localhost:3001",
+          ],
         },
       },
     },

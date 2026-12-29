@@ -1,5 +1,5 @@
-import { createFolder, folderAssets, uploaded } from "../../library.mjs";
-import { check, image, media, pick, SVG } from "../../media.mjs";
+import { createFolder, uploaded, waitForFolderAssets } from "../../library.mjs";
+import { check, image, media, pick, poll, SVG, text } from "../../media.mjs";
 
 /**
  * @typedef {import("../../media.mjs").Ctx} Ctx
@@ -7,26 +7,23 @@ import { check, image, media, pick, SVG } from "../../media.mjs";
  */
 
 /**
- * Reads a file until it shows the given size, for a save the page sends a moment after the click.
+ * Reads a file until it shows the given state, for a save the page sends a moment after the click.
  *
  * @param {Ctx} ctx The journey
  * @param {string} id The file
  * @param {(asset: unknown) => boolean} accept Whether the file shows the change
  * @returns {Promise<unknown>} The last read
  */
-export async function settled(ctx, id, accept) {
-  let asset = pick(
-    (await media(ctx, "read the file", "GET", `/assets/${id}`)).body,
-    "asset",
+export function settled(ctx, id, accept) {
+  return poll(
+    async () =>
+      pick(
+        (await media(ctx, "read the file", "GET", `/assets/${id}`)).body,
+        "asset",
+      ),
+    accept,
+    { attempts: 20, delayMs: 500 },
   );
-  for (let attempt = 0; attempt < 20 && !accept(asset); attempt += 1) {
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    asset = pick(
-      (await media(ctx, "read the file again", "GET", `/assets/${id}`)).body,
-      "asset",
-    );
-  }
-  return asset;
 }
 
 /**
@@ -42,25 +39,27 @@ export async function field(tab, name) {
 }
 
 /**
- * Rotates right once the editor has hydrated: the page renders on the server and a click before hydration does
- * nothing, so the click is repeated until the rotation shows under Pending changes.
+ * Clicks a rotate button until the editor lists the turn as a pending change: the page renders on the server and a
+ * click before it hydrates does nothing.
  *
  * @param {Tab} tab The editor tab
- * @returns {Promise<boolean>} Whether the rotation is pending
+ * @param {string} button The button's name
+ * @param {RegExp} pending The pending change it adds
+ * @returns {Promise<boolean>} Whether the turn is pending
  */
-export async function rotateOnce(tab) {
+export async function turnOnce(tab, button, pending) {
   await tab.page
-    .getByRole("button", { name: "Rotate right" })
+    .getByRole("button", { name: button })
     .waitFor({ timeout: 30_000 })
     .catch(() => undefined);
   for (let attempt = 0; attempt < 10; attempt += 1) {
     await tab.page
-      .getByRole("button", { name: "Rotate right" })
+      .getByRole("button", { name: button })
       .click()
       .catch(() => undefined);
     if (
       await tab.page
-        .getByText(/Rotate 90°/)
+        .getByText(pending)
         .first()
         .isVisible({ timeout: 1500 })
         .catch(() => false)
@@ -71,6 +70,69 @@ export async function rotateOnce(tab) {
     await tab.page.waitForTimeout(1500);
   }
   return false;
+}
+
+/**
+ * Rotates right once the editor has hydrated: the page renders on the server and a click before hydration does
+ * nothing, so the click is repeated until the rotation shows under Pending changes.
+ *
+ * @param {Tab} tab The editor tab
+ * @returns {Promise<boolean>} Whether the rotation is pending
+ */
+export function rotateOnce(tab) {
+  return turnOnce(tab, "Rotate right", /Rotate 90°/);
+}
+
+/**
+ * Creates a folder, uploads a PNG, signs in and opens the image editor hydrated with no pending turn.
+ *
+ * @param {Ctx} ctx The journey
+ * @param {{ folder: string, name: string, width?: number, height?: number, viewport?: { width: number, height: number } }} options Scene options
+ * @returns {Promise<{ folder: UploadFolder, file: UploadedFile, tab: Tab }>} The folder, file and editor tab
+ */
+export async function openHydratedEditor(ctx, options) {
+  const folder = await createFolder(ctx, ctx.unique(options.folder));
+  const file = await uploaded(ctx, {
+    folderId: folder.id,
+    name: options.name,
+    mimetype: "image/png",
+    bytes: await image(ctx, {
+      width: options.width ?? 400,
+      height: options.height ?? 200,
+    }),
+  });
+  const tab = await ctx.tab();
+  await tab.signIn("admin");
+  if (options.viewport) await tab.page.setViewportSize(options.viewport);
+  await tab.goto(`/modules/media/editor?asset=${file.id}`);
+  await rotateOnce(tab);
+  await tab.click({ role: "button", name: "Rotate left" });
+  await tab.page.waitForTimeout(800);
+  return { folder, file, tab };
+}
+
+/**
+ * Clicks Save as copy, waits until a new asset appears in the folder, and returns the copy and listing.
+ *
+ * @param {Ctx} ctx The journey
+ * @param {Tab} tab The editor tab
+ * @param {string} folderId The folder holding the source
+ * @param {string[]} existingIds Asset ids already in the folder before the copy
+ * @returns {Promise<{ copy: import("../../media.mjs").Row | undefined, assets: import("../../media.mjs").Row[] }>} The new copy and folder listing
+ */
+export async function saveAsCopy(ctx, tab, folderId, existingIds) {
+  await tab.click({ role: "button", name: "Save as copy" });
+  const expected = existingIds.length + 1;
+  const listed = await waitForFolderAssets(
+    ctx,
+    folderId,
+    (assets) => assets.length >= expected,
+    { attempts: 20, delayMs: 500 },
+  );
+  const copy = listed.assets.find(
+    (asset) => !existingIds.includes(text(asset, "id")),
+  );
+  return { copy, assets: listed.assets };
 }
 
 /**
@@ -250,25 +312,15 @@ async function verifySaveAndRevert(ctx, tab, file) {
 async function verifySaveAsCopy(ctx, tab, folder, file) {
   await tab.goto(`/modules/media/editor?asset=${file.id}`);
   await rotateOnce(tab);
-  await tab.click({ role: "button", name: "Save as copy" });
-  let listed = await folderAssets(ctx, folder.id);
-  for (
-    let attempt = 0;
-    attempt < 20 && listed.assets.length < 2;
-    attempt += 1
-  ) {
-    await tab.page.waitForTimeout(500);
-    listed = await folderAssets(ctx, folder.id);
-  }
+  const { copy, assets } = await saveAsCopy(ctx, tab, folder.id, [file.id]);
   const source = await settled(ctx, file.id, () => true);
-  const copy = listed.assets.find((asset) => pick(asset, "id") !== file.id);
   await ctx.verify("Save as copy", [
     check(
       "the rotated copy in the same folder",
       pick(copy, "width") === 200 &&
         pick(copy, "height") === 400 &&
         pick(copy, "folderId") === folder.id,
-      listed.assets,
+      assets,
     ),
     check(
       "the source untouched",
@@ -324,19 +376,10 @@ const theCropFrameFollowsTheArrowKeys = {
     "Shift with an arrow key resizes the crop frame and an arrow key moves it, and Save as copy applies that crop",
   entryPoint: "/modules/media/editor?asset=<id>, crop frame keys",
   async run(/** @type {Ctx} */ ctx) {
-    const folder = await createFolder(ctx, ctx.unique("Frame"));
-    const file = await uploaded(ctx, {
-      folderId: folder.id,
+    const { folder, file, tab } = await openHydratedEditor(ctx, {
+      folder: "Frame",
       name: "cadre.png",
-      mimetype: "image/png",
-      bytes: await image(ctx, { width: 400, height: 200 }),
     });
-    const tab = await ctx.tab();
-    await tab.signIn("admin");
-    await tab.goto(`/modules/media/editor?asset=${file.id}`);
-    await rotateOnce(tab);
-    await tab.click({ role: "button", name: "Rotate left" });
-    await tab.page.waitForTimeout(800);
     const frame = tab.page.getByRole("group", { name: "Crop area" });
     const before = { x: await field(tab, "X"), w: await field(tab, "W") };
     for (let step = 0; step < 3; step += 1)
@@ -358,17 +401,7 @@ const theCropFrameFollowsTheArrowKeys = {
         [resized, moved],
       ),
     ]);
-    await tab.click({ role: "button", name: "Save as copy" });
-    let listed = await folderAssets(ctx, folder.id);
-    for (
-      let attempt = 0;
-      attempt < 20 && listed.assets.length < 2;
-      attempt += 1
-    ) {
-      await tab.page.waitForTimeout(500);
-      listed = await folderAssets(ctx, folder.id);
-    }
-    const copy = listed.assets.find((asset) => pick(asset, "id") !== file.id);
+    const { copy } = await saveAsCopy(ctx, tab, folder.id, [file.id]);
     await ctx.verify("the copy has the frame", [
       check(
         "Save as copy applies the crop",
@@ -386,19 +419,10 @@ const aTypedCropIsAPendingChange = {
     "a crop typed in the W field is a pending change that Save as copy applies",
   entryPoint: "/modules/media/editor?asset=<id>, crop fields",
   async run(/** @type {Ctx} */ ctx) {
-    const folder = await createFolder(ctx, ctx.unique("Typed"));
-    const file = await uploaded(ctx, {
-      folderId: folder.id,
+    const { folder, file, tab } = await openHydratedEditor(ctx, {
+      folder: "Typed",
       name: "saisie.png",
-      mimetype: "image/png",
-      bytes: await image(ctx, { width: 400, height: 200 }),
     });
-    const tab = await ctx.tab();
-    await tab.signIn("admin");
-    await tab.goto(`/modules/media/editor?asset=${file.id}`);
-    await rotateOnce(tab);
-    await tab.click({ role: "button", name: "Rotate left" });
-    await tab.page.waitForTimeout(800);
     await tab.fill({ role: "spinbutton", name: "W" }, "100");
     await tab.press("Enter");
     await tab.page.waitForTimeout(800);
@@ -407,17 +431,7 @@ const aTypedCropIsAPendingChange = {
       .first()
       .isVisible()
       .catch(() => false));
-    await tab.click({ role: "button", name: "Save as copy" });
-    let listed = await folderAssets(ctx, folder.id);
-    for (
-      let attempt = 0;
-      attempt < 20 && listed.assets.length < 2;
-      attempt += 1
-    ) {
-      await tab.page.waitForTimeout(500);
-      listed = await folderAssets(ctx, folder.id);
-    }
-    const copy = listed.assets.find((asset) => pick(asset, "id") !== file.id);
+    const { copy } = await saveAsCopy(ctx, tab, folder.id, [file.id]);
     await ctx.verify("the typed crop counts", [
       check("a typed width is a pending change", pending, pending),
       check(

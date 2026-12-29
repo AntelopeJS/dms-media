@@ -1,13 +1,15 @@
 import { openFilePicker } from "../../chooser.mjs";
 import { createFolder, declareFolder, member } from "../../library.mjs";
-import { check, fixture, image, text } from "../../media.mjs";
+import { check, image, text } from "../../media.mjs";
 import { boundFolder } from "../folders.mjs";
-import { dragFile, landed } from "./picker-files.mjs";
+import { dragFile, landed, registerReadOnlyProjects } from "./picker-files.mjs";
 
 /**
  * @typedef {import("../../media.mjs").Ctx} Ctx
  * @typedef {import("../../media.mjs").Tab} Tab
  */
+
+export const PICKER = { role: "dialog", name: "Choose from the library" };
 
 /**
  * Opens a field's picker, clicking again while the page hydrates.
@@ -24,7 +26,7 @@ export async function openPicker(tab, field) {
       .catch(() => undefined);
     if (
       await tab.page
-        .getByRole("dialog", { name: "Choose from the library" })
+        .getByRole("dialog", { name: PICKER.name })
         .isVisible()
         .catch(() => false)
     )
@@ -32,6 +34,25 @@ export async function openPicker(tab, field) {
     await new Promise((resolve) => setTimeout(resolve, 1500));
   }
   return false;
+}
+
+/**
+ * Clicks the picker dialog's Upload button to open the browser file chooser.
+ *
+ * @param {Tab} tab The tab
+ * @param {import("playwright-core").Locator} pickerDialog The open picker dialog
+ * @returns {ReturnType<typeof openFilePicker>} The opened file picker
+ */
+function openPickerUpload(tab, pickerDialog) {
+  return openFilePicker(
+    tab,
+    () =>
+      pickerDialog
+        .getByRole("button", { name: "Upload", exact: true })
+        .click({ timeout: 10_000 })
+        .catch(() => undefined),
+    20_000,
+  );
 }
 
 /** @type {{ id: string, title: string, entryPoint: string, run: (ctx: Ctx) => Promise<void> }} */
@@ -53,9 +74,7 @@ const thePickersUploadTargetsTheLinkedFolder = {
     await ctx.verify("the picker opens", [
       check("the dialog", projectsOpened, projectsOpened),
     ]);
-    const pickerDialog = tab.page.getByRole("dialog", {
-      name: "Choose from the library",
-    });
+    const pickerDialog = tab.page.getByRole("dialog", { name: PICKER.name });
     await pickerDialog
       .getByRole("button", { name: /^Chantier Nord/ })
       .dblclick({ timeout: 10_000 })
@@ -64,15 +83,7 @@ const thePickersUploadTargetsTheLinkedFolder = {
       { role: "heading", name: "Chantier Nord", level: 2 },
       { timeoutMs: 10_000 },
     );
-    const fromPicker = await openFilePicker(
-      tab,
-      () =>
-        pickerDialog
-          .getByRole("button", { name: "Upload", exact: true })
-          .click({ timeout: 10_000 })
-          .catch(() => undefined),
-      20_000,
-    );
+    const fromPicker = await openPickerUpload(tab, pickerDialog);
     await fromPicker.choose([
       {
         name: "depuis-le-picker.png",
@@ -150,19 +161,7 @@ const aReadOnlyLinkedFolderUploadsIntoTheWritableFolderShown = {
   entryPoint:
     "/e2e-fields, Projects picker bound read-only, writable Chantier Sud, a drop and Upload",
   async run(/** @type {Ctx} */ ctx) {
-    await fixture(
-      ctx,
-      "RegisterAssetBinding verify.projects read-only",
-      "POST",
-      "/binding",
-      {
-        id: "verify.projects",
-        folderName: "Verify projects",
-        subfolders: true,
-        permissionMapping: { write: [] },
-        permissionsFromPage: "fields",
-      },
-    );
+    await registerReadOnlyProjects(ctx);
     const projects = await boundFolder(ctx, "verify.projects");
     const declared = await declareFolder(ctx, {
       key: ctx.unique("verify.sud"),
@@ -182,9 +181,7 @@ const aReadOnlyLinkedFolderUploadsIntoTheWritableFolderShown = {
     await tab.goto("/e2e-fields");
     const opened = await openPicker(tab, "Projects");
     await ctx.verify("the picker opens", [check("the dialog", opened, opened)]);
-    const pickerDialog = tab.page.getByRole("dialog", {
-      name: "Choose from the library",
-    });
+    const pickerDialog = tab.page.getByRole("dialog", { name: PICKER.name });
     await pickerDialog
       .getByRole("button", { name: /^Chantier Sud/ })
       .dblclick({ timeout: 10_000 })
@@ -230,15 +227,7 @@ const aReadOnlyLinkedFolderUploadsIntoTheWritableFolderShown = {
         ),
       ],
     );
-    const fromPicker = await openFilePicker(
-      tab,
-      () =>
-        pickerDialog
-          .getByRole("button", { name: "Upload", exact: true })
-          .click({ timeout: 10_000 })
-          .catch(() => undefined),
-      20_000,
-    );
+    const fromPicker = await openPickerUpload(tab, pickerDialog);
     await fromPicker.choose([
       {
         name: "lecteur-bouton.png",

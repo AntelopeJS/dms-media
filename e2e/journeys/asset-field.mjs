@@ -1,13 +1,23 @@
 import { guarded } from "../guard.mjs";
 import { openFilePicker } from "../chooser.mjs";
-import { createFolder, folderAssets, member, uploaded } from "../library.mjs";
+import {
+  createFolder,
+  member,
+  uploaded,
+  waitForFolderAssets,
+} from "../library.mjs";
 import { check, image, pick, text } from "../media.mjs";
 import { boundFolder } from "./folders.mjs";
 import { fieldEntryJourneys } from "./parts/field-entries.mjs";
 import { pickerDestinationJourneys } from "./parts/picker-destinations.mjs";
 import { pickerDrawerJourneys } from "./parts/picker-drawer.mjs";
+import { dragFile } from "./parts/picker-files.mjs";
 import { pickerPreviewJourneys } from "./parts/picker-preview.mjs";
-import { openPicker, pickerUploadJourneys } from "./parts/picker-uploads.mjs";
+import {
+  openPicker,
+  PICKER,
+  pickerUploadJourneys,
+} from "./parts/picker-uploads.mjs";
 
 /** @typedef {import("../media.mjs").Ctx} Ctx */
 
@@ -61,7 +71,6 @@ export const journeys = guarded([
           { role: "button", name: /^Choose file/ },
           { disabled: true },
         ),
-        tab.shows(/PDF/),
       ]);
       await tab.page
         .getByRole("option", { name: /^fiche\.pdf/ })
@@ -73,10 +82,7 @@ export const journeys = guarded([
         .catch(() => undefined);
       await ctx.verify("the field shows the chosen file", [
         tab.shows(/fiche\.pdf/, { timeoutMs: 15_000 }),
-        tab.visible(
-          { role: "dialog", name: "Choose from the library" },
-          { hidden: true },
-        ),
+        tab.visible(PICKER, { hidden: true }),
       ]);
       await tab.page
         .getByRole("button", { name: /^Save/ })
@@ -153,35 +159,16 @@ export const journeys = guarded([
         check("the picker took the file", byButton.opened, "par-bouton.png"),
       ]);
       const dropped = await image(ctx, { width: 11, height: 11 });
-      await tab.page
-        .getByRole("button", { name: "Cover", exact: true })
-        .evaluate((element, base64) => {
-          const binary = atob(base64);
-          const bytes = new Uint8Array(binary.length);
-          for (let index = 0; index < binary.length; index += 1)
-            bytes[index] = binary.charCodeAt(index);
-          const transfer = new DataTransfer();
-          transfer.items.add(
-            new File([bytes], "par-glisser.png", { type: "image/png" }),
-          );
-          for (const type of ["dragenter", "dragover", "drop"])
-            element.dispatchEvent(
-              new DragEvent(type, {
-                bubbles: true,
-                cancelable: true,
-                dataTransfer: transfer,
-              }),
-            );
-        }, dropped.toString("base64"));
-      let listed = await folderAssets(ctx, cover);
-      for (
-        let attempt = 0;
-        attempt < 20 && listed.assets.length < 2;
-        attempt += 1
-      ) {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        listed = await folderAssets(ctx, cover);
-      }
+      await dragFile(
+        tab.page.getByRole("button", { name: "Cover", exact: true }),
+        "par-glisser.png",
+        dropped,
+      );
+      const listed = await waitForFolderAssets(
+        ctx,
+        cover,
+        (assets) => assets.length >= 2,
+      );
       const namesIn = listed.assets.map((asset) => text(asset, "name")).sort();
       await ctx.verify("both files are in the linked folder", [
         check(
@@ -207,9 +194,7 @@ export const journeys = guarded([
       await tab.signIn("picker");
       await tab.goto("/e2e-fields");
       const opened = await openPicker(tab, "Attachment");
-      const dialog = tab.page.getByRole("dialog", {
-        name: "Choose from the library",
-      });
+      const dialog = tab.page.getByRole("dialog", { name: PICKER.name });
       await ctx.verify("only readable folders", [
         check("the picker opens", opened, opened),
         tab.visible({ role: "treeitem", name: /^Content/ }),

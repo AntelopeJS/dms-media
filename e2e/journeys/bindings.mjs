@@ -39,25 +39,6 @@ export async function probeRights(ctx, folderId, as) {
   return { read: listed.status === 200, write: presign.status === 200 };
 }
 
-/**
- * @param {{ read: boolean, write: boolean }} got The rights observed
- * @param {string} wanted `none`, `read` or `write`
- * @param {string} label Who, where
- * @returns {import("../media.mjs").Check} The check
- */
-export function hasRights(got, wanted, label) {
-  const expected = {
-    none: { read: false, write: false },
-    read: { read: true, write: false },
-    write: { read: true, write: true },
-  }[wanted];
-  return check(
-    `${label}: ${wanted}`,
-    got.read === expected?.read && got.write === expected?.write,
-    got,
-  );
-}
-
 /** Folder bindings: the folders asset fields upload into, provisioned per tenant under Content. */
 export const journeys = guarded([
   {

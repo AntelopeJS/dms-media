@@ -1,7 +1,16 @@
 import { waitForHydration } from "../../chooser.mjs";
 import { readFileSync } from "node:fs";
 import { createFolder, deliveryPath, uploaded } from "../../library.mjs";
-import { check, image, media, pick, sha256 } from "../../media.mjs";
+import {
+  check,
+  grantClipboard,
+  image,
+  pick,
+  readClipboard,
+  sha256,
+  waitForDownload,
+} from "../../media.mjs";
+import { settled } from "./editor-page.mjs";
 
 /**
  * @typedef {import("../../media.mjs").Ctx} Ctx
@@ -25,6 +34,20 @@ export async function clickUntil(tab, button, opened) {
     }
   }
   return false;
+}
+
+/**
+ * Clicks a copy button until the clipboard holds a `/media/` link, and returns whether it did and the link.
+ *
+ * @param {Tab} tab The tab
+ * @param {import("playwright-core").Locator} button The copy button
+ * @returns {Promise<{ copied: boolean, text: string }>} Whether a media link was copied and the clipboard text
+ */
+async function copyMediaLink(tab, button) {
+  const copied = await clickUntil(tab, button, async () =>
+    (await readClipboard(tab)).includes("/media/"),
+  );
+  return { copied, text: await readClipboard(tab) };
 }
 
 /** @type {{ id: string, title: string, entryPoint: string, run: (ctx: Ctx) => Promise<void> }} */
@@ -55,11 +78,7 @@ const theFilePageHeaderStepsThroughTheFolder = {
       bytes: Buffer.from("%PDF-1.4\n%%EOF\n"),
     });
     const tab = await ctx.tab();
-    await tab.page
-      .context()
-      .grantPermissions(["clipboard-read", "clipboard-write"], {
-        origin: ctx.state.webUrl,
-      });
+    await grantClipboard(ctx, tab);
     await tab.signIn("admin");
     await tab.goto(`/modules/media/file?asset=${b.id}`);
     await ctx.verify("the header", [
@@ -103,25 +122,13 @@ const theFilePageHeaderStepsThroughTheFolder = {
       { role: "button", name: "Copy link" },
       { timeoutMs: 20_000 },
     );
-    const copied = await clickUntil(
+    const { copied, text: clipboard } = await copyMediaLink(
       tab,
       tab.page.getByRole("button", { name: "Copy link" }),
-      async () =>
-        (
-          await tab.page
-            .evaluate(() => navigator.clipboard.readText())
-            .catch(() => "")
-        ).includes("/media/"),
     );
-    const clipboard = await tab.page
-      .evaluate(() => navigator.clipboard.readText())
-      .catch(() => "");
-    const download = tab.page
-      .waitForEvent("download", { timeout: 30_000 })
-      .catch(() => null);
-    await tab.page.getByRole("button", { name: "Download" }).click();
-    const saved = await download;
-    const savedPath = saved ? await saved.path() : null;
+    const { path: savedPath } = await waitForDownload(tab, () =>
+      tab.page.getByRole("button", { name: "Download" }).click(),
+    );
     await ctx.verify("Copy link and Download", [
       check(
         "Copy link copies the stable link on the public origin",
@@ -155,11 +162,7 @@ const theFileTabsEditAndShowTheFile = {
       bytes: await image(ctx, { width: 30, height: 20 }),
     });
     const tab = await ctx.tab();
-    await tab.page
-      .context()
-      .grantPermissions(["clipboard-read", "clipboard-write"], {
-        origin: ctx.state.webUrl,
-      });
+    await grantClipboard(ctx, tab);
     await tab.signIn("admin");
     await tab.goto(`/modules/media/file?asset=${file.id}`);
     await tab.visible(
@@ -186,49 +189,27 @@ const theFileTabsEditAndShowTheFile = {
       tab.visible({ role: "dialog", name: "Make photo.png public?" }),
     ]);
     await tab.click({ role: "button", name: "Make public" });
-    let read = await media(ctx, "read the file", "GET", `/assets/${file.id}`);
-    for (
-      let attempt = 0;
-      attempt < 20 &&
-      (pick(read.body, "asset", "alt") !== "Façade au crépuscule" ||
-        pick(read.body, "asset", "visibility") !== "public");
-      attempt += 1
-    ) {
-      await tab.page.waitForTimeout(500);
-      read = await media(
-        ctx,
-        "read the file again",
-        "GET",
-        `/assets/${file.id}`,
-      );
-    }
+    const asset = await settled(
+      ctx,
+      file.id,
+      (row) =>
+        pick(row, "alt") === "Façade au crépuscule" &&
+        pick(row, "visibility") === "public",
+    );
     await ctx.verify("the changes are saved", [
       check(
         "the alt text",
-        pick(read.body, "asset", "alt") === "Façade au crépuscule",
-        read.body,
+        pick(asset, "alt") === "Façade au crépuscule",
+        asset,
       ),
-      check(
-        "the visibility",
-        pick(read.body, "asset", "visibility") === "public",
-        read.body,
-      ),
+      check("the visibility", pick(asset, "visibility") === "public", asset),
     ]);
     await tab.click({ role: "tab", name: /^Delivery/ });
     const panel = tab.page.getByRole("tabpanel", { name: /^Delivery/ });
-    await clickUntil(
+    const { text: copied } = await copyMediaLink(
       tab,
       panel.getByRole("button", { name: "Copy" }).first(),
-      async () =>
-        (
-          await tab.page
-            .evaluate(() => navigator.clipboard.readText())
-            .catch(() => "")
-        ).includes("/media/"),
     );
-    const copied = await tab.page
-      .evaluate(() => navigator.clipboard.readText())
-      .catch(() => "");
     await ctx.verify("the Delivery tab", [
       tab.shows(new RegExp(`/media/${file.id}/photo\\.png`), {
         timeoutMs: 15_000,
@@ -387,11 +368,9 @@ const aPrivateSvgIsShownSavedAndOpenedThroughItsMediaLink = {
         { timeout: 5000 },
       )
       .catch(() => 0);
-    const download = tab.page
-      .waitForEvent("download", { timeout: 30_000 })
-      .catch(() => null);
-    await tab.page.getByRole("button", { name: "Download" }).click();
-    const savedPath = (await (await download)?.path()) ?? null;
+    const { path: savedPath } = await waitForDownload(tab, () =>
+      tab.page.getByRole("button", { name: "Download" }).click(),
+    );
     const opened = await tab.page.context().newPage();
     let scriptRan = false;
     opened.on("request", (request) => {

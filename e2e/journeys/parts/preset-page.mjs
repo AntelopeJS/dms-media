@@ -1,5 +1,5 @@
 import { createFolder, follow, uploaded } from "../../library.mjs";
-import { check, image } from "../../media.mjs";
+import { check, grantClipboard, image, readClipboard } from "../../media.mjs";
 
 /** @typedef {import("../../media.mjs").Ctx} Ctx */
 
@@ -50,11 +50,7 @@ export function presetPageJourneys() {
           bytes: await image(ctx, { width: 600, height: 400 }),
         });
         const tab = await ctx.tab();
-        await tab.page
-          .context()
-          .grantPermissions(["clipboard-read", "clipboard-write"], {
-            origin: ctx.state.webUrl,
-          });
+        await grantClipboard(ctx, tab);
         await tab.signIn("admin");
         await tab.goto("/modules/media/presets");
         const thumbPreview = await loadedImage(
@@ -94,9 +90,7 @@ export function presetPageJourneys() {
             .click({ timeout: 10_000 })
             .catch(() => undefined);
           await tab.page.waitForTimeout(500);
-          copied = await tab.page
-            .evaluate(() => navigator.clipboard.readText())
-            .catch(() => "");
+          copied = await readClipboard(tab);
         }
         await ctx.verify("Copy copies the example link", [
           check(

@@ -2,14 +2,12 @@ import { waitForHydration } from "../../chooser.mjs";
 import { createFolder, uploaded } from "../../library.mjs";
 import { check, image } from "../../media.mjs";
 import { boundFolder } from "../folders.mjs";
-import { openPicker } from "./picker-uploads.mjs";
+import { openPicker, PICKER } from "./picker-uploads.mjs";
 
 /**
  * @typedef {import("../../media.mjs").Ctx} Ctx
  * @typedef {import("../../media.mjs").Tab} Tab
  */
-
-const PICKER = { role: "dialog", name: "Choose from the library" };
 
 /**
  * Uploads a.png into the folder linked to the Projects field, and b.png and c.png into its subfolder.

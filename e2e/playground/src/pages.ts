@@ -107,33 +107,6 @@ export class FieldsPage extends PageController("e2e-fields", {
   });
 }
 
-/**
- * A page every member opens without a grant (`memberAccess`), whose field's
- * folder takes the page's rights: the docs say such a page grants no folder
- * right.
- */
-@RegisterPage()
-export class OpenPage extends PageController("e2e-open", {
-  displayName: "Verify open page",
-  category: pagesCategory,
-  order: 6,
-  memberAccess: true,
-}) {
-  static content = Form({
-    title: "Open field",
-    fields: [
-      {
-        id: "open",
-        label: "Open",
-        type: new AssetType({
-          binding: { id: "verify.open", permissionsFromPage: OpenPage },
-        }),
-        required: false,
-      },
-    ],
-  });
-}
-
 /** Keeps what the field page's form saves, so a journey reads it back. */
 export class FieldValuesController extends Controller(VALUES) {
   @Context()

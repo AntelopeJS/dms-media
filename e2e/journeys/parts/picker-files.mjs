@@ -1,7 +1,29 @@
 import { folderAssets } from "../../library.mjs";
-import { text } from "../../media.mjs";
+import { fixture, poll, text } from "../../media.mjs";
 
 /** @typedef {import("../../media.mjs").Ctx} Ctx */
+
+/**
+ * Registers the playground's `verify.projects` binding as read-only for members of `FieldsPage`.
+ *
+ * @param {Ctx} ctx The journey
+ * @returns {Promise<import("../../media.mjs").Answer>} The fixture answer
+ */
+export function registerReadOnlyProjects(ctx) {
+  return fixture(
+    ctx,
+    "RegisterAssetBinding verify.projects read-only",
+    "POST",
+    "/binding",
+    {
+      id: "verify.projects",
+      folderName: "Verify projects",
+      subfolders: true,
+      permissionMapping: { write: [] },
+      permissionsFromPage: "fields",
+    },
+  );
+}
 
 /**
  * Drags a PNG over an element, dispatching each drag event in turn: `drop` last uploads it.
@@ -9,10 +31,15 @@ import { text } from "../../media.mjs";
  * @param {import("playwright-core").Locator} target The element the file is dragged over
  * @param {string} name The file's name
  * @param {Buffer} buffer The file's bytes
- * @param {string[]} types The drag events to dispatch
+ * @param {string[]} [types] The drag events to dispatch
  * @returns {Promise<void>}
  */
-export async function dragFile(target, name, buffer, types) {
+export async function dragFile(
+  target,
+  name,
+  buffer,
+  types = ["dragenter", "dragover", "drop"],
+) {
   await target.evaluate(
     (element, file) => {
       const binary = atob(file.base64);
@@ -56,14 +83,7 @@ export async function landed(ctx, folders, name, as) {
     ]);
     return { bound, sub };
   };
-  let listed = await list();
-  for (
-    let attempt = 0;
-    attempt < 20 && ![...listed.bound, ...listed.sub].includes(name);
-    attempt += 1
-  ) {
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    listed = await list();
-  }
-  return listed;
+  return poll(list, (listed) =>
+    [...listed.bound, ...listed.sub].includes(name),
+  );
 }

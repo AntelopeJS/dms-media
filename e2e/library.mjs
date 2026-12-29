@@ -5,6 +5,7 @@ import {
   list,
   media,
   pick,
+  poll,
   raw,
   text,
   TENANT,
@@ -23,7 +24,7 @@ import {
  *
  * @param {Ctx} ctx The journey
  * @param {string} name The folder name
- * @param {{ parentId?: string, as?: string }} [options] Where, and as whom
+ * @param {{ parentId?: string }} [options] Where
  * @returns {Promise<{ answer: Answer, id: string }>} The answer and the new folder id, empty when refused
  */
 export async function createFolder(ctx, name, options = {}) {
@@ -32,7 +33,7 @@ export async function createFolder(ctx, name, options = {}) {
     `create the folder ${name}`,
     "POST",
     "/folders",
-    { body: { name, parentId: options.parentId }, as: options.as },
+    { body: { name, parentId: options.parentId } },
   );
   const id = text(answer.body, "folder", "id") || text(answer.body, "id");
   return { answer, id };
@@ -43,7 +44,7 @@ export async function createFolder(ctx, name, options = {}) {
  * `confirm`. A step that is refused stops there and leaves the later ones null, so the journey checks the refusal.
  *
  * @param {Ctx} ctx The journey
- * @param {{ folderId: string, name: string, mimetype: string, bytes: Buffer, as?: string, batchId?: string, size?: number }} file The file
+ * @param {{ folderId: string, name: string, mimetype: string, bytes: Buffer, batchId?: string }} file The file
  * @returns {Promise<Upload>} What each step answered
  */
 export async function upload(ctx, file) {
@@ -56,10 +57,9 @@ export async function upload(ctx, file) {
       body: {
         folderId: file.folderId,
         filename: file.name,
-        size: file.size ?? file.bytes.byteLength,
+        size: file.bytes.byteLength,
         mimetype: file.mimetype,
       },
-      as: file.as,
     },
   );
   if (presign.status !== 200)
@@ -88,7 +88,6 @@ export async function upload(ctx, file) {
         filename: file.name,
         batchId: file.batchId,
       },
-      as: file.as,
     },
   );
   const asset = pick(confirm.body, "asset");
@@ -99,7 +98,7 @@ export async function upload(ctx, file) {
  * Uploads a file and records that every step succeeded, as one check of the journey.
  *
  * @param {Ctx} ctx The journey
- * @param {{ folderId: string, name: string, mimetype: string, bytes: Buffer, as?: string, batchId?: string }} file The file
+ * @param {{ folderId: string, name: string, mimetype: string, bytes: Buffer, batchId?: string }} file The file
  * @returns {Promise<Upload>} What each step answered
  */
 export async function uploaded(ctx, file) {
@@ -193,7 +192,7 @@ export async function tree(ctx, as) {
  *
  * @param {Ctx} ctx The journey
  * @param {string} folderId The folder
- * @param {{ as?: string, query?: string }} [options] As whom, and the query string
+ * @param {{ as?: string }} [options] As whom
  * @returns {Promise<{ answer: Answer, assets: Row[] }>} The answer and its files
  */
 export async function folderAssets(ctx, folderId, options = {}) {
@@ -201,10 +200,27 @@ export async function folderAssets(ctx, folderId, options = {}) {
     ctx,
     `list the folder as ${options.as ?? "admin"}`,
     "GET",
-    `/folders/${folderId}/assets${options.query ? `?${options.query}` : ""}`,
+    `/folders/${folderId}/assets`,
     { as: options.as },
   );
   return { answer, assets: list(answer.body, "assets") };
+}
+
+/**
+ * Polls a folder's asset listing until `done` holds on its assets.
+ *
+ * @param {Ctx} ctx The journey
+ * @param {string} folderId The folder
+ * @param {(assets: Row[]) => boolean} done Whether the listing satisfies the wait
+ * @param {{ as?: string, attempts?: number, delayMs?: number }} [options] Account, retry count and delay
+ * @returns {Promise<{ answer: Answer, assets: Row[] }>} The last listing
+ */
+export function waitForFolderAssets(ctx, folderId, done, options = {}) {
+  return poll(
+    () => folderAssets(ctx, folderId, { as: options.as }),
+    (listed) => done(listed.assets),
+    options,
+  );
 }
 
 /**
@@ -229,14 +245,13 @@ export function declareFolder(ctx, declaration) {
  *
  * @param {Ctx} ctx The journey
  * @param {string} path The delivery path
- * @param {{ as?: string, headers?: Record<string, string> }} [options] As whom
+ * @param {{ as?: string }} [options] As whom
  * @returns {Promise<{ link: Raw, file: Raw | null }>} Both answers; `file` is null when the link does not redirect
  */
 export async function follow(ctx, path, options = {}) {
   const link = await raw(ctx, `GET ${path}`, {
     path,
     as: options.as,
-    headers: options.headers,
   });
   const location = link.headers.location ?? "";
   if (link.status !== 302 || location === "") return { link, file: null };

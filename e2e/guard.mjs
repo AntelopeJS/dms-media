@@ -43,7 +43,7 @@ const SIGN_IN_TIMEOUT_MS = 60_000;
  * @param {Tab} tab The tab on the sign-in page
  * @returns {Promise<boolean>} Whether the form became interactive
  */
-async function waitForHydration(tab) {
+export async function waitForSignInHydration(tab) {
   for (let attempt = 0; attempt < HYDRATION_ATTEMPTS; attempt += 1) {
     await tab.page
       .getByRole(SHOW_PASSWORD.role, { name: SHOW_PASSWORD.name })
@@ -89,7 +89,7 @@ async function signInHydrated(ctx, tab, account) {
     return;
   }
   await tab.goto("/auth");
-  await waitForHydration(tab);
+  await waitForSignInHydration(tab);
   await tab.fill({ role: "textbox", name: "Email address" }, credentials.email);
   await tab.fill(
     { role: "textbox", name: "Password", exact: true },

@@ -86,6 +86,79 @@ export function names(value, ...path) {
 }
 
 /**
+ * @param {unknown} body A statistics answer
+ * @param {string} id An item
+ * @returns {unknown} That item
+ */
+export function item(body, id) {
+  return list(body, "items").find((row) => pick(row, "id") === id);
+}
+
+/**
+ * Repeats `read` until `done` holds on its result or `attempts` retries have run, waiting `delayMs` between tries.
+ *
+ * @template T
+ * @param {() => Promise<T>} read Reads the current value
+ * @param {(value: T) => boolean} done Whether the value satisfies the wait
+ * @param {{ attempts?: number, delayMs?: number }} [options] Retry count and delay
+ * @returns {Promise<T>} The last value read
+ */
+export async function poll(read, done, options = {}) {
+  const attempts = options.attempts ?? 20;
+  const delayMs = options.delayMs ?? 1000;
+  let value = await read();
+  for (let attempt = 0; attempt < attempts && !done(value); attempt += 1) {
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+    value = await read();
+  }
+  return value;
+}
+
+/**
+ * Grants clipboard permissions on the dashboard origin for a tab.
+ *
+ * @param {Ctx} ctx The journey
+ * @param {Tab} tab The tab
+ * @returns {Promise<void>}
+ */
+export function grantClipboard(ctx, tab) {
+  return tab.page
+    .context()
+    .grantPermissions(["clipboard-read", "clipboard-write"], {
+      origin: ctx.state.webUrl,
+    });
+}
+
+/**
+ * Reads text from the tab's clipboard, returning empty string on failure.
+ *
+ * @param {Tab} tab The tab
+ * @returns {Promise<string>} The clipboard text
+ */
+export function readClipboard(tab) {
+  return tab.page
+    .evaluate(() => navigator.clipboard.readText())
+    .catch(() => "");
+}
+
+/**
+ * Starts waiting for a browser download, runs `trigger`, and returns the download and its saved path.
+ *
+ * @param {Tab} tab The tab
+ * @param {() => Promise<unknown>} trigger What triggers the download
+ * @returns {Promise<{ download: import("playwright-core").Download | null, path: string | null }>} The download and local path
+ */
+export async function waitForDownload(tab, trigger) {
+  const pending = tab.page
+    .waitForEvent("download", { timeout: 30_000 })
+    .catch(() => null);
+  await trigger();
+  const download = await pending;
+  const path = download ? await download.path() : null;
+  return { download, path };
+}
+
+/**
  * A check, in the shape `ctx.record` takes.
  *
  * @param {string} name What is checked
@@ -239,15 +312,6 @@ export function sha256(bytes) {
 }
 
 /**
- * sharp, to make test images and read the ones the module renders.
- *
- * @returns {typeof sharp} sharp
- */
-export function sharpOf() {
-  return sharp;
-}
-
-/**
  * An image of the given size, whose pixels differ from one call to another, so two images never share bytes.
  *
  * @param {Ctx} ctx The journey
@@ -259,7 +323,7 @@ export async function image(ctx, spec) {
   const pixels = Buffer.alloc(spec.width * spec.height * 3);
   for (let index = 0; index < pixels.length; index += 1)
     pixels[index] = (index * 7 + seed) % 256;
-  return sharpOf()(pixels, {
+  return sharp(pixels, {
     raw: { width: spec.width, height: spec.height, channels: 3 },
   })
     .toFormat(spec.format ?? "png")
@@ -275,7 +339,7 @@ export async function image(ctx, spec) {
  */
 export async function imageInfo(ctx, bytes) {
   try {
-    const meta = await sharpOf()(bytes).metadata();
+    const meta = await sharp(bytes).metadata();
     return {
       format: meta.format ?? "",
       width: meta.width ?? 0,

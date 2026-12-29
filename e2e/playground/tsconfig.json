@@ -6,8 +6,6 @@
     "typeRoots": ["../../packages/dms-media/node_modules/@types"],
     "module": "nodenext",
     "moduleResolution": "nodenext",
-    "experimentalDecorators": true,
-    "composite": false,
     "incremental": false,
     "declaration": false,
     "noEmit": true
