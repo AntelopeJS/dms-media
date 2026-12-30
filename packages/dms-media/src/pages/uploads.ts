@@ -1,7 +1,12 @@
+import type { ComponentBuilder } from "@antelopejs/interface-dms";
 import { CustomComponent } from "@antelopejs/interface-dms/base/custom";
 import { DefaultDataTypes } from "@antelopejs/interface-dms/base/data-types/default-types";
 import { DefaultLayout } from "@antelopejs/interface-dms/base/layouts";
-import { TableView } from "@antelopejs/interface-dms/base/table-view";
+import type { PageToolbarProps } from "@antelopejs/interface-dms/base/page-toolbar";
+import {
+  TableView,
+  type TableViewOptionsSerialized,
+} from "@antelopejs/interface-dms/base/table-view";
 import { DefaultDisplays } from "@antelopejs/interface-dms/base/table-view/column-display";
 import { ButtonVariant } from "@antelopejs/interface-dms/base/types/button";
 import { PageController, RegisterPage } from "@antelopejs/interface-dms/page";
@@ -135,11 +140,11 @@ export class MediaUploadsPage extends PageController(
     ],
   }),
 ) {
-  static toolbar = mediaPageToolbar();
+  static toolbar: ComponentBuilder<PageToolbarProps> = mediaPageToolbar();
 
-  static queue = CustomComponent("DmsMediaUploadQueue").meta(
+  static queue: ComponentBuilder = CustomComponent("DmsMediaUploadQueue").meta(
     blockMeta("upload_queue", "i-ph-cloud-arrow-up"),
   );
 
-  static history = history;
+  static history: ComponentBuilder<TableViewOptionsSerialized> = history;
 }

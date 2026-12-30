@@ -1,4 +1,7 @@
-import { RegisterPageTopic } from "@antelopejs/interface-dms";
+import {
+  type ComponentBuilder,
+  RegisterPageTopic,
+} from "@antelopejs/interface-dms";
 import { CustomComponent } from "@antelopejs/interface-dms/base/custom";
 import { DefaultLayout } from "@antelopejs/interface-dms/base/layouts";
 import {
@@ -26,7 +29,7 @@ export class MediaFilesPage extends PageController(
   },
   DefaultLayout({ fillHeight: true }),
 ) {
-  static explorer = CustomComponent("DmsMediaExplorer")
+  static explorer: ComponentBuilder = CustomComponent("DmsMediaExplorer")
     .meta(blockMeta("explorer", "i-ph-folders"))
     .onCreated((page) => {
       if (page.pageInfo)

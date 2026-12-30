@@ -1,4 +1,8 @@
-import { pageToolbar } from "@antelopejs/interface-dms/base/page-toolbar";
+import type { ComponentBuilder } from "@antelopejs/interface-dms";
+import {
+  pageToolbar,
+  type PageToolbarProps,
+} from "@antelopejs/interface-dms/base/page-toolbar";
 import type { PageLiveOptions } from "@antelopejs/interface-dms/page";
 import { MEDIA_MODULE_ID } from "./module";
 import { blockMeta } from "./texts";
@@ -20,7 +24,7 @@ export const MEDIA_LIVE: PageLiveOptions = {
  * last read the library and Direct / Pause. No period: the library's figures
  * are a snapshot, not a window of time.
  */
-export function mediaPageToolbar() {
+export function mediaPageToolbar(): ComponentBuilder<PageToolbarProps> {
   return pageToolbar({
     live: { missedLabel: "$dms_media.live.missed" },
     period: false,
