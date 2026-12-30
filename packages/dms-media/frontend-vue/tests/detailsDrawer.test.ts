@@ -65,8 +65,6 @@ function setup(isWide = false, mode: "browse" | "pick" = "browse") {
     opensOnTap: computed(() => false),
     isSidebarDrawerOpen: ref(false),
     isDetailsDrawerOpen: ref(false),
-    scopeFolderId: undefined,
-    accept: [],
     history: computed(() => undefined),
   };
   const assets = ref(FILES);

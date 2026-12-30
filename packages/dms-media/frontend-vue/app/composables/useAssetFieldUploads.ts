@@ -1,4 +1,5 @@
 import type { MediaAsset } from "../types/media";
+import { FAILED_UPLOAD_STATUSES } from "./uploadBatchReports";
 import type {
   FileSplit,
   UploadDestination,
@@ -6,7 +7,6 @@ import type {
 } from "./useUploadQueue";
 
 const HIDDEN_STATUSES = new Set<UploadItem["status"]>(["done", "cancelled"]);
-const FAILED_STATUSES = new Set<UploadItem["status"]>(["failed", "rejected"]);
 const NAMES_SEPARATOR = ", ";
 
 export interface AssetFieldUploadOptions {
@@ -47,7 +47,8 @@ export function useAssetFieldUploads(options: AssetFieldUploadOptions) {
   );
   const runningCount = computed(
     () =>
-      items.value.filter((item) => !FAILED_STATUSES.has(item.status)).length,
+      items.value.filter((item) => !FAILED_UPLOAD_STATUSES.has(item.status))
+        .length,
   );
 
   function splitByRoom(files: File[]): FileSplit {
@@ -98,7 +99,8 @@ export function useAssetFieldUploads(options: AssetFieldUploadOptions) {
   function reportFailures(list: UploadItem[]): void {
     for (const item of list.filter(
       (entry) =>
-        FAILED_STATUSES.has(entry.status) && !reportedFailures.has(entry.id),
+        FAILED_UPLOAD_STATUSES.has(entry.status) &&
+        !reportedFailures.has(entry.id),
     )) {
       reportedFailures.add(item.id);
       if (item.requestError !== undefined) {
@@ -133,7 +135,7 @@ export function useAssetFieldUploads(options: AssetFieldUploadOptions) {
     runningCount,
     upload,
     failureText,
-    isFailed: (item: UploadItem) => FAILED_STATUSES.has(item.status),
+    isFailed: (item: UploadItem) => FAILED_UPLOAD_STATUSES.has(item.status),
     retry: uploads.retry,
     cancel: uploads.cancel,
     dismiss: uploads.dismiss,

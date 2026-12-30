@@ -14,8 +14,7 @@ const moveDialog = overlay.create(MoveDialog);
 const deleteDialog = overlay.create(DeleteFilesDialog);
 const assetLink = useAssetLink();
 const file = useCurrentFile();
-const asset = computed(() => file.asset.value);
-const details = computed(() => file.details.value);
+const { asset, details } = file;
 /** What the reader typed in the name field; the file's own name until then, so a server render shows it. */
 const typedName = ref<string | null>(null);
 const nameDraft = computed({

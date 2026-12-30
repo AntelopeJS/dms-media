@@ -141,10 +141,6 @@ function canEditAlt(asset: MediaAsset): boolean {
   return Boolean(foldersById.value.get(asset.folderId)?.rights.write);
 }
 
-function onAltSaved(asset: MediaAsset): void {
-  remember(asset);
-}
-
 /** Where a field without a linked folder opens: where it was last, its first file's folder, or the first folder the user can open. */
 function startFolderOf(): string | undefined {
   if (boundFolder.value) return boundFolder.value.id;
@@ -166,16 +162,17 @@ function firstOpenFolder(folders: MediaFolder[]): MediaFolder | undefined {
 }
 
 async function openPicker(): Promise<void> {
-  if (props.disabled) return;
   await ensureLoaded();
   const trigger =
     document.activeElement instanceof HTMLElement
       ? document.activeElement
       : null;
-  const result: PickerResult | null = await pickerModal.open({
+  const result: PickerResult | undefined = await pickerModal.open({
     multiple: props.multiple,
     max: props.max,
     current: props.multiple ? ids.value.length : 0,
+    remaining: room.value,
+    isImageField: kind.value === "image",
     accept: props.mimetypes,
     startFolderId: startFolderOf(),
     scopeFolderId: boundFolder.value?.id,
@@ -273,7 +270,6 @@ function onDragOver(event: DragEvent): void {
 }
 
 function onDrop(event: DragEvent): void {
-  dragDepth.value = 0;
   const files = Array.from(event.dataTransfer?.files ?? []);
   if (files.length === 0) return;
   event.preventDefault();
@@ -297,10 +293,6 @@ useEventListener(defaultWindow, "dragover", guardPage);
 useEventListener(defaultWindow, "drop", guardPage);
 useEventListener(defaultWindow, "drop", endDrag, { capture: true });
 useEventListener(defaultWindow, "dragend", endDrag, { capture: true });
-
-function onFilesChosen(files: File[]): void {
-  void uploads.upload(files);
-}
 
 const chooseLabel = computed(() => {
   if (!props.multiple) return t(`dms_media.field_widget.choose_${kind.value}`);
@@ -358,7 +350,7 @@ const dropText = computed(() => {
       @replace="openPicker"
       @remove="remove(entries[0].id)"
       @preview="preview(entries[0].id)"
-      @alt-saved="onAltSaved"
+      @alt-saved="remember"
     />
     <template v-else-if="multiple && entries.length">
       <p v-if="max !== undefined" class="text-dimmed font-label text-2xs">
@@ -367,13 +359,12 @@ const dropText = computed(() => {
       <FieldEntries
         :entries="entries"
         :layout="kind === 'image' ? 'grid' : 'list'"
-        :has-cover="kind === 'image'"
         :disabled="disabled"
         :can-edit-alt="canEditAlt"
         @move="move"
         @remove="remove"
         @preview="preview"
-        @alt-saved="onAltSaved"
+        @alt-saved="remember"
       >
         <template #after>
           <li :class="kind === 'image' ? '' : 'list-none'">
@@ -482,7 +473,7 @@ const dropText = computed(() => {
       ref="filePicker"
       :multiple="multiple"
       :accept="fileAcceptAttribute(mimetypes) || undefined"
-      @select="onFilesChosen"
+      @select="uploads.upload"
     />
     <div
       v-if="isDragging"

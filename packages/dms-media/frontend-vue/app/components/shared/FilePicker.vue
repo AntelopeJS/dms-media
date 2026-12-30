@@ -1,13 +1,10 @@
 <script setup lang="ts">
-withDefaults(
-  defineProps<{
-    /** The file types the picker offers, comma separated, as `<input accept>` takes them. */
-    accept?: string;
-    /** Lets the user pick several files. */
-    multiple?: boolean;
-  }>(),
-  { accept: undefined, multiple: false },
-);
+defineProps<{
+  /** The file types the picker offers, comma separated, as `<input accept>` takes them. */
+  accept?: string;
+  /** Lets the user pick several files. */
+  multiple?: boolean;
+}>();
 const emit = defineEmits<{
   /** The files the user picked, never empty. */
   select: [files: File[]];

@@ -51,13 +51,6 @@ const { t } = useI18n();
 const wrapper = useTemplateRef<HTMLElement>("wrapper");
 const { width } = useElementSize(wrapper);
 
-function folderPath(asset: MediaAsset): string {
-  return folderPathLabel(
-    library.tree.foldersById.value.get(asset.folderId),
-    library.tree.foldersById.value,
-  );
-}
-
 const showPath = computed(
   () => library.listing.location.value.kind !== "folder",
 );
@@ -67,7 +60,7 @@ const allSelected = computed(
     library.selection.selectedIds.value.size ===
       library.listing.assets.value.length,
 );
-const filters = computed(() => library.listing.filters.value);
+const { filters } = library.listing;
 
 /** The chosen columns that fit the list's own width, most useful first. */
 const columns = computed(() => {
@@ -282,7 +275,7 @@ function toggleAll(): void {
                     />
                   </p>
                   <p v-if="showPath" class="text-dimmed truncate text-xs">
-                    {{ folderPath(asset) }}
+                    {{ assetFolderPath(asset, library.tree.foldersById.value) }}
                     <span
                       v-if="asset.matchedOn === 'alt'"
                       class="text-primary ms-1 uppercase"

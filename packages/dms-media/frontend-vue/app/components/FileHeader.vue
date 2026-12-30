@@ -4,8 +4,7 @@ import VisibilityBadge from "./shared/VisibilityBadge.vue";
 const { t } = useI18n();
 const file = useCurrentFile();
 const assetLink = useAssetLink();
-const asset = computed(() => file.asset.value);
-const details = computed(() => file.details.value);
+const { asset, details } = file;
 const isDownloading = ref(false);
 const isUnavailable = computed(() => Boolean(file.error.value) && !asset.value);
 const unavailableActions = computed(() => [

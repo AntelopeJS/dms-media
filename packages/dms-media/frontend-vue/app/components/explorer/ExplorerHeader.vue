@@ -8,12 +8,10 @@ const { t } = useI18n();
 const format = useMediaFormat();
 const menus = useListingFilterItems(library);
 
-const location = computed(() => library.listing.location.value);
-const folder = computed(() => library.currentFolder.value);
-const filters = computed(() => library.listing.filters.value);
-const facets = computed(() => library.listing.facets.value);
+const { location, filters, facets } = library.listing;
+const { currentFolder: folder } = library;
+const { scopeFolder } = library.tree;
 const subfolderCount = computed(() => library.visibleFolders.value.length);
-const scopeFolder = computed(() => library.tree.scopeFolder.value);
 const isTypeLocked = computed(() => Boolean(library.acceptedTypesLabel.value));
 /** The counts are not known yet: the tree, or the first page of a view or a search, is still loading. */
 const isSummaryPending = computed(() => {
@@ -120,13 +118,8 @@ const linkTarget = computed(() =>
 );
 
 const canChangeVisibility = computed(() =>
-  Boolean(folder.value && commands.canChangeFolderVisibility?.(folder.value)),
+  Boolean(folder.value && commands.canChangeFolderVisibility(folder.value)),
 );
-
-function changeVisibility(): void {
-  if (folder.value && canChangeVisibility.value)
-    void commands.changeFolderVisibility?.(folder.value);
-}
 
 const scopeItems = computed<DropdownMenuItem[]>(() => {
   const current = location.value;
@@ -222,7 +215,7 @@ const facetLabel = computed(() =>
                     : undefined
                 "
                 size="sm"
-                @click="changeVisibility"
+                @click="commands.changeFolderVisibility(folder)"
               />
             </UTooltip>
             <UBadge

@@ -6,7 +6,6 @@ import ExplorerMenuArea from "./ExplorerMenuArea.vue";
 import FolderTreeNode from "./FolderTreeNode.vue";
 
 const { library, commands } = useExplorerContext();
-const layout = useExplorerLayout();
 const drop = useExplorerDrop();
 const { t } = useI18n();
 const format = useMediaFormat();
@@ -14,23 +13,18 @@ const expanded = ref<Set<string>>(new Set());
 const focusedId = ref<string | null>(null);
 const TREE_ITEM = '[role="treeitem"]';
 
-const location = computed(() => library.listing.location.value);
+const { location } = library.listing;
+const { tree } = library.tree;
 const activeId = computed(() =>
   location.value.kind === "folder" ? location.value.folderId : undefined,
 );
-const scopeFolder = computed(() =>
-  layout.scopeFolderId
-    ? library.tree.foldersById.value.get(layout.scopeFolderId)
-    : undefined,
-);
 const roots = computed(() =>
-  layout.scopeFolderId
-    ? [scopeFolder.value].filter((folder): folder is MediaFolder =>
+  library.scopeFolderId
+    ? [library.tree.scopeFolder.value].filter((folder): folder is MediaFolder =>
         Boolean(folder),
       )
     : library.tree.childrenOf(null),
 );
-const tree = computed(() => library.tree.tree.value);
 const canCreateAtRoot = computed(
   () => library.mode === "browse" && Boolean(tree.value?.root.manage),
 );
@@ -40,7 +34,7 @@ const starredFolders = computed(() =>
 const tabStopId = computed(
   () =>
     [focusedId.value, activeId.value].find(isInTree) ??
-    (layout.scopeFolderId ? roots.value[0]?.id : ROOT_DROP_ID),
+    (library.scopeFolderId ? roots.value[0]?.id : ROOT_DROP_ID),
 );
 
 function isInTree(id: string | null | undefined): boolean {
@@ -65,7 +59,7 @@ const views = computed<SmartViewEntry[]>(() => [
     view: "missing-alt",
     icon: "i-ph-text-aa",
     count: tree.value?.views.missingAlt,
-    tone: tree.value?.views.missingAlt ? "warning" : undefined,
+    tone: "warning",
   },
 ]);
 
@@ -239,7 +233,7 @@ function onTreeFocus(event: FocusEvent): void {
           tone="muted"
         />
         <UTooltip
-          v-if="canCreateAtRoot && !layout.scopeFolderId"
+          v-if="canCreateAtRoot && !library.scopeFolderId"
           :text="t('dms_media.actions.new_folder_root')"
         >
           <UButton
@@ -261,7 +255,7 @@ function onTreeFocus(event: FocusEvent): void {
           @focusin="onTreeFocus"
         >
           <li
-            v-if="!layout.scopeFolderId"
+            v-if="!library.scopeFolderId"
             role="treeitem"
             aria-level="1"
             :aria-label="t('dms_media.library.root')"
@@ -314,7 +308,7 @@ function onTreeFocus(event: FocusEvent): void {
       </p>
     </div>
     <div
-      v-if="tree && !layout.scopeFolderId"
+      v-if="tree && !library.scopeFolderId"
       class="border-default border-t-thin p-3"
     >
       <DmsMeterBar

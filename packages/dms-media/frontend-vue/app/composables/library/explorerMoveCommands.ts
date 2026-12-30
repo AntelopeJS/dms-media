@@ -60,7 +60,6 @@ export function createMoveCommands(
       excludedIds: excluded,
       right: "manage",
       refuseBound: true,
-      allowRoot: true,
       rootAllowed:
         Boolean(library.tree.tree.value?.root.manage) &&
         folder.parentId !== null,

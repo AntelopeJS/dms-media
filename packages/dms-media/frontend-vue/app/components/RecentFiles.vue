@@ -8,7 +8,7 @@ const recent = useApiData<{ assets: MediaAsset[] }>(MEDIA_READS.recent, {
   refreshOnPageRefresh: false,
 });
 const assets = computed(() => recent.data.value?.assets ?? []);
-const { tree, ready } = useLibraryTree();
+const { foldersById, ready } = useLibraryTree();
 await Promise.all([recent, ready()]);
 const isLoading = computed(() => !recent.data.value && !recent.error.value);
 const isFailed = computed(
@@ -17,11 +17,6 @@ const isFailed = computed(
 const SKELETONS = 6;
 
 onLibraryChange(() => recent.refresh());
-
-const foldersById = computed(
-  () =>
-    new Map((tree.value?.folders ?? []).map((folder) => [folder.id, folder])),
-);
 </script>
 
 <template>

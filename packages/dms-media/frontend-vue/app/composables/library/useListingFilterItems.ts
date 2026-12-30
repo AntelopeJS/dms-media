@@ -1,11 +1,10 @@
 import type { DropdownMenuItem } from "@nuxt/ui";
-import type { AssetSortKey, AssetTypeGroup } from "../../types/media";
+import type { AssetTypeGroup } from "../../types/media";
 import type { ListingFilters } from "./useLibraryListing";
 import type { MediaLibrary } from "./useMediaLibrary";
 
 type ChoiceFilter = "visibility" | "modified" | "orientation";
 
-const SORT_KEYS: AssetSortKey[] = ["name", "date", "size", "type"];
 type FilterChoices = { [F in ChoiceFilter]: ListingFilters[F][] };
 
 const FILTER_CHOICES: FilterChoices = {
@@ -37,13 +36,13 @@ export function useListingFilterItems(library: MediaLibrary) {
   }
 
   const sortItems = computed<DropdownMenuItem[][]>(() => [
-    SORT_KEYS.map((sort) => ({
+    ASSET_SORT_KEYS.map((sort) => ({
       label: t(`dms_media.sort.${sort}`),
       type: "checkbox" as const,
       checked: filters.value.sort === sort,
       onSelect: () => setFilters({ sort }),
     })),
-    (["asc", "desc"] as const).map((direction) => ({
+    SORT_DIRECTIONS.map((direction) => ({
       label: t(`dms_media.sort.${direction}`),
       type: "checkbox" as const,
       checked: filters.value.direction === direction,

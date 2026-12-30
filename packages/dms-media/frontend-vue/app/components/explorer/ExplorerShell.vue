@@ -5,7 +5,7 @@ import {
   type ListingFilters,
   sameLocation,
 } from "../../composables/library/useLibraryListing";
-import type { MediaAsset, MediaFolder } from "../../types/media";
+import type { MediaAsset } from "../../types/media";
 import FilePicker from "../shared/FilePicker.vue";
 import MediaLightbox from "../shared/MediaLightbox.vue";
 import BulkBar from "./BulkBar.vue";
@@ -49,8 +49,6 @@ const library = provideMediaLibrary({
   initialFilters: props.initialFilters,
 });
 const layout = createExplorerLayout(root, {
-  scopeFolderId: props.scopeFolderId,
-  accept: props.accept,
   history: () => props.history,
 });
 provideExplorerLayout(layout);
@@ -93,17 +91,13 @@ const { uploads, enqueue } = useExplorerUploads(library, {
   accept: props.accept,
   pick: interactions.onCheck,
 });
-const drop = createExplorerDrop(library, (files, folder: MediaFolder) =>
-  enqueue(files, folder),
-);
+const drop = createExplorerDrop(library, enqueue);
 provideExplorerDrop(drop);
 const uploadLimit = computed(() =>
   format.formatBytes(uploads.maxUploadBytes.value),
 );
 const uploadFolder = computed(() => {
-  const linked = props.scopeFolderId
-    ? library.tree.foldersById.value.get(props.scopeFolderId)
-    : undefined;
+  const linked = library.tree.scopeFolder.value;
   return linked?.rights.write ? linked : library.currentFolder.value;
 });
 
@@ -138,12 +132,10 @@ watch(
     layout.isSidebarDrawerOpen.value = false;
     emit("location", location);
   },
-  { deep: true },
 );
 watch(
   () => library.listing.filters.value,
   (filters) => emit("filters", filters),
-  { deep: true },
 );
 
 function startLocation(): LibraryLocation {
@@ -211,8 +203,7 @@ onMounted(async () => {
 });
 
 const isBrowse = props.mode === "browse";
-const selected = computed(() => library.selection.selectedAssets.value);
-const single = computed(() => library.selection.focusedAsset.value);
+const { selectedAssets: selected, focusedAsset: single } = library.selection;
 
 function toggleDetails(): void {
   if (layout.hasInlineDetails.value)
@@ -226,48 +217,33 @@ function openParent(): void {
   void library.openFolder(folder.parentId);
 }
 
-function onKey(run: () => void) {
-  return () => run();
+function deleteSelected(): void {
+  if (isBrowse && selected.value.length)
+    void commands.deleteAssets(selected.value);
 }
 
 definePageShortcuts(
   () => ({
-    u: onKey(() => isBrowse && commands.upload()),
-    shift_n: onKey(() => isBrowse && commands.newFolder()),
+    u: () => isBrowse && commands.upload(),
+    shift_n: () => isBrowse && commands.newFolder(),
     " ": (event: KeyboardEvent) => {
       if (!event.repeat && single.value) commands.preview(single.value);
     },
-    enter: onKey(() => single.value && commands.openDetails(single.value)),
-    e: onKey(() => single.value && commands.edit(single.value)),
-    f2: onKey(
-      () => isBrowse && single.value && commands.renameAsset(single.value),
-    ),
-    m: onKey(
-      () =>
-        isBrowse &&
-        selected.value.length &&
-        commands.moveAssets(selected.value),
-    ),
-    delete: onKey(
-      () =>
-        isBrowse &&
-        selected.value.length &&
-        commands.deleteAssets(selected.value),
-    ),
-    backspace: onKey(
-      () =>
-        isBrowse &&
-        selected.value.length &&
-        commands.deleteAssets(selected.value),
-    ),
-    meta_a: onKey(() => isBrowse && library.selection.selectAll()),
-    meta_arrowup: onKey(openParent),
-    escape: onKey(() => isBrowse && library.selection.clear()),
-    "1": onKey(() => update({ view: "grid" })),
-    "2": onKey(() => update({ view: "list" })),
-    "3": onKey(() => update({ view: "columns" })),
-    i: onKey(toggleDetails),
-    "shift_?": onKey(() => commands.showShortcuts()),
+    enter: () => single.value && commands.openDetails(single.value),
+    e: () => single.value && commands.edit(single.value),
+    f2: () => isBrowse && single.value && commands.renameAsset(single.value),
+    m: () =>
+      isBrowse && selected.value.length && commands.moveAssets(selected.value),
+    delete: deleteSelected,
+    backspace: deleteSelected,
+    meta_a: () => isBrowse && library.selection.selectAll(),
+    meta_arrowup: openParent,
+    escape: () => isBrowse && library.selection.clear(),
+    "1": () => update({ view: "grid" }),
+    "2": () => update({ view: "list" }),
+    "3": () => update({ view: "columns" }),
+    i: toggleDetails,
+    "shift_?": () => commands.showShortcuts(),
   }),
   root,
 );

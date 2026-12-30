@@ -9,8 +9,6 @@ const props = defineProps<{
   entries: AssetFieldEntry[];
   /** `grid`: image thumbnails; `list`: rows with the file name, for documents. */
   layout: "grid" | "list";
-  /** The first entry is the cover. */
-  hasCover?: boolean;
   disabled?: boolean;
   canEditAlt: (asset: MediaAsset) => boolean;
 }>();
@@ -46,7 +44,7 @@ function positionLabel(entry: AssetFieldEntry, index: number): string {
     total: props.entries.length,
   });
   const cover =
-    props.hasCover && index === 0
+    props.layout === "grid" && index === 0
       ? ` · ${t("dms_media.field_widget.cover")}`
       : "";
   return `${nameOf(entry)}, ${position}${cover}`;
@@ -154,11 +152,7 @@ function metaOf(asset: MediaAsset): string {
             v-if="entry.asset"
             class="pointer-events-none absolute start-1.5 top-1.5 rounded-sm bg-media-overlay/65 px-1.5 py-0.5 font-label text-3xs font-semibold text-on-media-overlay"
           >
-            {{
-              hasCover && index === 0
-                ? t("dms_media.field_widget.cover")
-                : index + 1
-            }}
+            {{ index === 0 ? t("dms_media.field_widget.cover") : index + 1 }}
           </span>
           <div
             v-if="!disabled"
@@ -168,7 +162,6 @@ function metaOf(asset: MediaAsset): string {
               :index="index"
               :count="entries.length"
               :name="nameOf(entry)"
-              :has-cover="hasCover"
               :can-preview="!!entry.asset"
               overlay
               @move="(to) => move(index, to)"

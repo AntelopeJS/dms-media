@@ -18,18 +18,18 @@ const searchInput = useTemplateRef<{ inputRef?: HTMLInputElement }>("search");
 const query = ref("");
 const SEARCH_DEBOUNCE_MS = 300;
 
-const location = computed(() => library.listing.location.value);
+const { location } = library.listing;
 const crumbs = computed(() => {
   const chain = folderAncestors(
     library.currentFolder.value,
     library.tree.foldersById.value,
   );
   const scopeIndex = chain.findIndex(
-    (folder) => folder.id === layout.scopeFolderId,
+    (folder) => folder.id === library.scopeFolderId,
   );
   return scopeIndex < 0 ? chain : chain.slice(scopeIndex);
 });
-const isScoped = computed(() => Boolean(layout.scopeFolderId));
+const isScoped = computed(() => Boolean(library.scopeFolderId));
 const canCreateFolder = computed(() => {
   if (library.mode !== "browse") return false;
   const folder = library.currentFolder.value;
@@ -47,19 +47,17 @@ const canUpload = computed(() => {
 const viewItems = computed(() => [
   {
     label: t("dms_media.views.grid"),
-    value: "grid",
+    value: "grid" as const,
     icon: "i-ph-squares-four",
-    disabled: false,
   },
   {
     label: t("dms_media.views.list"),
-    value: "list",
+    value: "list" as const,
     icon: "i-ph-list",
-    disabled: false,
   },
   {
     label: t("dms_media.views.columns"),
-    value: "columns",
+    value: "columns" as const,
     icon: "i-ph-columns",
     disabled: !hasColumns(location.value),
   },
@@ -120,7 +118,7 @@ function onSearchEscape(event: KeyboardEvent): void {
 }
 
 function openStart(): void {
-  void library.openFolder(layout.scopeFolderId ?? null);
+  void library.openFolder(library.scopeFolderId ?? null);
 }
 
 defineShortcuts(
@@ -283,7 +281,7 @@ defineExpose({ focusSearch: () => searchInput.value?.inputRef?.focus() });
           :disabled="item.disabled"
           :aria-checked="view === item.value"
           :aria-label="item.label"
-          @click="view = item.value as ExplorerView"
+          @click="view = item.value"
         />
       </UTooltip>
     </div>

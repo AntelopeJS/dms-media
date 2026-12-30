@@ -26,13 +26,8 @@ const folder = computed(() => {
   if (focusedId) return library.tree.foldersById.value.get(focusedId);
   return selectedCount.value === 0 ? library.currentFolder.value : undefined;
 });
-const assetFolder = computed(() =>
-  asset.value
-    ? library.tree.foldersById.value.get(asset.value.folderId)
-    : undefined,
-);
 const assetPath = computed(() =>
-  folderPathLabel(assetFolder.value, library.tree.foldersById.value),
+  assetFolderPath(asset.value, library.tree.foldersById.value),
 );
 const canEdit = computed(() =>
   asset.value ? commands.canWriteAsset(asset.value) : false,
@@ -289,13 +284,13 @@ function saveAlt(alt: string): Promise<boolean> {
         <dt class="text-muted">{{ t("dms_media.columns.visibility") }}</dt>
         <dd>
           <UButton
-            v-if="isBrowse && commands.canChangeFolderVisibility?.(folder)"
+            v-if="commands.canChangeFolderVisibility(folder)"
             variant="link"
             size="xs"
             class="p-0"
             :icon="VISIBILITY_ICONS[folder.visibility]"
             :label="t(`dms_media.visibility.${folder.visibility}`)"
-            @click="commands.changeFolderVisibility?.(folder)"
+            @click="commands.changeFolderVisibility(folder)"
           />
           <span v-else class="text-highlighted">{{
             t(`dms_media.visibility.${folder.visibility}`)

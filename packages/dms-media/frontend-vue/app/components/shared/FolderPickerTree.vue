@@ -7,7 +7,6 @@ const props = defineProps<{
   folders: MediaFolder[];
   isAllowed: (folder: MediaFolder) => string | undefined;
   allowRoot?: boolean;
-  rootLabel?: string;
   /** A folder unfolded and scrolled to on open, such as the one the files are in. */
   revealId?: string | null;
 }>();
@@ -25,24 +24,9 @@ const byId = computed(
   () => new Map(props.folders.map((folder) => [folder.id, folder])),
 );
 
-const byParent = computed(() => {
-  const map = new Map<string | null, MediaFolder[]>();
-  for (const folder of props.folders) {
-    const key =
-      folder.parentId && byId.value.has(folder.parentId)
-        ? folder.parentId
-        : null;
-    map.set(key, [...(map.get(key) ?? []), folder]);
-  }
-  for (const [key, list] of map)
-    map.set(
-      key,
-      [...list].sort((left, right) =>
-        NAME_COLLATOR.compare(left.name, right.name),
-      ),
-    );
-  return map;
-});
+const byParent = computed(() =>
+  groupFoldersByParent(props.folders, byId.value),
+);
 
 interface Row {
   folder: MediaFolder;
@@ -84,12 +68,10 @@ function setExpanded(folderId: string, isExpanded: boolean): void {
 }
 
 function expandAncestors(id: string | null | undefined): void {
-  let current = id ? byId.value.get(id)?.parentId : null;
+  const folder = id ? byId.value.get(id) : undefined;
   const next = new Set(expanded.value);
-  while (current) {
-    next.add(current);
-    current = byId.value.get(current)?.parentId ?? null;
-  }
+  for (const ancestor of folderAncestors(folder, byId.value).slice(0, -1))
+    next.add(ancestor.id);
   expanded.value = next;
 }
 
@@ -228,7 +210,7 @@ function onKeydown(event: KeyboardEvent): void {
         @dblclick="emit('choose', null)"
       >
         <UIcon name="i-ph-house" class="text-muted size-4" />
-        {{ rootLabel ?? t("dms_media.library.root") }}
+        {{ t("dms_media.library.root") }}
       </div>
       <div
         v-for="row in rows"

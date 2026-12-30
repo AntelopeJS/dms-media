@@ -6,14 +6,12 @@ import MediaDialog from "../shared/MediaDialog.vue";
 
 const props = defineProps<{
   title: string;
-  description?: string;
   folders: MediaFolder[];
   currentFolderId?: string | null;
   /** The folder the tree opens on: where the moved items are. */
   revealId?: string | null;
   excludedIds?: string[];
   right: "write" | "manage";
-  allowRoot?: boolean;
   rootAllowed?: boolean;
   /** Linked folders take files but no subfolders, unless their binding allows them. */
   refuseBound?: boolean;
@@ -108,7 +106,6 @@ async function create(): Promise<void> {
 <template>
   <MediaDialog
     :title="title"
-    :description="description"
     icon="i-ph-arrows-out-cardinal"
     @dismiss="emit('close', undefined)"
   >
@@ -135,7 +132,7 @@ async function create(): Promise<void> {
         v-model="target"
         :folders="folders"
         :is-allowed="isAllowed"
-        :allow-root="allowRoot && rootAllowed"
+        :allow-root="rootAllowed"
         :reveal-id="revealId"
         @choose="confirm"
       />

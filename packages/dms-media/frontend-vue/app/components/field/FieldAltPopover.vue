@@ -9,7 +9,6 @@ const props = defineProps<{
   overlay?: boolean;
 }>();
 const emit = defineEmits<{ saved: [MediaAsset] }>();
-const isOpen = defineModel<boolean>("open", { default: false });
 const { t } = useI18n();
 const api = useMediaApi();
 const errors = useApiErrorPresenter();
@@ -31,10 +30,7 @@ async function save(alt: string): Promise<boolean> {
 </script>
 
 <template>
-  <UPopover
-    v-model:open="isOpen"
-    :content="{ align: 'start', collisionPadding: 12 }"
-  >
+  <UPopover :content="{ align: 'start', collisionPadding: 12 }">
     <UButton
       color="neutral"
       variant="link"
