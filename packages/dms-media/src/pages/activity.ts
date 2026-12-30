@@ -1,6 +1,8 @@
+import type { ComponentBuilder } from "@antelopejs/interface-dms";
 import { ActivityFeed } from "@antelopejs/interface-dms/base/activity-feed";
-import { Card } from "@antelopejs/interface-dms/base/card";
+import { Card, type CardProps } from "@antelopejs/interface-dms/base/card";
 import { DefaultLayout } from "@antelopejs/interface-dms/base/layouts";
+import type { PageToolbarProps } from "@antelopejs/interface-dms/base/page-toolbar";
 import { Tab } from "@antelopejs/interface-dms/base/tab";
 import { PageController, RegisterPage } from "@antelopejs/interface-dms/page";
 import { MEDIA_LIBRARY_TOPIC } from "../constants";
@@ -65,9 +67,9 @@ export class MediaActivityPage extends PageController(
   },
   DefaultLayout(),
 ) {
-  static toolbar = mediaPageToolbar();
+  static toolbar: ComponentBuilder<PageToolbarProps> = mediaPageToolbar();
 
-  static feed = Card()
+  static feed: ComponentBuilder<CardProps> = Card()
     .meta(blockMeta("activity_log", "i-ph-clock-counter-clockwise"))
     .child("filters", filteredFeeds());
 }

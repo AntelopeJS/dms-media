@@ -1,7 +1,12 @@
+import type { ComponentBuilder } from "@antelopejs/interface-dms";
 import { Card } from "@antelopejs/interface-dms/base/card";
 import { CodeBlock } from "@antelopejs/interface-dms/base/code-block";
 import { CustomComponent } from "@antelopejs/interface-dms/base/custom";
-import { Grid, GridRow } from "@antelopejs/interface-dms/base/grid";
+import {
+  Grid,
+  type GridOptions,
+  GridRow,
+} from "@antelopejs/interface-dms/base/grid";
 import { KeyValueList } from "@antelopejs/interface-dms/base/key-value-list";
 import { PageController, RegisterPage } from "@antelopejs/interface-dms/page";
 import { manageCategory, MEDIA_MODULE_ID } from "./module";
@@ -20,11 +25,14 @@ export class MediaPresetsPage extends PageController("presets", {
   icon: "i-ph-frame-corners",
   order: 0,
 }) {
-  static cards = CustomComponent("DmsMediaPresetCards").meta(
+  static cards: ComponentBuilder = CustomComponent("DmsMediaPresetCards").meta(
     blockMeta("preset_cards", "i-ph-frame-corners"),
   );
 
-  static details = Grid({ gap: GAP, minColumnWidth: MIN_COLUMN_WIDTH })
+  static details: ComponentBuilder<GridOptions> = Grid({
+    gap: GAP,
+    minColumnWidth: MIN_COLUMN_WIDTH,
+  })
     .meta(blockMeta("preset_details", "i-ph-layout"))
     .child(
       "row",

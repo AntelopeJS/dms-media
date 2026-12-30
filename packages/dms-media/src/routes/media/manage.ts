@@ -1,5 +1,6 @@
 import { Get, JSONBody, Post } from "@antelopejs/interface-api";
 import { assertValidation } from "@antelopejs/interface-api-util";
+import type { KeyValueListItem } from "@antelopejs/interface-dms/base/key-value-list";
 import { getMediaConfig } from "../../config";
 import { getLastSweep, SWEEP_DERIVATIVES_SCHEDULE } from "../../crons";
 import type { MediaAsset } from "../../db";
@@ -158,7 +159,7 @@ export class MediaManageController extends MediaApiController {
   }
 
   @Get("/presets/cache")
-  async presetCache() {
+  async presetCache(): Promise<{ items: KeyValueListItem[] }> {
     await this.resolveContext();
     return {
       items: buildPresetCacheItems({

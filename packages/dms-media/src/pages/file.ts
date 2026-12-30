@@ -1,9 +1,14 @@
+import type { ComponentBuilder } from "@antelopejs/interface-dms";
 import { Banner } from "@antelopejs/interface-dms/base/banner";
 import { ActivityFeed } from "@antelopejs/interface-dms/base/activity-feed";
 import { Card } from "@antelopejs/interface-dms/base/card";
 import { CustomComponent } from "@antelopejs/interface-dms/base/custom";
 import { EmptyState } from "@antelopejs/interface-dms/base/empty-state";
-import { Grid, GridRow } from "@antelopejs/interface-dms/base/grid";
+import {
+  Grid,
+  type GridOptions,
+  GridRow,
+} from "@antelopejs/interface-dms/base/grid";
 import { KeyValueList } from "@antelopejs/interface-dms/base/key-value-list";
 import { DefaultLayout } from "@antelopejs/interface-dms/base/layouts";
 import { VStack } from "@antelopejs/interface-dms/base/stack";
@@ -126,11 +131,14 @@ export class MediaFilePage extends PageController(
   },
   DefaultLayout({ hideHeader: true }),
 ) {
-  static header = CustomComponent("DmsMediaFileHeader").meta(
+  static header: ComponentBuilder = CustomComponent("DmsMediaFileHeader").meta(
     blockMeta("file_header", "i-ph-file-image"),
   );
 
-  static content = Grid({ gap: GAP, minColumnWidth: MIN_COLUMN_WIDTH })
+  static content: ComponentBuilder<GridOptions> = Grid({
+    gap: GAP,
+    minColumnWidth: MIN_COLUMN_WIDTH,
+  })
     .meta(blockMeta("file_content", "i-ph-layout"))
     .child(
       "row",
@@ -168,7 +176,7 @@ export class MediaEditorPage extends PageController(
   },
   DefaultLayout({ hideHeader: true }),
 ) {
-  static editor = CustomComponent("DmsMediaImageEditor").meta(
+  static editor: ComponentBuilder = CustomComponent("DmsMediaImageEditor").meta(
     blockMeta("image_editor", "i-ph-crop"),
   );
 }

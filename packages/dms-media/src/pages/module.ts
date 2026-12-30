@@ -1,4 +1,8 @@
-import { Category, RegisterModule } from "@antelopejs/interface-dms/page";
+import {
+  Category,
+  type CategoryInfo,
+  RegisterModule,
+} from "@antelopejs/interface-dms/page";
 import {
   mediaReadout,
   mediaStatus,
@@ -13,7 +17,7 @@ const TRANSPARENT_SLUG = "/";
  * The media module. Its pages are the owner's administration of the library:
  * members use media through `AssetType` fields on the project's pages.
  */
-export const mediaModule = RegisterModule({
+export const mediaModule: CategoryInfo = RegisterModule({
   id: MEDIA_MODULE_ID,
   title: "$dms_media.title",
   description: "$dms_media.description",
@@ -26,7 +30,7 @@ export const mediaModule = RegisterModule({
 });
 
 /** The library itself: Overview, Library, Uploads and the hidden file pages. */
-export const libraryCategory = Category("library", {
+export const libraryCategory: CategoryInfo = Category("library", {
   displayName: "$dms_media.nav.library",
   category: mediaModule,
   module: MEDIA_MODULE_ID,
@@ -37,7 +41,7 @@ export const libraryCategory = Category("library", {
 });
 
 /** Where the library is set up: its image sizes. */
-export const manageCategory = Category("manage", {
+export const manageCategory: CategoryInfo = Category("manage", {
   displayName: "$dms_media.nav.settings",
   category: mediaModule,
   module: MEDIA_MODULE_ID,

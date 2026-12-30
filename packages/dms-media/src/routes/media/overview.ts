@@ -3,6 +3,8 @@ import { Get, Parameter } from "@antelopejs/interface-api";
 import { assert } from "@antelopejs/interface-api-util";
 import { HasPermission } from "@antelopejs/interface-dms/permissions";
 import type { ActivityFeedItem } from "@antelopejs/interface-dms/base/activity-feed";
+import type { KeyValueListItem } from "@antelopejs/interface-dms/base/key-value-list";
+import type { StatGroupItem } from "@antelopejs/interface-dms/base/stat-group";
 import { getMediaConfig } from "../../config";
 import { type MediaEvent, MediaEventModel } from "../../db";
 import { buildActivityItems, isActivityFilter } from "../../library/activity";
@@ -150,7 +152,7 @@ export class MediaOverviewController extends MediaApiController {
   }
 
   @Get("/stats/kpis")
-  async kpis() {
+  async kpis(): Promise<{ items: StatGroupItem[] }> {
     const context = await this.ownerContext();
     return {
       items: buildKpiItems(await readableFigures(context, new Date())),
@@ -164,7 +166,7 @@ export class MediaOverviewController extends MediaApiController {
   }
 
   @Get("/stats/attention")
-  async attention() {
+  async attention(): Promise<{ items: KeyValueListItem[] }> {
     const context = await this.ownerContext();
     const now = new Date();
     const figures = await readableFigures(context, now);

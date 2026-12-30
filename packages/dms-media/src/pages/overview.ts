@@ -1,11 +1,23 @@
+import type { ComponentBuilder } from "@antelopejs/interface-dms";
 import { ActivityFeed } from "@antelopejs/interface-dms/base/activity-feed";
 import { Card } from "@antelopejs/interface-dms/base/card";
 import { CustomComponent } from "@antelopejs/interface-dms/base/custom";
-import { Grid, GridRow } from "@antelopejs/interface-dms/base/grid";
-import { KeyValueList } from "@antelopejs/interface-dms/base/key-value-list";
+import {
+  Grid,
+  type GridOptions,
+  GridRow,
+} from "@antelopejs/interface-dms/base/grid";
+import {
+  KeyValueList,
+  type KeyValueListProps,
+} from "@antelopejs/interface-dms/base/key-value-list";
 import { DefaultLayout } from "@antelopejs/interface-dms/base/layouts";
 import { Meter } from "@antelopejs/interface-dms/base/meter";
-import { StatGroup } from "@antelopejs/interface-dms/base/stat-group";
+import type { PageToolbarProps } from "@antelopejs/interface-dms/base/page-toolbar";
+import {
+  StatGroup,
+  type StatGroupProps,
+} from "@antelopejs/interface-dms/base/stat-group";
 import { ButtonVariant } from "@antelopejs/interface-dms/base/types/button";
 import { PageController, RegisterPage } from "@antelopejs/interface-dms/page";
 import { MEDIA_ROUTES, viewLink } from "../library/links";
@@ -96,19 +108,19 @@ export class MediaOverviewPage extends PageController(
     ],
   }),
 ) {
-  static toolbar = mediaPageToolbar();
+  static toolbar: ComponentBuilder<PageToolbarProps> = mediaPageToolbar();
 
-  static firstRun = CustomComponent("DmsMediaFirstRun").meta(
+  static firstRun: ComponentBuilder = CustomComponent("DmsMediaFirstRun").meta(
     blockMeta("first_run", "i-ph-sparkle"),
   );
 
-  static uploadStrip = CustomComponent("DmsMediaUploadStrip").meta(
-    blockMeta("upload_strip", "i-ph-cloud-arrow-up"),
-  );
+  static uploadStrip: ComponentBuilder = CustomComponent(
+    "DmsMediaUploadStrip",
+  ).meta(blockMeta("upload_strip", "i-ph-cloud-arrow-up"));
 
-  static attention = attention;
+  static attention: ComponentBuilder<KeyValueListProps> = attention;
 
-  static kpis = StatGroup({
+  static kpis: ComponentBuilder<StatGroupProps> = StatGroup({
     layout: "cards",
     columns: KPI_COUNT,
     fetchUrl: "/api/media/stats/kpis",
@@ -117,7 +129,10 @@ export class MediaOverviewPage extends PageController(
     label: `${TEXTS}.kpis.label`,
   }).meta(blockMeta("kpis", "i-ph-chart-line-up"));
 
-  static content = Grid({ gap: GAP, minColumnWidth: MIN_COLUMN_WIDTH })
+  static content: ComponentBuilder<GridOptions> = Grid({
+    gap: GAP,
+    minColumnWidth: MIN_COLUMN_WIDTH,
+  })
     .meta(blockMeta("content", "i-ph-layout"))
     .child(
       "health",
