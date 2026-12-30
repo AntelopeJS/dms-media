@@ -28,8 +28,7 @@ const FILTER_ORDER: ChoiceFilter[] = ["visibility", "modified", "orientation"];
 export function useListingFilterItems(library: MediaLibrary) {
   const { t } = useI18n();
   const format = useMediaFormat();
-  const filters = computed(() => library.listing.filters.value);
-  const facets = computed(() => library.listing.facets.value);
+  const { filters, facets } = library.listing;
 
   function setFilters(changes: Partial<ListingFilters>): void {
     void library.listing.setFilters(changes);

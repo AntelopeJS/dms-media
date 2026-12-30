@@ -34,8 +34,10 @@ export function buildReport(
   batch: UploadItem[],
 ): UploadBatchReport {
   const done = batch.filter((item) => item.status === "done");
-  const failures: UploadFailureReport[] = batch
-    .filter((item) => FAILED_UPLOAD_STATUSES.has(item.status))
+  const failed = batch.filter((item) =>
+    FAILED_UPLOAD_STATUSES.has(item.status),
+  );
+  const failures: UploadFailureReport[] = failed
     .slice(0, MAX_REPORTED_FAILURES)
     .map((item) => ({ name: item.name, reason: failureReason(item) }));
   return {
@@ -43,8 +45,7 @@ export function buildReport(
     folderId: headOf(batch).folderId,
     total: batch.length,
     uploaded: done.length,
-    failed: batch.filter((item) => FAILED_UPLOAD_STATUSES.has(item.status))
-      .length,
+    failed: failed.length,
     size: done.reduce((total, item) => total + item.size, 0),
     failures,
   };

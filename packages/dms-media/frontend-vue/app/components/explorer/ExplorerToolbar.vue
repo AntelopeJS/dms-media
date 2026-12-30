@@ -81,7 +81,7 @@ const isDetailsShown = computed(() =>
     ? prefs.value.showDetails
     : layout.isDetailsDrawerOpen.value,
 );
-const isNarrow = computed(() => layout.width.value === "narrow");
+const isNarrow = computed(() => !layout.hasInlineSidebar.value);
 
 watch(location, (next) => {
   if (next.kind !== "search") query.value = "";

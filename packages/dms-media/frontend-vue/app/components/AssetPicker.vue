@@ -128,7 +128,7 @@ function replaceWith(asset: MediaAsset): void {
     icon: "i-ph-swap",
     actions: [
       {
-        label: t("dms_media.field_widget.undo"),
+        label: t("dms_media.actions.undo"),
         color: "neutral",
         variant: "outline",
         onClick: () => commit([previous.id]),

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type {
-  UploadFailure,
   UploadItem,
   UploadStatus,
 } from "../../composables/useUploadQueue";
@@ -53,16 +52,12 @@ watch(
   () => (isPreviewBroken.value = false),
 );
 
-function reasonOf(failure: UploadFailure | undefined): string {
-  return failureText(props.item, failure);
-}
-
 const detail = computed(() => {
   const { item } = props;
-  if (isFailed.value) return reasonOf(item.failure);
+  if (isFailed.value) return failureText(item);
   if (item.status === "cancelled")
     return item.failure === "duplicate"
-      ? reasonOf("duplicate")
+      ? failureText(item)
       : t("dms_media.queue.cancelled_detail", { name: item.folderName });
   if (item.status === "done" && item.asset?.width)
     return `${format.formatDimensions(item.asset.width, item.asset.height)} · ${t("dms_media.queue.added", { name: item.folderName })}`;

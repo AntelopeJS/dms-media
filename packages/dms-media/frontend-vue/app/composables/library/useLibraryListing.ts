@@ -35,7 +35,7 @@ export interface LibraryListingOptions {
   initialFilters?: Partial<ListingFilters>;
 }
 
-const NARROWING_FILTERS: Omit<ListingFilters, keyof ListingSort> = {
+export const NARROWING_FILTERS: Omit<ListingFilters, keyof ListingSort> = {
   type: undefined,
   visibility: "any",
   modified: "any",

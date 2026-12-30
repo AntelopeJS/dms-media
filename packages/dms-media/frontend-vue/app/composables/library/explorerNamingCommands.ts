@@ -65,7 +65,6 @@ export function createNamingCommands(
   }
 
   async function renameFolder(folder: MediaFolder): Promise<void> {
-    if (folder.bound) return showLocked(folder);
     await nameDialog.open({
       title: t("dms_media.dialogs.rename.folder_title"),
       icon: "i-ph-pencil-simple",

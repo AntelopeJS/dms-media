@@ -22,7 +22,6 @@ export interface MediaPrefs {
   showDetails: boolean;
   tileSize: number;
   lastFolderId: string | null;
-  sidebarOpen: boolean;
   listColumns: ListColumn[];
   /** The order folders open in, as the reader last chose it. */
   sort: ListingSort;
@@ -37,7 +36,6 @@ const DEFAULT_PREFS: MediaPrefs = {
   showDetails: true,
   tileSize: 168,
   lastFolderId: null,
-  sidebarOpen: true,
   listColumns: ["type", "size", "alt", "visibility", "modified"],
   sort: { sort: "name", direction: "asc" },
   recentDestinations: [],

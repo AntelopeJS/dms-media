@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useMounted } from "@vueuse/core";
-import { Cropper, Preview } from "vue-advanced-cropper";
+import { type Coordinates, Cropper, Preview } from "vue-advanced-cropper";
 import "vue-advanced-cropper/dist/style.css";
 import type { AssetDetails, MediaAsset, PresetFrame } from "../types/media";
 import type { TransformOperations } from "../composables/useMediaApi";
@@ -14,7 +14,6 @@ import {
 } from "../utils/editorAspects";
 import {
   centeredRegion,
-  type CropCoordinates,
   type CropField,
   type CropperChange,
   type CropperHandle,
@@ -40,9 +39,7 @@ const DEFAULT_FIT = "cover";
 const route = useDmsRoute();
 const api = useMediaApi();
 const { t } = useI18n();
-const toast = useToast();
 const format = useMediaFormat();
-const { confirm } = useConfirm();
 const cropper = useTemplateRef<CropperHandle>("cropper");
 const stage = useTemplateRef<HTMLElement>("stage");
 const isMounted = useMounted();
@@ -235,10 +232,7 @@ function reset(): void {
   cropper.value?.reset();
 }
 
-function setCropField(
-  field: keyof CropCoordinates,
-  value: string | number,
-): void {
+function setCropField(field: keyof Coordinates, value: string | number): void {
   const coordinates = change.value?.coordinates;
   const pixels = Number(value);
   if (!coordinates || !Number.isFinite(pixels)) return;
@@ -298,10 +292,6 @@ const { save, saveCopy, revert } = useEditorSaving({
   isSaving,
   hasChanges,
   operations,
-  api,
-  toast,
-  t,
-  confirm,
 });
 
 function leave(): void {

@@ -15,9 +15,7 @@ it("says why a folder cannot be deleted when what it holds cannot be read", asyn
     () => {
       const core = createMediaLibrary({ mode: "browse" });
       const library = { ...core, actions: createLibraryActions(core) };
-      return createRemovalCommands(library, createExplorerAccess(library), () =>
-        Promise.resolve(),
-      );
+      return createRemovalCommands(library, createExplorerAccess(library));
     },
     ({ url }) => {
       if (url.endsWith("/impact")) throw refusal;

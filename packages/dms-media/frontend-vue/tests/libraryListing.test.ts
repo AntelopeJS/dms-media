@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { mediaFile } from "./fixtures/mediaFile";
 import {
   inBrowserApp,
   type Backend,
@@ -11,22 +12,12 @@ const FOLDER_FILES = 650;
 const FOLDER_URL = "/api/media/folders/catalog/assets";
 const ARCHIVE_URL = "/api/media/folders/archive/assets";
 
-const file = (index: number): MediaAsset => ({
-  id: `f${index}`,
-  folderId: "catalog",
-  name: `file-${String(index).padStart(4, "0")}.pdf`,
-  mimetype: "application/pdf",
-  size: 1000,
-  alt: "",
-  visibility: "inherit",
-  effectiveVisibility: "private",
-  url: `/media/f${index}/file.pdf`,
-  hasOriginal: false,
-  typeGroup: "document",
-  starred: false,
-  createdAt: "2026-10-01T10:00:00.000Z",
-  updatedAt: "2026-10-01T10:00:00.000Z",
-});
+const file = (index: number): MediaAsset =>
+  mediaFile({
+    id: `f${index}`,
+    folderId: "catalog",
+    name: `file-${String(index).padStart(4, "0")}.pdf`,
+  });
 
 function folderBackend(files: MediaAsset[]) {
   return ({ url, query }: BackendRead) => {

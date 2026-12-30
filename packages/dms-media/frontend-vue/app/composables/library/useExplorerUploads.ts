@@ -8,7 +8,6 @@ export interface UploadTarget {
 }
 
 export interface ExplorerUploadOptions {
-  accept?: string[];
   /** Ticks a file the picker uploaded, so it is ready to insert; unticks a ticked one. */
   pick: (asset: MediaAsset) => void;
 }
@@ -31,9 +30,9 @@ export function useExplorerUploads(
   function enqueue(files: File[], folder: UploadTarget): void {
     const { kept: accepted, refused } = uploads.splitByFieldType(
       files,
-      options.accept,
+      library.accept,
     );
-    uploadToasts.announceRefusedTypes(refused, options.accept ?? []);
+    uploadToasts.announceRefusedTypes(refused, library.accept);
     if (accepted.length === 0) return;
     update({ lastFolderId: folder.id });
     const batchId = uploads.enqueue(accepted, {

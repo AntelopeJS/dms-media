@@ -22,7 +22,7 @@ const FOCUS_ORDER = ["[role=radio][data-state=checked]", "[role=radio]"];
 
 function choiceLabel(value: AssetVisibility): string {
   if (value !== "inherit" || !props.folderVisibility)
-    return t(`dms_media.visibility_choice.${value}.label`);
+    return t(`dms_media.visibility.${value}`);
   return t("dms_media.visibility_choice.inherit.label_with", {
     visibility: t(`dms_media.visibility.${props.folderVisibility}`),
   });

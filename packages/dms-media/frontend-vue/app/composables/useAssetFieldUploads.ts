@@ -7,7 +7,6 @@ import type {
 } from "./useUploadQueue";
 
 const HIDDEN_STATUSES = new Set<UploadItem["status"]>(["done", "cancelled"]);
-const NAMES_SEPARATOR = ", ";
 
 export interface AssetFieldUploadOptions {
   /** Mimetype patterns the field accepts; every file when empty. */
@@ -18,10 +17,6 @@ export interface AssetFieldUploadOptions {
   room: () => number | undefined;
   /** Gives the field a file once it is uploaded. */
   onUploaded: (asset: MediaAsset) => void;
-}
-
-function namesOf(files: File[]): string {
-  return files.map((file) => file.name).join(NAMES_SEPARATOR);
 }
 
 /**
@@ -60,7 +55,7 @@ export function useAssetFieldUploads(options: AssetFieldUploadOptions) {
     toast.add({
       title: t(
         "dms_media.field_widget.upload.over_max",
-        { names: namesOf(refused) },
+        { names: refused.map((file) => file.name).join(", ") },
         refused.length,
       ),
       description: t(

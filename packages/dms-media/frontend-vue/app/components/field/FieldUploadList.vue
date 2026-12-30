@@ -85,7 +85,7 @@ function statusText(item: UploadItem): string {
         square
         :aria-label="
           isFailed(item)
-            ? t('dms_media.field_widget.upload.dismiss', { name: item.name })
+            ? t('dms_media.queue.remove_named', { name: item.name })
             : t('dms_media.field_widget.upload.cancel', { name: item.name })
         "
         @click="

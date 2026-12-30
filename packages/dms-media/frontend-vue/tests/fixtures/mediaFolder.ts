@@ -15,8 +15,6 @@ export function mediaFolder(changes: Partial<MediaFolder> = {}): MediaFolder {
     accepts: null,
     visibility: "private",
     hasOwnAcl: false,
-    createdAt: "2026-10-01T10:00:00.000Z",
-    updatedAt: "2026-10-01T10:00:00.000Z",
     rights: { read: true, write: true, manage: true },
     fileCount: 0,
     size: 0,

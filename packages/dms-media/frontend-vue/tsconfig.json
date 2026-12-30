@@ -1,9 +1,7 @@
 {
   "extends": "./.dms-types/tsconfig.json",
   "compilerOptions": {
-    "allowJs": true,
-    "moduleDetection": "force",
-    "types": ["vite/client"]
+    "allowJs": true
   },
   "include": ["**/*.ts", "**/*.vue", "**/*.mjs"],
   "exclude": ["node_modules", ".dms-types"]

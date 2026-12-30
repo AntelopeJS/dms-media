@@ -2,7 +2,6 @@ import * as vue from "vue";
 import { createSSRApp, h, type App, type Component } from "vue";
 import { renderToString } from "vue/server-renderer";
 import { vi } from "vitest";
-import { z } from "zod";
 import type { DmsPayload, DmsRequestKeyOptions } from "#dms/frontend-module";
 
 const engine = await import("#dms/frontend-module");
@@ -43,76 +42,74 @@ const $authFetch = async (
 
 const noop = () => undefined;
 
-/** The auto-imports, which templates reach through the application's global properties. */
-const globalProviders: ((app: App) => void)[] = [];
-function provideGlobal<T>(name: string, value: T): T {
-  globalProviders.push((app) => {
-    app.config.globalProperties[name] = value;
-  });
-  vi.stubGlobal(name, value);
-  return value;
-}
-
 for (const [name, value] of Object.entries(vue))
   if (/^[a-z]/.test(name)) vi.stubGlobal(name, value);
-for (const name of [
-  "useDmsFetch",
-  "useDmsAsyncData",
-  "useDmsPagedData",
-  "useDmsState",
-  "useDmsRoute",
-  "useDmsRouter",
-] as const)
-  provideGlobal(name, engine[name]);
 const { useApiData, useApiPagedData } =
   await import("#dms-core/app/composables/auth/useApiData");
-provideGlobal("useApiData", useApiData);
-provideGlobal("useApiPagedData", useApiPagedData);
-provideGlobal("useAuthFetch", () => ({ $authFetch }));
-provideGlobal("useI18n", () => ({
-  t: (key: string, params?: Record<string, string | number>) =>
-    params ? `${key} ${Object.values(params).join(" ")}` : key,
-  te: () => false,
-  locale: vue.ref("en"),
-}));
-provideGlobal("useRegionalFormat", () => ({
-  formatNumber: (value: number) => String(value),
-}));
-provideGlobal("useToast", () => ({ add: noop, remove: noop }));
-provideGlobal("useConfirm", () => ({ confirm: async () => false }));
-provideGlobal("useOverlay", () => ({
-  create: () => ({ open: async () => undefined }),
-}));
-provideGlobal("useDrawer", () => ({ open: noop }));
-provideGlobal("useApiErrorPresenter", () => ({
-  presentError: noop,
-  resolveError: () => null,
-}));
-provideGlobal("useUnsavedChanges", noop);
-provideGlobal("usePageLiveRefresh", noop);
-provideGlobal("defineShortcuts", noop);
 const keyboard =
   await import("#dms-ui/app/composables/global/keyboardPlatform");
-provideGlobal("useKeyboardPlatform", () => ({
-  keyLabel: (key: string) =>
-    keyboard.keyboardKeyLabel(key, keyboard.DEFAULT_KEYBOARD_PLATFORM),
-  formatShortcut: (keys: readonly string[]) =>
-    keyboard.formatKeyboardShortcut(keys, keyboard.DEFAULT_KEYBOARD_PLATFORM),
-}));
-provideGlobal("navigateDms", noop);
-for (const util of [
+/** The auto-imports, which templates reach through the application's global properties. */
+const globalProviders: ((app: App) => void)[] = [];
+for (const source of [
+  {
+    useDmsFetch: engine.useDmsFetch,
+    useDmsAsyncData: engine.useDmsAsyncData,
+    useDmsPagedData: engine.useDmsPagedData,
+    useDmsRoute: engine.useDmsRoute,
+    useDmsRouter: engine.useDmsRouter,
+    useApiData,
+    useApiPagedData,
+    useAuthFetch: () => ({ $authFetch }),
+    useI18n: () => ({
+      t: (key: string, params?: Record<string, string | number>) =>
+        params ? `${key} ${Object.values(params).join(" ")}` : key,
+      te: () => false,
+    }),
+    useRegionalFormat: () => ({
+      formatNumber: (value: number) => String(value),
+    }),
+    useToast: () => ({ add: noop, remove: noop }),
+    useConfirm: () => ({ confirm: async () => false }),
+    useOverlay: () => ({
+      create: () => ({ open: async () => undefined }),
+    }),
+    useDrawer: () => ({ open: noop }),
+    useApiErrorPresenter: () => ({
+      presentError: noop,
+      resolveError: () => null,
+    }),
+    useUnsavedChanges: noop,
+    usePageLiveRefresh: noop,
+    defineShortcuts: noop,
+    useKeyboardPlatform: () => ({
+      keyLabel: (key: string) =>
+        keyboard.keyboardKeyLabel(key, keyboard.DEFAULT_KEYBOARD_PLATFORM),
+    }),
+    navigateDms: noop,
+  },
   await import("#dms-core/app/utils/http-status"),
   await import("#dms-core/app/composables/useFieldErrors"),
   await import("#dms-core/app/composables/translation/useTranslation"),
-])
-  for (const [name, value] of Object.entries(util)) provideGlobal(name, value);
+]) {
+  for (const [name, value] of Object.entries(source)) {
+    globalProviders.push((app) => {
+      Reflect.set(app.config.globalProperties, name, value);
+    });
+    vi.stubGlobal(name, value);
+  }
+}
 const own = import.meta.glob<object>([
   "../../app/composables/**/*.ts",
   "../../app/utils/**/*.ts",
 ]);
-for (const load of Object.values(own))
-  for (const [name, value] of Object.entries(await load()))
-    provideGlobal(name, value);
+for (const load of Object.values(own)) {
+  for (const [name, value] of Object.entries(await load())) {
+    globalProviders.push((app) => {
+      Reflect.set(app.config.globalProperties, name, value);
+    });
+    vi.stubGlobal(name, value);
+  }
+}
 
 /** The DMS's and Nuxt UI's components the module's templates use: each renders its default slot, its props as attributes. */
 const UI_COMPONENTS = [
@@ -137,8 +134,6 @@ const UI_COMPONENTS = [
   "UTooltip",
 ];
 
-const attributeValue = z.union([z.string(), z.number(), z.boolean()]);
-
 const uiStub = (name: string): Component =>
   vue.defineComponent({
     name,
@@ -148,14 +143,7 @@ const uiStub = (name: string): Component =>
       () =>
         h(
           "div",
-          {
-            "data-stub": name,
-            ...Object.fromEntries(
-              Object.entries(attrs).filter(
-                ([, value]) => attributeValue.safeParse(value).success,
-              ),
-            ),
-          },
+          { "data-stub": name, ...attrs },
           Object.values(slots).flatMap((slot) => slot?.() ?? []),
         ),
   });
@@ -172,10 +160,8 @@ export interface ServerRender {
   handed: string[];
 }
 
-const describeRead = (method: string, url: string, query: Query | null) => {
-  const sent = Object.entries(query ?? {}).filter(
-    ([, value]) => value !== undefined,
-  );
+const describeRead = ({ method, url, query }: BackendRead) => {
+  const sent = Object.entries(query).filter(([, value]) => value !== undefined);
   const search = new URLSearchParams(
     sent.map(([name, value]) => [name, String(value)]),
   ).toString();
@@ -192,7 +178,7 @@ const fetchKey = (read: BackendRead) =>
 /** A payload key, as `describeRead` writes the request it answers for `$dmsfetch` keys. */
 function handedKey(key: string, made: BackendRead[]): string {
   const read = made.find((candidate) => fetchKey(candidate) === key);
-  return read ? describeRead(read.method, read.url, read.query) : key;
+  return read ? describeRead(read) : key;
 }
 
 /** What the module's blocks are rendered with: the files a field holds. */
@@ -222,7 +208,7 @@ export async function serverRender(
   return {
     html,
     payload,
-    reads: reads.map((read) => describeRead(read.method, read.url, read.query)),
+    reads: reads.map(describeRead),
     handed: Object.keys({ ...payload.data, ...payload.errors }).map((key) =>
       handedKey(key, reads),
     ),
@@ -281,8 +267,7 @@ export function inBrowserApp<T>(
   engine.provideDmsFrontendRuntime(app, runtime);
   return {
     result: app.runWithContext(setup),
-    reads: () =>
-      reads.map((read) => describeRead(read.method, read.url, read.query)),
+    reads: () => reads.map(describeRead),
   };
 }
 
@@ -335,12 +320,7 @@ export async function suspendedMount(
           onPending: () => {
             waited = true;
           },
-          onResolve: () =>
-            shown(
-              reads.map((read) =>
-                describeRead(read.method, read.url, read.query),
-              ),
-            ),
+          onResolve: () => shown(reads.map(describeRead)),
         },
         { default: () => h(component) },
       ),

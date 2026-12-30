@@ -23,7 +23,6 @@ export interface UploadToastOptions {
   showUploadsLink?: boolean;
 }
 
-const NAMES_SEPARATOR = ", ";
 const announcers = new Map<string, Announcer>();
 let isListening = false;
 
@@ -79,10 +78,7 @@ function failureToast(announcer: Announcer, outcome: UploadBatchOutcome) {
           { count: failed.length, name: outcome.folderName },
           failed.length,
         );
-  const reason =
-    failed.length === 1 && only
-      ? announcer.failureText(only)
-      : sharedReason(announcer, failed);
+  const reason = sharedReason(announcer, failed);
   return { title, description: [reason, added].filter(Boolean).join(" · ") };
 }
 
@@ -184,7 +180,7 @@ export function useUploadToasts() {
     toast.add({
       title: t(
         "dms_media.field_widget.upload.type_refused",
-        { names: refused.map((file) => file.name).join(NAMES_SEPARATOR) },
+        { names: refused.map((file) => file.name).join(", ") },
         refused.length,
       ),
       description: types

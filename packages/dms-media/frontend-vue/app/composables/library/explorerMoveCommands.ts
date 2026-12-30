@@ -3,10 +3,7 @@ import type { MediaAsset, MediaFolder } from "../../types/media";
 import type { MediaLibrary, NameOutcome } from "./useMediaLibrary";
 
 /** The commands that move files or a folder into another folder, chosen in a dialog. */
-export function createMoveCommands(
-  library: MediaLibrary,
-  showLocked: (folder: MediaFolder) => Promise<void>,
-) {
+export function createMoveCommands(library: MediaLibrary) {
   const { t } = library;
   const moveDialog = useOverlay().create(MoveDialog);
   const { prefs, rememberDestination } = useMediaPrefs();
@@ -24,7 +21,6 @@ export function createMoveCommands(
   }
 
   async function moveAssets(assets: MediaAsset[]): Promise<void> {
-    if (assets.length === 0) return;
     const sharedFolderId =
       sharedValue(assets.map((asset) => asset.folderId)) ?? null;
     const target = await moveDialog.open({
@@ -47,7 +43,6 @@ export function createMoveCommands(
   }
 
   async function moveFolder(folder: MediaFolder): Promise<void> {
-    if (folder.bound) return showLocked(folder);
     const excluded = [
       folder.id,
       ...library.tree.descendantsOf(folder.id).map((child) => child.id),

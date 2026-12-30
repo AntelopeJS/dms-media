@@ -1,4 +1,4 @@
-import type { UploadFailure, UploadItem } from "./useUploadQueue";
+import type { UploadItem } from "./useUploadQueue";
 
 const TYPES_SEPARATOR = ", ";
 
@@ -19,10 +19,8 @@ export function useUploadFailureText() {
     return fieldTypesLabel(accepted, t) || accepted.join(TYPES_SEPARATOR);
   }
 
-  return function failureText(
-    item: UploadFailureSource,
-    failure: UploadFailure = item.failure ?? "server",
-  ): string {
+  return function failureText(item: UploadFailureSource): string {
+    const failure = item.failure ?? "server";
     const { details, folderName, message } = item;
     const params = {
       size: format.formatBytes(

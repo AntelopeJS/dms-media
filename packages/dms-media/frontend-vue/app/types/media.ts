@@ -39,8 +39,6 @@ interface FolderEntry {
   accepts: string[] | null;
   visibility: FolderVisibility;
   hasOwnAcl: boolean;
-  createdAt: string;
-  updatedAt: string;
   rights: MediaRights;
 }
 
@@ -109,7 +107,7 @@ export interface MediaTree {
   quotaBytes: number | null;
 }
 
-export type TypeFacets = Partial<Record<AssetTypeGroup | "all", number>>;
+type TypeFacets = Partial<Record<AssetTypeGroup | "all", number>>;
 
 export interface AssetPage {
   assets: MediaAsset[];
@@ -189,7 +187,6 @@ export interface AssetDetails {
 export interface PresignResponse {
   uploadUrl: string;
   resourceKey: string;
-  expiresAt: number;
   headers: Record<string, string>;
 }
 

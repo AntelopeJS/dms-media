@@ -8,10 +8,6 @@ export interface EditorSaving {
   isSaving: Ref<boolean>;
   hasChanges: () => boolean;
   operations: () => TransformOperations;
-  api: ReturnType<typeof useMediaApi>;
-  toast: ReturnType<typeof useToast>;
-  t: ReturnType<typeof useI18n>["t"];
-  confirm: ReturnType<typeof useConfirm>["confirm"];
 }
 
 /**
@@ -23,11 +19,11 @@ export function useEditorSaving({
   isSaving,
   hasChanges,
   operations,
-  api,
-  toast,
-  t,
-  confirm,
 }: EditorSaving) {
+  const api = useMediaApi();
+  const toast = useToast();
+  const { t } = useI18n();
+  const { confirm } = useConfirm();
   const isLeavingSaved = ref(false);
   const errors = useApiErrorPresenter();
 

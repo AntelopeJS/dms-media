@@ -18,7 +18,7 @@ const options = computed(() => [
   {
     value: "inherit" as const,
     icon: VISIBILITY_ICONS.inherit,
-    label: t("dms_media.visibility_choice.inherit.label"),
+    label: t("dms_media.visibility.inherit"),
     description: t("dms_media.file.inherit_detail", {
       name: props.folder.name,
       visibility: t(
@@ -29,13 +29,13 @@ const options = computed(() => [
   {
     value: "public" as const,
     icon: VISIBILITY_ICONS.public,
-    label: t("dms_media.visibility_choice.public.label"),
+    label: t("dms_media.visibility.public"),
     description: t("dms_media.visibility_choice.public.description"),
   },
   {
     value: "private" as const,
     icon: VISIBILITY_ICONS.private,
-    label: t("dms_media.visibility_choice.private.label"),
+    label: t("dms_media.visibility.private"),
     description: t("dms_media.visibility_choice.private.description"),
   },
 ]);

@@ -13,7 +13,6 @@ export interface CopyAssetLinkOptions {
 
 const TRAILING_SLASHES = /\/+$/;
 const LINKS_ORIGIN_API = "/api/media/links/origin";
-const OBJECT_URL_LIFETIME_MS = 10_000;
 const MANUAL_COPY_TOAST_MS = 20_000;
 
 interface LinksOrigin {
@@ -137,9 +136,7 @@ export function useAssetLink() {
       const { url } = await api.readUrl(asset.id);
       const response = await fetch(url);
       if (!response.ok) throw new Error(response.statusText);
-      const objectUrl = URL.createObjectURL(await response.blob());
-      downloadFile(objectUrl, asset.name);
-      setTimeout(() => URL.revokeObjectURL(objectUrl), OBJECT_URL_LIFETIME_MS);
+      saveBlob(await response.blob(), asset.name);
       return true;
     } catch (cause) {
       errors.presentError(cause, {

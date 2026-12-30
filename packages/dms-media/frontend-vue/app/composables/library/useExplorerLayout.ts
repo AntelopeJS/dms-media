@@ -3,7 +3,7 @@ import type { InjectionKey } from "vue";
 import type { ExplorerView } from "../useMediaPrefs";
 import type { LibraryLocation } from "./useLibraryListing";
 
-export type ExplorerWidth = "wide" | "medium" | "narrow";
+type ExplorerWidth = "wide" | "medium" | "narrow";
 
 /** Back and forward through the browser's history, when the explorer owns the URL. */
 export interface ExplorerHistory {
@@ -63,7 +63,6 @@ export function createExplorerLayout(
   );
 
   return {
-    width,
     hasInlineSidebar,
     hasInlineDetails,
     opensOnTap,

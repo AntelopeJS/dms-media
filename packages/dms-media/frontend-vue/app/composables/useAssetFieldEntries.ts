@@ -81,7 +81,6 @@ export function useAssetFieldEntries(ids: Ref<string[]>) {
       missing: missing.has(id),
     })),
   );
-  const isLoading = computed(() => ids.value.some((id) => !isLoaded(id)));
 
-  return { entries, isLoading, remember };
+  return { entries, remember };
 }
