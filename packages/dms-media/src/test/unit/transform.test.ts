@@ -1,7 +1,19 @@
 import { expect } from "chai";
-import { cropToPixels } from "../../transform";
+import sharp from "sharp";
+import { cropToPixels, renderTransform } from "../../transform";
+import { probeImage } from "../../upload-checks";
 
 const DIMENSIONS = { width: 100, height: 100 };
+const EXIF_ROTATED_RIGHT = 6;
+
+async function orientedJpeg(width: number, height: number): Promise<Buffer> {
+  return sharp({
+    create: { width, height, channels: 3, background: "#808080" },
+  })
+    .jpeg()
+    .withMetadata({ orientation: EXIF_ROTATED_RIGHT })
+    .toBuffer();
+}
 
 describe("[unit] transform — cropToPixels", () => {
   it("keeps a full-frame crop at the image bounds", () => {
@@ -37,5 +49,27 @@ describe("[unit] transform — cropToPixels", () => {
       width: 50,
       height: 50,
     });
+  });
+});
+
+describe("[unit] transform — EXIF orientation", () => {
+  it("crops using displayed dimensions after EXIF auto-orientation", async () => {
+    const source = await orientedJpeg(40, 20);
+    const cropped = await renderTransform(source, {
+      crop: { x: 0.5, y: 0, width: 0.5, height: 1 },
+    });
+    const metadata = await sharp(cropped).metadata();
+    expect(metadata.width).to.equal(10);
+    expect(metadata.height).to.equal(40);
+  });
+
+  it("probes the displayed dimensions of an EXIF-rotated image", async () => {
+    const source = await orientedJpeg(40, 20);
+    const probed = await probeImage(
+      () => Promise.resolve(source),
+      "image/jpeg",
+      source.byteLength,
+    );
+    expect(probed).to.deep.equal({ width: 20, height: 40, format: "jpeg" });
   });
 });

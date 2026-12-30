@@ -1,36 +1,17 @@
 import { Logging } from "@antelopejs/interface-core/logging";
+import type { AclEntry } from "@antelopejs/interface-dms-media";
+import { z } from "zod";
 import type { MediaFolder } from "../db/tables";
-import { isObject, isString } from "../guards";
-import type {
-  AclEntry,
-  AclRight,
-  AclSubject,
-} from "@antelopejs/interface-dms-media";
 
-function isAclRight(value: unknown): value is AclRight {
-  return value === "read" || value === "write" || value === "manage";
-}
+export const aclSubjectKindSchema = z.enum(["permission", "role"]);
+export const aclRightSchema = z.enum(["read", "write", "manage"]);
 
-function isAclSubject(value: unknown): value is AclSubject {
-  return (
-    isObject(value) &&
-    "kind" in value &&
-    (value.kind === "permission" || value.kind === "role") &&
-    "id" in value &&
-    isString(value.id)
-  );
-}
-
-function isAclEntry(value: unknown): value is AclEntry {
-  return (
-    isObject(value) &&
-    "subject" in value &&
-    isAclSubject(value.subject) &&
-    "rights" in value &&
-    Array.isArray(value.rights) &&
-    value.rights.every(isAclRight)
-  );
-}
+const storedAclSchema = z.array(
+  z.object({
+    subject: z.object({ kind: aclSubjectKindSchema, id: z.string() }),
+    rights: z.array(aclRightSchema),
+  }),
+);
 
 /**
  * Fails closed: an unreadable stored ACL grants nothing instead of inheriting.
@@ -40,8 +21,8 @@ function isAclEntry(value: unknown): value is AclEntry {
 export function parseFolderAcl(folder: MediaFolder): AclEntry[] | undefined {
   if (!folder.json_acl) return undefined;
   try {
-    const parsed: unknown = JSON.parse(folder.json_acl);
-    if (Array.isArray(parsed) && parsed.every(isAclEntry)) return parsed;
+    const parsed = storedAclSchema.safeParse(JSON.parse(folder.json_acl));
+    if (parsed.success) return parsed.data;
   } catch {}
   Logging.Warn(
     `Media folder '${folder._id}' has an unreadable ACL; treating it as empty.`,

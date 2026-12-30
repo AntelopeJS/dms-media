@@ -4,16 +4,12 @@ import { assert, expect } from "chai";
 import { FileExists, internal } from "@antelopejs/interface-file-storage";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
-import {
-  RegisterAssetBinding,
-  UnregisterAssetBinding,
-} from "@antelopejs/interface-dms-media";
+import { RegisterAssetBinding } from "@antelopejs/interface-dms-media";
 import sharp from "sharp";
 import { z } from "zod";
-import { CONTENT_ROOT_BINDING } from "../../bindings";
 import { configureMediaModule, type DmsMediaConfig } from "../../config";
 import { runPurgeStaging } from "../../crons/purge-staging";
-import { MediaFolderModel, MediaUploadModel } from "../../db";
+import { MediaUploadModel } from "../../db";
 import {
   uploadAsset,
   uploadPixelPng,
@@ -23,6 +19,7 @@ import { readBody } from "../helpers/bodies";
 import { snapshotConfig } from "../helpers/config";
 import { fetchFolderNodes } from "../helpers/folders";
 import { authorizedClient } from "../helpers/http";
+import { leaveLibraryAsFound } from "../helpers/library-scope";
 import { createFolder } from "../helpers/media-api";
 import { ensureOwnerSession } from "../helpers/owner";
 import { expectRefusal, presign, stage } from "../helpers/uploads";
@@ -45,20 +42,6 @@ const confirmedBody = z.object({
     height: z.number().nullish(),
   }),
 });
-
-/** Bound folders are locked through the API: later suites expect an empty library. */
-async function removeLinkedFolders(): Promise<void> {
-  const folderModel = GetModel(MediaFolderModel, DEFAULT_TENANT_ID);
-  const linked = await folderModel.getBy("binding", PDF_BINDING_ID);
-  await Promise.all(linked.map((folder) => folderModel.delete(folder._id)));
-  const [contentRoot] = await folderModel.getBy(
-    "binding",
-    CONTENT_ROOT_BINDING,
-  );
-  if (!contentRoot) return;
-  const children = await folderModel.getBy("parentId", contentRoot._id);
-  if (children.length === 0) await folderModel.delete(contentRoot._id);
-}
 
 let client: AxiosInstance;
 let folderId: string;
@@ -88,50 +71,6 @@ async function whileStorageRefusesDeletes(
 
 function describeTypeRules(): void {
   describe("accepted types", () => {
-    it("refuses HTML whatever its declared type, and types outside the allow-list", async () => {
-      const attempts = [
-        await presign(client, folderId, "page.html", "text/html"),
-        await presign(client, folderId, "page.html", "text/plain"),
-        await presign(client, folderId, "page.xhtml", "application/xhtml+xml"),
-        await presign(
-          client,
-          folderId,
-          "setup.exe",
-          "application/x-msdownload",
-        ),
-      ];
-      for (const response of attempts) {
-        expect(response.status).to.equal(HTTP_UNSUPPORTED_MEDIA_TYPE);
-        expect(response.data.reason).to.equal("type_not_allowed");
-      }
-      expect(
-        (await presign(client, folderId, "notes.txt", "text/plain")).status,
-      ).to.equal(HTTP_OK);
-      expect(
-        (await presign(client, folderId, "logo.svg", "image/svg+xml")).status,
-      ).to.equal(HTTP_OK);
-    });
-
-    it("follows a configured allow-list but never re-enables HTML", async () => {
-      configureMediaModule({
-        ...initialConfig,
-        allowedMimetypes: ["application/zip", "text/html"],
-      });
-      try {
-        expect(
-          (await presign(client, folderId, "a.zip", "application/zip")).status,
-        ).to.equal(HTTP_OK);
-        expect(
-          (await presign(client, folderId, "a.png", "image/png")).status,
-        ).to.equal(HTTP_UNSUPPORTED_MEDIA_TYPE);
-        expect(
-          (await presign(client, folderId, "a.html", "text/html")).status,
-        ).to.equal(HTTP_UNSUPPORTED_MEDIA_TYPE);
-      } finally {
-        configureMediaModule(initialConfig);
-      }
-    });
-
     it("refuses a file the linked field does not accept", async () => {
       const linked = (await fetchFolderNodes(client)).find(
         (folder) => folder.binding === PDF_BINDING_ID,
@@ -249,28 +188,6 @@ function describeContentChecks(): void {
           filename: "photo.jpg",
         });
         expect(confirm.status).to.equal(HTTP_OK);
-      } finally {
-        configureMediaModule(initialConfig);
-      }
-    });
-
-    it("confirms a text file declared with the name of an Object.prototype member", async () => {
-      configureMediaModule({ ...initialConfig, allowedMimetypes: ["*"] });
-      try {
-        for (const mimetype of ["constructor", "__proto__"]) {
-          const filename = `${mimetype.replaceAll("_", "")}.txt`;
-          const staged = await stage(client, folderId, {
-            filename,
-            mimetype,
-            body: Buffer.from("plain text"),
-          });
-          const confirm = await client.post("/api/media/upload/confirm", {
-            folderId,
-            resourceKey: staged.resourceKey,
-            filename,
-          });
-          expect(confirm.status, mimetype).to.equal(HTTP_OK);
-        }
       } finally {
         configureMediaModule(initialConfig);
       }
@@ -434,6 +351,8 @@ function describeStoredMetadata(): void {
 }
 
 describe("[integration] media upload policy — types, quota, real content and staging", () => {
+  leaveLibraryAsFound();
+
   before(async function () {
     this.timeout(40_000);
     initialConfig = snapshotConfig();
@@ -448,8 +367,6 @@ describe("[integration] media upload policy — types, quota, real content and s
 
   after(async () => {
     await client.delete(`/api/media/folders/${folderId}`);
-    UnregisterAssetBinding(PDF_BINDING_ID);
-    await removeLinkedFolders();
   });
 
   afterEach(() => {

@@ -53,7 +53,7 @@ export function sameLocation(
   return JSON.stringify(left) === JSON.stringify(right);
 }
 
-function definedFilters(
+export function definedFilters(
   filters: Partial<ListingFilters> = {},
 ): Partial<ListingFilters> {
   return Object.fromEntries(

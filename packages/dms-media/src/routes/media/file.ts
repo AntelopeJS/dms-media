@@ -1,7 +1,5 @@
 import { Get, Parameter } from "@antelopejs/interface-api";
 import type { KeyValueListItem } from "@antelopejs/interface-dms/base/key-value-list";
-import { UserModel } from "@antelopejs/interface-dms/auth/db";
-import { GetModel } from "@antelopejs/interface-database-decorators";
 import { getMediaConfig } from "../../config";
 import type { BannerContent } from "@antelopejs/interface-dms/base/banner";
 import type { BlockText } from "@antelopejs/interface-dms/base/types";
@@ -16,6 +14,7 @@ import {
 import { GetPermissionId } from "@antelopejs/interface-dms/page";
 import { OWNER_WILDCARD_PERMISSION } from "../../constants";
 import { MediaPresetsPage } from "../../pages/manage";
+import { uploaderName } from "../../services/reads";
 import {
   buildDeliveryPath,
   buildDerivativePath,
@@ -38,11 +37,6 @@ const PRESETS_LINK: KeyValueListItem = {
 const BUILT_IN_PRESET_IDS = new Set(DEFAULT_PRESETS.map((preset) => preset.id));
 const EXTENSION_SEPARATOR = ".";
 const MIMETYPE_SUFFIX_SEPARATOR = "+";
-
-async function uploaderName(asset: MediaAsset): Promise<string | undefined> {
-  const uploader = await GetModel(UserModel).get(asset.createdBy);
-  return uploader ? uploader.name || uploader.email : undefined;
-}
 
 /** The delivery links of a file: its stable link, and one per preset for an image. */
 export function countDeliveryLinks(asset: MediaAsset): number {
@@ -221,7 +215,10 @@ export class MediaFileController extends MediaApiController {
   async information(@Parameter("assetId", "param") assetId: string) {
     const { asset } = await resolveReadableFile(this, assetId);
     return {
-      items: buildFileInformation(asset, await uploaderName(asset)),
+      items: buildFileInformation(
+        asset,
+        (await uploaderName(asset.createdBy)) ?? undefined,
+      ),
     };
   }
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useWindowFileDrop } from "../build/windowFileDrop";
 import type { UploadItem } from "../composables/useUploadQueue";
 import type { FolderListAnswer, MediaFolder, MediaTree } from "../types/media";
 import DestinationDialog from "./dialogs/DestinationDialog.vue";
@@ -39,11 +40,9 @@ const canUpload = computed(() =>
 const filePicker = useTemplateRef("filePicker");
 const destination = ref<MediaFolder | null>(null);
 const isBannerDismissed = ref(false);
-const isDragging = ref(false);
 const SECONDS_PER_MINUTE = 60;
 const speed = ref(0);
 let lastSample = { time: 0, bytes: 0 };
-let dragDepth = 0;
 
 const items = computed(() => uploads.items.value);
 const counts = computed(() => ({
@@ -137,7 +136,6 @@ async function chooseFolder(count?: number): Promise<MediaFolder | undefined> {
     return undefined;
   }
   const chosen = await destinationDialog.open({
-    folders: tree.value.folders,
     initialId: prefs.value.lastFolderId,
     count,
   });
@@ -170,51 +168,19 @@ function onFilesChosen(files: File[]): void {
   if (destination.value) send(files, destination.value);
 }
 
-function hasFiles(event: DragEvent): boolean {
-  return Array.from(event.dataTransfer?.types ?? []).includes("Files");
-}
-
-function onDragEnter(event: DragEvent): void {
-  if (!hasFiles(event) || !canUpload.value) return;
-  dragDepth += 1;
-  isDragging.value = true;
-}
-
-function onDragLeave(event: DragEvent): void {
-  if (!hasFiles(event)) return;
-  dragDepth = Math.max(dragDepth - 1, 0);
-  if (dragDepth === 0) isDragging.value = false;
-}
-
-function onDragOver(event: DragEvent): void {
-  if (hasFiles(event) && canUpload.value) event.preventDefault();
-}
-
-async function onDrop(event: DragEvent): Promise<void> {
-  dragDepth = 0;
-  isDragging.value = false;
-  const files = Array.from(event.dataTransfer?.files ?? []);
-  if (!files.length || !canUpload.value) return;
-  event.preventDefault();
-  const folder = await chooseFolder(files.length);
-  if (folder) send(files, folder);
-}
+const { isDragging } = useWindowFileDrop({
+  canDrop: () => canUpload.value,
+  onDrop: async (files) => {
+    const folder = await chooseFolder(files.length);
+    if (folder) send(files, folder);
+  },
+});
 
 onMounted(() => {
-  window.addEventListener("dragenter", onDragEnter);
-  window.addEventListener("dragleave", onDragLeave);
-  window.addEventListener("dragover", onDragOver);
-  window.addEventListener("drop", onDrop);
   if (route.query.pick) {
     void router.replace({ path: route.path, query: {} });
     void pickFiles();
   }
-});
-onBeforeUnmount(() => {
-  window.removeEventListener("dragenter", onDragEnter);
-  window.removeEventListener("dragleave", onDragLeave);
-  window.removeEventListener("dragover", onDragOver);
-  window.removeEventListener("drop", onDrop);
 });
 </script>
 

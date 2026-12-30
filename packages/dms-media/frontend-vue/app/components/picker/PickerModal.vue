@@ -32,7 +32,6 @@ const props = defineProps<{
 const emit = defineEmits<{ close: [PickerResult] }>();
 const { t } = useI18n();
 const { confirm: confirmDialog } = useConfirm();
-const isOpen = ref(true);
 const isConfirming = ref(false);
 const isNarrow = useMediaQuery("(max-width: 639px)");
 const shell = useTemplateRef<InstanceType<typeof ExplorerShell>>("shell");
@@ -47,16 +46,13 @@ const library = computed(() => shell.value?.library);
 const picked = computed(
   () => library.value?.selection.selectedAssets.value ?? [],
 );
-const added = computed(() =>
-  picked.value.filter((asset) => !props.alreadyPicked?.includes(asset.id)),
-);
 const isFull = computed(
   () =>
     props.remaining !== undefined &&
     props.remaining !== 1 &&
     picked.value.length >= props.remaining,
 );
-const totalAfter = computed(() => props.current + added.value.length);
+const totalAfter = computed(() => props.current + picked.value.length);
 const acceptedTypes = computed(() => fieldTypesLabel(props.accept ?? [], t));
 const canUpload = computed(() => {
   const tree = library.value?.tree;
@@ -67,11 +63,11 @@ const canUpload = computed(() => {
 const confirmLabel = computed(() => {
   const noun = props.isImageField ? "images" : "files";
   if (!props.multiple) return t(`dms_media.picker.choose_${noun}`);
-  if (added.value.length === 0) return t("dms_media.picker.add_none");
+  if (picked.value.length === 0) return t("dms_media.picker.add_none");
   return t(
     `dms_media.picker.add_${noun}`,
-    { count: added.value.length },
-    added.value.length,
+    { count: picked.value.length },
+    picked.value.length,
   );
 });
 
@@ -80,20 +76,19 @@ function onLocation(location: LibraryLocation): void {
 }
 
 function close(assets: MediaAsset[] | null): void {
-  isOpen.value = false;
   emit("close", { assets: assets ?? [], folderId: lastFolderId.value });
 }
 
 function confirm(): void {
-  if (added.value.length === 0) return;
-  close(added.value);
+  if (picked.value.length === 0) return;
+  close(picked.value);
 }
 
 /** Escape, a click beside or Cancel with files chosen: asks once, and keeps the choice if the user stays. */
 async function confirmDiscard(): Promise<void> {
   if (isConfirming.value) return;
   isConfirming.value = true;
-  const count = added.value.length;
+  const count = picked.value.length;
   const isDiscarded = await confirmDialog({
     title: t("dms_media.picker.discard_title", { count }, count),
     description: t("dms_media.picker.discard_description", { count }, count),
@@ -122,14 +117,13 @@ defineShortcuts({ meta_enter: confirm });
 
 <template>
   <UModal
-    v-model:open="isOpen"
     :title="t('dms_media.picker.title')"
     :description="
       canUpload
         ? t('dms_media.picker.description_upload')
         : t('dms_media.picker.description_pick')
     "
-    :dismissible="added.length === 0"
+    :dismissible="picked.length === 0"
     :fullscreen="isNarrow"
     :content="{ onOpenAutoFocus, onCloseAutoFocus }"
     :ui="{
@@ -174,7 +168,7 @@ defineShortcuts({ meta_enter: confirm });
             />
             <div class="flex -space-x-2">
               <AssetThumb
-                v-for="asset in added.slice(0, 6)"
+                v-for="asset in picked.slice(0, 6)"
                 :key="asset.id"
                 :asset="asset"
                 size="sm"
@@ -185,7 +179,7 @@ defineShortcuts({ meta_enter: confirm });
               <template v-if="multiple && max !== undefined">
                 {{
                   t("dms_media.picker.count_after", {
-                    picked: added.length,
+                    picked: picked.length,
                     total: totalAfter,
                     max,
                   })
@@ -195,8 +189,8 @@ defineShortcuts({ meta_enter: confirm });
                 {{
                   t(
                     "dms_media.picker.count",
-                    { count: added.length },
-                    added.length,
+                    { count: picked.length },
+                    picked.length,
                   )
                 }}
               </template>
@@ -213,10 +207,10 @@ defineShortcuts({ meta_enter: confirm });
                 color="neutral"
                 variant="outline"
                 :label="t('dms_media.actions.cancel')"
-                @click="added.length ? confirmDiscard() : close(null)"
+                @click="picked.length ? confirmDiscard() : close(null)"
               />
               <UButton
-                :disabled="added.length === 0"
+                :disabled="picked.length === 0"
                 :label="confirmLabel"
                 @click="confirm"
               >

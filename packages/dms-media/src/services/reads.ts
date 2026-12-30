@@ -42,7 +42,7 @@ export interface FileDescription {
   dashboardUrl: string;
 }
 
-async function uploaderName(createdBy: string): Promise<string | null> {
+export async function uploaderName(createdBy: string): Promise<string | null> {
   const moduleAuthor = MODULE_AUTHORS.get(createdBy);
   if (moduleAuthor) return moduleAuthor;
   const user = await GetModel(UserModel).get(createdBy);

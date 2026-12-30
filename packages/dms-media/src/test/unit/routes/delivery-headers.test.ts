@@ -1,5 +1,6 @@
 import { expect } from "chai";
 import {
+  attachmentDisposition,
   contentDisposition,
   contentSecurityPolicy,
   normalizedMimetype,
@@ -74,6 +75,9 @@ describe("[unit] routes/media/delivery-headers — active content", () => {
     expect(contentSecurityPolicy("image/jpeg")).to.equal(undefined);
     expect(contentDisposition("image/jpeg", "Été (1).jpg")).to.equal(
       `inline; filename="Ete (1).jpg"; filename*=UTF-8''%C3%89t%C3%A9%20%281%29.jpg`,
+    );
+    expect(attachmentDisposition("Été (1).zip")).to.equal(
+      `attachment; filename="Ete (1).zip"; filename*=UTF-8''%C3%89t%C3%A9%20%281%29.zip`,
     );
   });
 });

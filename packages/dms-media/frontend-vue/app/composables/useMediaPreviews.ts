@@ -62,7 +62,6 @@ export function useMediaPreviews() {
   async function flush(): Promise<void> {
     flushTimer = undefined;
     const versions = new Map([...pending].slice(0, MAX_BATCH));
-    if (versions.size === 0) return;
     versions.forEach((_, id) => pending.delete(id));
     await readBatch(versions);
     if (pending.size > 0) schedule();

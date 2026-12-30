@@ -60,8 +60,6 @@ export function rotatedDimensions(
     : dimensions;
 }
 
-const EXIF_ORIENTATION_AXIS_SWAP_THRESHOLD = 5;
-
 export function cropToPixels(
   crop: CropRegion,
   dimensions: PixelDimensions,
@@ -89,14 +87,6 @@ export function cropToPixels(
     ),
   );
   return { left, top, width, height };
-}
-
-function orientedDimensions(metadata: sharp.Metadata): PixelDimensions {
-  const { width, height } = metadata;
-  const swapsAxes =
-    metadata.orientation != null &&
-    metadata.orientation >= EXIF_ORIENTATION_AXIS_SWAP_THRESHOLD;
-  return swapsAxes ? { width: height, height: width } : { width, height };
 }
 
 function assertDecodableSize(metadata: sharp.Metadata): void {
@@ -131,7 +121,7 @@ export async function renderTransform(
   const metadata = await sharp(source).metadata();
   assertStaticSource(metadata);
   assertDecodableSize(metadata);
-  const sourceDimensions = orientedDimensions(metadata);
+  const sourceDimensions = metadata.autoOrient;
   let pipeline = sharp(source, {
     limitInputPixels: MAX_INPUT_PIXELS,
   }).autoOrient();
@@ -186,13 +176,9 @@ async function commitTransform(
 }
 
 function originalPatch(asset: MediaAsset): Partial<MediaAsset> {
-  if (asset.originalKey) {
-    return {
-      originalKey: asset.originalKey,
-      originalSize: asset.originalSize,
-    };
-  }
-  return { originalKey: asset.storageKey, originalSize: asset.size };
+  return asset.originalKey
+    ? {}
+    : { originalKey: asset.storageKey, originalSize: asset.size };
 }
 
 export async function applyImageTransform(
@@ -235,7 +221,7 @@ export async function revertImageTransform(
   if (!asset.originalKey) return;
   const original = await downloadStorageBytes(asset.originalKey, asset.storage);
   const metadata = await sharp(original).metadata();
-  const dimensions = orientedDimensions(metadata);
+  const dimensions = metadata.autoOrient;
   await commitTransform(assetModel, asset, {
     storageKey: asset.originalKey,
     originalKey: "",

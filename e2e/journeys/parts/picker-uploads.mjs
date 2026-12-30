@@ -2,6 +2,7 @@ import { openFilePicker } from "../../chooser.mjs";
 import { createFolder, declareFolder, member } from "../../library.mjs";
 import { check, image, text } from "../../media.mjs";
 import { boundFolder } from "../folders.mjs";
+import { clickUntil } from "./file-page.mjs";
 import { dragFile, landed, registerReadOnlyProjects } from "./picker-files.mjs";
 
 /**
@@ -18,22 +19,16 @@ export const PICKER = { role: "dialog", name: "Choose from the library" };
  * @param {string} field The field's label
  * @returns {Promise<boolean>} Whether the picker opened
  */
-export async function openPicker(tab, field) {
-  for (let attempt = 0; attempt < 6; attempt += 1) {
-    await tab.page
-      .getByRole("button", { name: field, exact: true })
-      .click({ timeout: 10_000 })
-      .catch(() => undefined);
-    if (
-      await tab.page
+export function openPicker(tab, field) {
+  return clickUntil(
+    tab,
+    tab.page.getByRole("button", { name: field, exact: true }),
+    () =>
+      tab.page
         .getByRole("dialog", { name: PICKER.name })
         .isVisible()
-        .catch(() => false)
-    )
-      return true;
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-  }
-  return false;
+        .catch(() => false),
+  );
 }
 
 /**

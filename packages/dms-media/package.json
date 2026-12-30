@@ -50,7 +50,6 @@
   },
   "scripts": {
     "build": "pnpm --filter @antelopejs/interface-dms-media build && rimraf dist && antelopejs-tsc",
-    "dev:frontend": "pnpm frontend:dev",
     "frontend:dev": "cd playground && pnpm frontend:dev",
     "dev": "ajs project run -w -p playground",
     "typecheck": "pnpm --filter @antelopejs/interface-dms-media exec antelopejs-tsc && antelopejs-tsc --noEmit",

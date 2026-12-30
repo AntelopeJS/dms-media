@@ -13,7 +13,6 @@ import {
 const HTTP_PAYLOAD_TOO_LARGE = 413;
 const HTTP_UNSUPPORTED_MEDIA_TYPE = 415;
 const HTTP_UNPROCESSABLE_ENTITY = 422;
-const FIRST_SWAPPED_ORIENTATION = 5;
 /**
  * Dimension probing buffers the file in memory, so files too large to hold in
  * the heap are skipped; they simply stay without width/height metadata.
@@ -56,16 +55,6 @@ export interface ImageProbe {
   format?: string;
 }
 
-/** Displayed size: sharp reports stored pixels, EXIF orientations 5-8 swap them. */
-function orientedSize(metadata: sharp.Metadata): ImageProbe {
-  const isSwapped = (metadata.orientation ?? 0) >= FIRST_SWAPPED_ORIENTATION;
-  return {
-    width: isSwapped ? metadata.height : metadata.width,
-    height: isSwapped ? metadata.width : metadata.height,
-    format: metadata.format,
-  };
-}
-
 async function readMetadata(
   bytes: Buffer,
 ): Promise<sharp.Metadata | undefined> {
@@ -89,7 +78,8 @@ export async function probeImage(
   if (!mimetypeMatches(mimetype, ["image/*"]) || size > MAX_PROBE_SIZE_BYTES)
     return {};
   const metadata = await readMetadata(await read());
-  if (metadata?.format) return orientedSize(metadata);
+  if (metadata?.format)
+    return { ...metadata.autoOrient, format: metadata.format };
   if (expectedImageFormat(mimetype))
     throw new UploadRefusedError(
       HTTP_UNPROCESSABLE_ENTITY,

@@ -32,7 +32,6 @@ export function createMediaLibrary(options: MediaLibraryOptions) {
   const toast = useToast();
   const errors = useApiErrorPresenter();
   const previews = useMediaPreviews();
-  const uploads = useUploadQueue();
   const tree = useLibraryTree({ scopeFolderId: options.scopeFolderId });
   const listing = useLibraryListing({
     scopeFolderId: options.scopeFolderId,
@@ -132,7 +131,6 @@ export function createMediaLibrary(options: MediaLibraryOptions) {
     t,
     toast,
     previews,
-    uploads,
     tree,
     listing,
     selection,

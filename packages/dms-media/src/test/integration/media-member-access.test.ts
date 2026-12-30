@@ -287,6 +287,21 @@ describe("[integration] media member access — roles, root ACL and linked folde
       expect(tree.root).to.include({ write: false, manage: false });
     });
 
+    it("answers the folder of a binding without the tree, and nothing for an unknown one", async () => {
+      const bound = await world.pageMember.client.get(
+        `/api/media/bindings/${BINDING_ID}/folder`,
+      );
+      expect(bound.status).to.equal(HTTP_OK);
+      expect(bound.data.folder.id).to.equal(world.linkedFolderId);
+      expect(bound.data.folder.rights.write).to.equal(true);
+      expect(bound.data.maxUploadBytes).to.be.a("number");
+      const unknown = await world.pageMember.client.get(
+        "/api/media/bindings/member-access.unknown/folder",
+      );
+      expect(unknown.status).to.equal(HTTP_OK);
+      expect(unknown.data.folder).to.equal(null);
+    });
+
     it("lets a page member upload, describe and remove files of the linked folder", async () => {
       const client = world.pageMember.client;
       const uploaded = await uploadTextAsset(

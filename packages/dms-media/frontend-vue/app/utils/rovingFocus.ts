@@ -7,13 +7,15 @@ const GRID_STEPS = new Map<string, GridStep>([
   ["ArrowUp", (columns) => -columns],
 ]);
 
+type Measurable = Pick<HTMLElement, "getBoundingClientRect">;
+
 /** How many items share the first row of a wrapping grid, read from the layout. */
-export function gridColumnsOf(items: HTMLElement[]): number {
-  const topOf = (item: HTMLElement) =>
+export function gridColumnsOf(items: readonly Measurable[]): number {
+  const topOf = (item: Measurable) =>
     Math.round(item.getBoundingClientRect().top);
   const firstTop = items[0] ? topOf(items[0]) : undefined;
   const firstRow = items.findIndex((item) => topOf(item) !== firstTop);
-  return firstRow < 0 ? Math.max(items.length, 1) : Math.max(firstRow, 1);
+  return firstRow < 0 ? Math.max(items.length, 1) : firstRow;
 }
 
 /**

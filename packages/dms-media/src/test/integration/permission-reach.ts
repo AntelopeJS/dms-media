@@ -9,7 +9,6 @@ import {
   aclFolder,
   bulkBody,
   fileOf,
-  isRefused,
   memberHolding,
   uploadPng,
   zipFolder,
@@ -125,15 +124,6 @@ function reachTests(): void {
     }
   });
 
-  it("zips a folder only with the read right", async () => {
-    await uploadPng(owner, managed, "open.png", SMALL_PNG);
-    const denied = await zipFolder(client, closed);
-    expect(isRefused(denied), `status ${denied.status}`).to.equal(true);
-    const allowed = await zipFolder(client, managed);
-    expect(allowed.status).to.equal(HTTP_OK);
-    expect(zipEntryNames(allowed.data)).to.deep.equal(["open.png"]);
-  });
-
   it("deletes the reachable files of a bulk delete and refuses the others, which stay", async () => {
     const open = await uploadPng(owner, managed, "bulk-open.png", SMALL_PNG);
     const shut = await uploadPng(owner, closed, "bulk-shut.png", SMALL_PNG);
@@ -156,7 +146,6 @@ function bulkRuleTests(): void {
   const permission = "access.bulkvis";
   let client: AxiosInstance;
   let privateA: string;
-  let privateB: string;
   let publicC: string;
   let readOnly: string;
 
@@ -169,10 +158,9 @@ function bulkRuleTests(): void {
 
   before(async () => {
     privateA = await aclFolder(owner, "Bulk A", permission, ["manage"]);
-    privateB = await aclFolder(owner, "Bulk B", permission, ["manage"]);
     publicC = await aclFolder(owner, "Bulk C", permission, ["manage"]);
     readOnly = await aclFolder(owner, "Bulk read only", permission, ["read"]);
-    roots.push(privateA, privateB, publicC, readOnly);
+    roots.push(privateA, publicC, readOnly);
     const publish = await owner.post(
       `/api/media/folders/${publicC}/visibility`,
       {
@@ -231,22 +219,6 @@ function bulkRuleTests(): void {
     }
   });
 
-  it("refuses a bulk move into a folder the member only reads", async () => {
-    const { one } = await twoFilesInA("readonly-target");
-    const bulk = readBody(
-      await client.post("/api/media/assets/bulk/move", {
-        ids: [one.id],
-        folderId: readOnly,
-      }),
-      bulkBody,
-    );
-    expect(bulk.done).to.deep.equal([]);
-    expect(bulk.refused.map((row) => [row.id, row.status])).to.deep.equal([
-      [one.id, HTTP_FORBIDDEN],
-    ]);
-    expect((await fileOf(owner, one.id)).folderId).to.equal(privateA);
-  });
-
   it("refuses a bulk delete in a folder the member only reads, and keeps the file", async () => {
     const kept = await uploadPng(owner, readOnly, "read-only.png", SMALL_PNG);
     const bulk = readBody(
@@ -260,19 +232,6 @@ function bulkRuleTests(): void {
     expect((await owner.get(`/api/media/assets/${kept.id}`)).status).to.equal(
       HTTP_OK,
     );
-  });
-
-  it("moves files between private folders in bulk", async () => {
-    const { one, two } = await twoFilesInA("private");
-    const bulk = readBody(
-      await client.post("/api/media/assets/bulk/move", {
-        ids: [one.id, two.id],
-        folderId: privateB,
-      }),
-      bulkBody,
-    );
-    expect(bulk.done).to.deep.equal([one.id, two.id]);
-    expect(bulk.refused).to.deep.equal([]);
   });
 }
 

@@ -86,7 +86,7 @@ export function useAssetFieldUploads(options: AssetFieldUploadOptions) {
     const { kept } = splitByRoom(byType.kept);
     if (kept.length === 0) return;
     const batchId = uploads.enqueue(kept, destination);
-    if (batchId) batchIds.value = [...batchIds.value, batchId];
+    batchIds.value = [...batchIds.value, batchId];
   }
 
   const failureText = useUploadFailureText();

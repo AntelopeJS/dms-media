@@ -2,10 +2,15 @@ import { assert, expect } from "chai";
 import type { KeyValueListItem } from "@antelopejs/interface-dms/base/key-value-list";
 import type { MediaAsset, MediaFolder } from "../../../db";
 import {
+  AUTOMATION_AUTHOR,
+  DECLARED_CONTENT_AUTHOR,
+} from "../../../declared/records";
+import {
   buildDeliveryLinks,
   buildDeliveryNotice,
   buildFileInformation,
 } from "../../../routes/media/file";
+import { uploaderName } from "../../../services/reads";
 import {
   asset as buildAsset,
   folder as buildFolder,
@@ -130,5 +135,12 @@ describe("[unit] routes/file — delivery notice", () => {
   it("tells a public file is served from the CDN", () => {
     const notice = buildDeliveryNotice(jpeg(), folder("public"));
     expect(notice.description).to.equal("$dms_media.file.delivery_public");
+  });
+});
+
+describe("[unit] services/reads — uploaderName", () => {
+  it("maps module authors to their display names", async () => {
+    expect(await uploaderName(DECLARED_CONTENT_AUTHOR._id)).to.equal("System");
+    expect(await uploaderName(AUTOMATION_AUTHOR._id)).to.equal("Automation");
   });
 });

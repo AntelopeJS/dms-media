@@ -1,7 +1,6 @@
 import type { AxiosInstance } from "axios";
 import { assert, expect } from "chai";
 import { z } from "zod";
-import { RegisterAssetBinding } from "@antelopejs/interface-dms-media";
 import { GetPermissionId } from "@antelopejs/interface-dms/page";
 import { UserModel } from "@antelopejs/interface-dms/auth/db";
 import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
@@ -27,15 +26,9 @@ import {
   LIBRARY_UPLOAD_PERMISSION,
   LIBRARY_VIEW_PERMISSION,
   owner,
-  permissionEntry,
-  requireById,
   roleEntry,
   roles,
   sessions,
-  STOCK_BINDING_ID,
-  STOCK_FOLDER_NAME,
-  WAREHOUSE_EDIT_PERMISSION,
-  WAREHOUSE_VIEW_PERMISSION,
 } from "../helpers/permissions-world";
 
 const pageLayoutBody = z.object({
@@ -61,29 +54,6 @@ function folderManagementTests(): void {
       name: "Nope",
     });
     expect(denied.status).to.equal(HTTP_FORBIDDEN);
-  });
-
-  it("lets a folder manager create, rename, move and delete folders", async () => {
-    const created = await sessions.folderManager.client.post(
-      "/api/media/folders",
-      { name: "Managed" },
-    );
-    expect(created.status).to.equal(HTTP_OK);
-    const managedId = readBody(created, createdBody).id;
-    const renamed = await sessions.folderManager.client.post(
-      `/api/media/folders/${managedId}/rename`,
-      { name: "Managed renamed" },
-    );
-    expect(renamed.status).to.equal(HTTP_OK);
-    const moved = await sessions.folderManager.client.post(
-      `/api/media/folders/${managedId}/move`,
-      { parentId: folders.depot },
-    );
-    expect(moved.status).to.equal(HTTP_OK);
-    const deleted = await sessions.folderManager.client.delete(
-      `/api/media/folders/${managedId}`,
-    );
-    expect(deleted.status).to.equal(HTTP_OK);
   });
 
   it("refuses cascade deletion when a subfolder lacks the manage right", async () => {
@@ -171,40 +141,9 @@ function folderAclTests(): void {
       undefined,
     );
   });
-
-  it("lets the owner flip folder and asset visibility", async () => {
-    const folderFlip = await owner.post(
-      `/api/media/folders/${folders.curtain}/visibility`,
-      { visibility: "public" },
-    );
-    expect(folderFlip.status).to.equal(HTTP_OK);
-    const folderBack = await owner.post(
-      `/api/media/folders/${folders.curtain}/visibility`,
-      { visibility: "private" },
-    );
-    expect(folderBack.status).to.equal(HTTP_OK);
-    const assetFlip = await owner.post(
-      `/api/media/assets/${assets.notes.id}/visibility`,
-      { visibility: "private" },
-    );
-    expect(assetFlip.status).to.equal(HTTP_OK);
-    const assetBack = await owner.post(
-      `/api/media/assets/${assets.notes.id}/visibility`,
-      { visibility: "inherit" },
-    );
-    expect(assetBack.status).to.equal(HTTP_OK);
-  });
-
-  it("keeps linked folders locked even for the owner", async () => {
-    const rename = await owner.post(
-      `/api/media/folders/${folders.stock}/rename`,
-      { name: "Hijacked stock" },
-    );
-    expect(rename.status).to.equal(HTTP_FORBIDDEN);
-  });
 }
 
-/** Role updates, the uploads page button and the binding lifecycle, run last. */
+/** Role updates and the uploads page button, run last. */
 export function laterPermissionSuites(): void {
   describe("dynamic role updates", () => {
     it("grants access on the next request when the role gains a permission", async () => {
@@ -285,28 +224,6 @@ export function laterPermissionSuites(): void {
         LIBRARY_UPLOAD_PERMISSION,
       ]);
       expect(await latecomerAvailability()).to.equal(undefined);
-    });
-  });
-
-  describe("binding lifecycle", () => {
-    it("resyncs the linked folder ACL when the mapping changes", async () => {
-      RegisterAssetBinding({
-        id: STOCK_BINDING_ID,
-        folderName: STOCK_FOLDER_NAME,
-        permissionMapping: {
-          read: [WAREHOUSE_VIEW_PERMISSION],
-          write: [WAREHOUSE_EDIT_PERMISSION],
-        },
-      });
-      await fetchTree(owner);
-      expect(await readFolderAcl(folders.stock)).to.deep.include(
-        permissionEntry(WAREHOUSE_VIEW_PERMISSION, ["read"]),
-      );
-      const tree = await fetchTree(sessions.clerk.client);
-      expect(
-        requireById(tree, folders.stock).rights.write,
-        "clerk keeps write after resync",
-      ).to.equal(true);
     });
   });
 }

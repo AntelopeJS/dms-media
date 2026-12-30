@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { ExplorerHistory } from "../../composables/library/useExplorerLayout";
 import {
+  definedFilters,
   type LibraryLocation,
   type ListingFilters,
   sameLocation,
@@ -163,32 +164,13 @@ function checkedLocation(target: LibraryLocation): LibraryLocation {
     : startLocation();
 }
 
-const FILTER_KEYS = {
-  type: true,
-  visibility: true,
-  modified: true,
-  orientation: true,
-  sort: true,
-  direction: true,
-} satisfies Record<keyof ListingFilters, true>;
-
-function isFilterKey(name: string): name is keyof ListingFilters {
-  return Object.hasOwn(FILTER_KEYS, name);
-}
-
 /** Shows a location with its filters, as a link or the browser's history gives them. */
 async function navigate(
   target: LibraryLocation,
   filters: Partial<ListingFilters> = {},
 ): Promise<void> {
   await library.open(checkedLocation(target), false);
-  const current = library.listing.filters.value;
-  const changes = Object.fromEntries(
-    Object.entries(filters).filter(
-      ([name, value]) =>
-        value !== undefined && isFilterKey(name) && value !== current[name],
-    ),
-  );
+  const changes = definedFilters(filters);
   if (Object.keys(changes).length) await library.listing.setFilters(changes);
 }
 

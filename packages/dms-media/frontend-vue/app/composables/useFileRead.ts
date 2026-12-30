@@ -72,10 +72,9 @@ async function readSiblings(
     found = await page(offset);
   }
   const position = found.assets.findIndex((entry) => entry.id === id);
-  const isInFirstHalf = offset === 0 && position < SIBLINGS_HALF_WINDOW;
   const holdsFolder = found.assets.length >= found.total;
   const centered =
-    position < 0 || isInFirstHalf || holdsFolder
+    position < 0 || holdsFolder
       ? offset
       : Math.max(0, offset + position - SIBLINGS_HALF_WINDOW);
   if (centered !== offset) found = await page(centered);

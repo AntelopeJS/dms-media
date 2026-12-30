@@ -1,3 +1,4 @@
+import { isRecord } from "#dms-core/app/entries/utils/record";
 import type { RequestError } from "../utils/httpStatus";
 import { isCount, isText, isTextList } from "../utils/typeGuards";
 import type { UploadFailure, UploadRefusalDetails } from "./useUploadQueue";
@@ -64,10 +65,6 @@ export async function networkFailure(
   const { failure, address } = await diagnoseStorageFailure(url, hasSentBytes);
   if (failure === "connection") return new UploadError("connection");
   return new UploadError(failure, address, { address });
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
 }
 
 function refusalOf(error: unknown): ServerRefusal {
