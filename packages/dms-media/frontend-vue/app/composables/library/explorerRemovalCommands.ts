@@ -8,7 +8,6 @@ import type { MediaLibrary } from "./useMediaLibrary";
 export function createRemovalCommands(
   library: MediaLibrary,
   access: ExplorerAccess,
-  showLocked: (folder: MediaFolder) => Promise<void>,
 ) {
   const overlay = useOverlay();
   const { confirm } = useConfirm();
@@ -18,7 +17,6 @@ export function createRemovalCommands(
   const visibilityDialog = overlay.create(VisibilityDialog);
 
   async function deleteAssets(assets: MediaAsset[]): Promise<void> {
-    if (assets.length === 0) return;
     const choice = await deleteDialog.open({
       assets,
       canMakePrivate: assets.every(access.canChangeVisibility),
@@ -36,7 +34,6 @@ export function createRemovalCommands(
   }
 
   async function changeVisibility(assets: MediaAsset[]): Promise<void> {
-    if (assets.length === 0) return;
     const visibility = await visibilityDialog.open({
       count: assets.length,
       current: sharedValue(assets.map((asset) => asset.visibility)),
@@ -70,7 +67,6 @@ export function createRemovalCommands(
   }
 
   async function deleteFolder(folder: MediaFolder): Promise<void> {
-    if (folder.bound) return showLocked(folder);
     const impact = await readImpact(folder);
     if (!impact) return;
     await confirm({

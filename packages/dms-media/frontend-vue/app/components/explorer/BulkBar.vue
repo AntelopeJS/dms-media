@@ -70,7 +70,7 @@ async function selectEverything(): Promise<void> {
         color="neutral"
         variant="outline"
         size="sm"
-        :label="t('dms_media.bulk.move')"
+        :label="t('dms_media.actions.move')"
         @click="commands.moveAssets(selected)"
       />
       <UButton

@@ -28,10 +28,8 @@ interface OutcomeReport {
 }
 
 const UNDO_TOAST_MS = 10_000;
-const ZIP_URL_TTL_MS = 10_000;
 const ZIP_FALLBACK_NAME = "media";
-const UNSAFE_FILENAME_PUNCTUATION = /[<>:"/\\|?*]/;
-const LAST_CONTROL_CODE = 0x1f;
+const UNSAFE_FILENAME_CHARS = /[<>:"/\\|?*\p{Cc}]+/gu;
 
 type Translate = LibraryCore["t"];
 
@@ -85,30 +83,12 @@ function splitGone(outcome: BulkOutcome): GoneSplit {
   };
 }
 
-function isUnsafeFilenameChar(char: string): boolean {
-  return (
-    UNSAFE_FILENAME_PUNCTUATION.test(char) ||
-    char.charCodeAt(0) <= LAST_CONTROL_CODE
-  );
-}
-
 function zipFileName(label: string | undefined): string {
-  let cleaned = "";
-  let isInUnsafeRun = false;
-  for (const char of label ?? "") {
-    const isUnsafe = isUnsafeFilenameChar(char);
-    if (!isUnsafe || !isInUnsafeRun) cleaned += isUnsafe ? " " : char;
-    isInUnsafeRun = isUnsafe;
-  }
-  const base = cleaned.trim() || ZIP_FALLBACK_NAME;
+  const base =
+    (label ?? "").replace(UNSAFE_FILENAME_CHARS, " ").trim() ||
+    ZIP_FALLBACK_NAME;
   const day = new Date().toISOString().slice(0, 10);
   return `${base}-${day}.zip`;
-}
-
-function saveBlob(blob: Blob, name: string): void {
-  const url = URL.createObjectURL(blob);
-  downloadFile(url, name);
-  setTimeout(() => URL.revokeObjectURL(url), ZIP_URL_TTL_MS);
 }
 
 /** Drops files someone else deleted meanwhile, and says so. */
@@ -143,17 +123,6 @@ function createDetailActions(library: LibraryCore) {
     });
   }
 
-  function sortByName(): void {
-    const { sort, direction } = listing.filters.value;
-    if (sort !== "name") return;
-    const factor = direction === "desc" ? -1 : 1;
-    listing.reorderAssets(
-      [...listing.assets.value].sort(
-        (left, right) => NAME_COLLATOR.compare(left.name, right.name) * factor,
-      ),
-    );
-  }
-
   function failWrite(
     error: RequestError,
     asset: MediaAsset,
@@ -175,7 +144,7 @@ function createDetailActions(library: LibraryCore) {
     try {
       await api.updateAsset(asset.id, { name });
       touch(asset.id, { name });
-      sortByName();
+      listing.sortByName();
       return { isDone: true };
     } catch (error) {
       return failWrite(error, asset, "dms_media.toasts.rename_failed");
@@ -438,10 +407,6 @@ export function createLibraryActions(library: LibraryCore) {
     return zipInto(() => api.zipFolder(folder.id), zipFileName(folder.name));
   }
 
-  async function downloadAsset(asset: MediaAsset): Promise<void> {
-    await assetLink.download(asset);
-  }
-
   return {
     renameAsset: details.renameAsset,
     setAlt: details.setAlt,
@@ -449,7 +414,7 @@ export function createLibraryActions(library: LibraryCore) {
     deleteAssets,
     downloadZip,
     downloadFolder,
-    downloadAsset,
+    downloadAsset: assetLink.download,
     isZipping: readonly(isZipping),
     ...createMoveActions(library, details.forgetGone),
     ...createStarActions(library),

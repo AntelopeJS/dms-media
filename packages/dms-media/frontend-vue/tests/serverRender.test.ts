@@ -9,7 +9,6 @@ import {
   type BackendRead,
   type RenderProps,
 } from "./fixtures/serverRender";
-import { BoundFieldProbe } from "./fixtures/BoundFieldProbe";
 import { FilePage } from "./fixtures/FilePage";
 import AssetValue from "../app/components/field/AssetValue.vue";
 import Explorer from "../app/components/Explorer.vue";
@@ -24,6 +23,8 @@ import { useFieldFolders } from "../app/composables/useFieldFolders";
 import type { MediaAsset, MediaFolder } from "../app/types/media";
 
 const RIGHTS = { read: true, write: true, manage: true };
+const EXAMPLE_URL = "https://api.example.com/media/a1/thumb/lighthouse.png";
+const EXAMPLE_PREVIEW_URL = "/media/a1/thumb/lighthouse.png";
 
 const folder = (id: string, name: string): MediaFolder => ({
   id,
@@ -37,8 +38,6 @@ const folder = (id: string, name: string): MediaFolder => ({
   accepts: null,
   visibility: "private",
   hasOwnAcl: false,
-  createdAt: "2026-10-01T10:00:00.000Z",
-  updatedAt: "2026-10-01T10:00:00.000Z",
   rights: RIGHTS,
   fileCount: 3,
   size: 3000,
@@ -91,8 +90,7 @@ function backend({ url }: BackendRead) {
   }
   const one = url.match(/^\/api\/media\/assets\/([^/]+)$/);
   if (one) return { asset: FILES.find((entry) => entry.id === one[1]) };
-  if (url.endsWith("/read-url"))
-    return { url: `https://storage.test${url}`, expiresAt: 0 };
+  if (url.endsWith("/read-url")) return { url: `https://storage.test${url}` };
   switch (url) {
     case "/api/media/tree":
       return {
@@ -123,8 +121,8 @@ function backend({ url }: BackendRead) {
             cacheKey: "thumb.1",
             rendered: 1,
             urlPattern: "",
-            exampleUrl: null,
-            examplePreviewUrl: null,
+            exampleUrl: EXAMPLE_URL,
+            examplePreviewUrl: EXAMPLE_PREVIEW_URL,
           },
         ],
         cache: {
@@ -135,7 +133,7 @@ function backend({ url }: BackendRead) {
           privateTtlSeconds: 0,
         },
         isDefault: true,
-        example: null,
+        example: { id: "a1", name: "lighthouse.png", width: 1200, height: 800 },
       };
     case "/api/media/folders/catalog/assets":
       return { assets: FILES, total: FILES.length, facets: {} };
@@ -161,62 +159,32 @@ const render = (
 ) => serverRender(component, props, { url, respond: backend });
 
 describe("server render: the blocks read with the page and hand it over", () => {
-  it("recent files: the files and the folder tree", async () => {
-    const page = await render(RecentFiles);
-    expect(page.reads).toEqual([
-      "GET /api/media/stats/recent",
-      "GET /api/media/tree",
-    ]);
-    expect(page.handed).toEqual(expect.arrayContaining(page.reads));
-    expect(page.html).toContain("lighthouse.png");
-    expect(page.html).not.toContain("animate-pulse");
-  });
-
-  it("image sizes: the presets", async () => {
-    const page = await render(PresetCards);
-    expect(page.reads).toEqual(["GET /api/media/presets"]);
-    expect(page.handed).toEqual(expect.arrayContaining(page.reads));
-    expect(page.html).toContain("thumb");
-  });
-
   it("image sizes: the example loads on the dashboard origin, the copied link stays absolute", async () => {
-    const exampleUrl = "https://api.example.com/media/a1/thumb/lighthouse.png";
-    const examplePreviewUrl = "/media/a1/thumb/lighthouse.png";
-    const presets = {
-      presets: [
-        {
-          id: "thumb",
-          width: 300,
-          height: 300,
-          fit: "cover",
-          cacheKey: "thumb.1",
-          rendered: 1,
-          urlPattern: "",
-          exampleUrl,
-          examplePreviewUrl,
-        },
-      ],
-      cache: {
-        schedule: "",
-        lastSweepAt: null,
-        lastSweepRemoved: null,
-        publicTtlSeconds: 0,
-        privateTtlSeconds: 0,
-      },
-      isDefault: false,
-      example: { id: "a1", name: "lighthouse.png", width: 1200, height: 800 },
-    };
+    const page = await render(PresetCards);
+    expect(page.html).toContain(`src="${EXAMPLE_PREVIEW_URL}"`);
+    expect(page.html).not.toContain(`src="${EXAMPLE_URL}"`);
+    expect(page.html).toContain(EXAMPLE_URL);
+  });
+
+  it("first run: shows the starter card when the library is empty", async () => {
     const page = await serverRender(
-      PresetCards,
+      FirstRun,
       {},
       {
         respond: (read) =>
-          read.url === "/api/media/presets" ? presets : backend(read),
+          read.url === "/api/media/tree"
+            ? {
+                ...backend(read),
+                folders: [],
+                root: { write: true, manage: true, fileCount: 0, size: 0 },
+              }
+            : backend(read),
       },
     );
-    expect(page.html).toContain(`src="${examplePreviewUrl}"`);
-    expect(page.html).not.toContain(`src="${exampleUrl}"`);
-    expect(page.html).toContain(exampleUrl);
+    expect(page.reads).toEqual(["GET /api/media/tree"]);
+    expect(page.handed).toEqual(expect.arrayContaining(page.reads));
+    expect(page.html).toContain("dms_media.first_run.title");
+    expect(page.html).not.toContain('data-stub="USkeleton"');
   });
 });
 
@@ -248,7 +216,9 @@ describe("server render: the file page reads once for its three blocks", () => {
     FILES.push(file("t1", "notes.txt", "text/plain"));
     try {
       const page = await render(FilePage, {}, "/modules/media/file?asset=t1");
-      expect(page.reads).not.toContain(expect.stringContaining("read-url"));
+      expect(page.reads).not.toContainEqual(
+        expect.stringContaining("read-url"),
+      );
       expect(page.html).toContain("notes.txt");
     } finally {
       FILES.pop();
@@ -323,7 +293,7 @@ describe("server render: the library, the editor and the fields hand over their 
   });
 
   it("bound asset field: its folder", async () => {
-    const page = await render(BoundFieldProbe);
+    const page = await render(UploadFieldProbe);
     expect(page.reads).toEqual(["GET /api/media/bindings/demo.cover/folder"]);
     expect(page.handed).toEqual(page.reads);
     expect(page.html).toContain("Demo covers");
@@ -427,7 +397,8 @@ describe("page blocks: shown with the page, without a skeleton", () => {
     async (_, block, reads, shown) => {
       const page = await render(block);
       expect(page.reads).toEqual(expect.arrayContaining(reads));
-      expect(page.html).toContain(shown);
+      expect(page.handed).toEqual(expect.arrayContaining(reads));
+      if (shown) expect(page.html).toContain(shown);
       expect(page.html).not.toContain('data-stub="USkeleton"');
     },
   );

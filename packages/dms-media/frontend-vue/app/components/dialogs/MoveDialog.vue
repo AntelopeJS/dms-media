@@ -41,7 +41,7 @@ function isAllowed(folder: MediaFolder): string | undefined {
   if (folder.id === props.currentFolderId)
     return t("dms_media.dialogs.already_here");
   if (props.refuseBound && !folder.acceptsSubfolders)
-    return t("dms_media.dialogs.no_subfolder_in_linked");
+    return t("dms_media.errors.bound_parent");
   if (!folder.rights[props.right]) return t("dms_media.dialogs.no_right_here");
   return undefined;
 }

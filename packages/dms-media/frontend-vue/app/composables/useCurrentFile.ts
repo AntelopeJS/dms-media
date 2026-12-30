@@ -51,5 +51,5 @@ export function useCurrentFile() {
       void navigateDms(editorLink(asset.id));
   }
 
-  return { ...file, assetId, order, open, fullscreen, edit };
+  return { ...file, open, fullscreen, edit };
 }

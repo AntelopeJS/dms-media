@@ -13,6 +13,7 @@ import {
 } from "./uploadFailures";
 import { createKeepBothPrompt, type KeepBothPrompt } from "./uploadKeepBoth";
 import { initialRefusal, splitByFieldType } from "./uploadRefusals";
+import { isSettledUpload } from "../utils/explorerUploads";
 import type { RequestError } from "../utils/httpStatus";
 
 export type UploadStatus =
@@ -98,12 +99,6 @@ type BatchListener = (outcome: UploadBatchOutcome) => void;
 type UploadApi = ReturnType<typeof useUploadApi>;
 
 const CONCURRENCY = 2;
-const FINAL_STATUSES = new Set<UploadStatus>([
-  "done",
-  "failed",
-  "rejected",
-  "cancelled",
-]);
 const CANCELLABLE_STATUSES = new Set<UploadStatus>(["waiting", "uploading"]);
 const HTTP_SUCCESS_LIMIT = 300;
 /** Headers a browser sets itself and refuses from a script. */
@@ -126,7 +121,6 @@ const heldBatches = reactive(new Set<string>());
 let sequence = 0;
 let uploadApi: UploadApi | undefined;
 let isUnloadGuarded = false;
-let isKeepBothReady = false;
 
 function nextId(): string {
   sequence += 1;
@@ -142,10 +136,6 @@ function patch(id: string, changes: Partial<UploadItem>): void {
   const current = items.value[index];
   if (!current) return;
   items.value[index] = { ...current, ...changes };
-}
-
-function isFinal(item: UploadItem): boolean {
-  return FINAL_STATUSES.has(item.status);
 }
 
 function isCancelled(id: string): boolean {
@@ -256,7 +246,7 @@ function pump(): void {
 
 function reportSettledBatches(): void {
   for (const [batchId, batch] of groupByBatch(items.value)) {
-    if (reportedBatches.has(batchId) || !batch.every(isFinal)) continue;
+    if (reportedBatches.has(batchId) || !batch.every(isSettledUpload)) continue;
     reportedBatches.add(batchId);
     const report = buildReport(batchId, batch);
     batchListeners.forEach((listener) => listener(outcomeOf(report, batch)));
@@ -270,10 +260,10 @@ function reportSettledBatches(): void {
 /** The page is going away mid-upload: record what never made it. */
 function reportInterruptedBatches(): void {
   for (const [batchId, batch] of groupByBatch(items.value)) {
-    if (reportedBatches.has(batchId) || batch.every(isFinal)) continue;
+    if (reportedBatches.has(batchId) || batch.every(isSettledUpload)) continue;
     reportedBatches.add(batchId);
     const settled = batch.map((item) =>
-      isFinal(item)
+      isSettledUpload(item)
         ? item
         : {
             ...item,
@@ -288,7 +278,7 @@ function reportInterruptedBatches(): void {
 }
 
 function hasActiveUploads(): boolean {
-  return items.value.some((item) => !isFinal(item));
+  return items.value.some((item) => !isSettledUpload(item));
 }
 
 function guardUnload(): void {
@@ -329,7 +319,7 @@ function createItem(
   };
 }
 
-let askKeepBoth: KeepBothPrompt = () => Promise.resolve(false);
+let askKeepBoth: KeepBothPrompt | undefined;
 
 function rejectBatch(waiting: UploadItem[], error: RequestError): void {
   const outcome = describeFailure(error);
@@ -356,7 +346,7 @@ async function resolveDuplicates(batchId: string): Promise<void> {
       return free ? [{ item, free }] : [];
     });
     if (!duplicates.length) return;
-    const keepBoth = await askKeepBoth(
+    const keepBoth = await askKeepBoth?.(
       first.folderName,
       duplicates.map(({ item }) => item.name),
     );
@@ -448,7 +438,7 @@ function removeWhere(shouldRemove: (item: UploadItem) => boolean): void {
 }
 
 function clearFinished(): void {
-  removeWhere((item) => isFinal(item) && item.status !== "failed");
+  removeWhere((item) => isSettledUpload(item) && item.status !== "failed");
 }
 
 function clearFailed(): void {
@@ -456,7 +446,7 @@ function clearFailed(): void {
 }
 
 function dismiss(id: string): void {
-  removeWhere((item) => item.id === id && isFinal(item));
+  removeWhere((item) => item.id === id && isSettledUpload(item));
 }
 
 function listen<T>(registered: Set<T>, listener: T): () => void {
@@ -476,7 +466,7 @@ function onBatchSettled(listener: BatchListener): () => void {
 const activeCount = computed(
   () =>
     items.value.filter(
-      (item) => !isFinal(item) && !heldBatches.has(item.batchId),
+      (item) => !isSettledUpload(item) && !heldBatches.has(item.batchId),
     ).length,
 );
 
@@ -487,10 +477,7 @@ const activeCount = computed(
  */
 export function useUploadQueue() {
   uploadApi ??= useUploadApi();
-  if (!isKeepBothReady) {
-    askKeepBoth = createKeepBothPrompt();
-    isKeepBothReady = true;
-  }
+  askKeepBoth ??= createKeepBothPrompt();
 
   return {
     items: readonly(items),

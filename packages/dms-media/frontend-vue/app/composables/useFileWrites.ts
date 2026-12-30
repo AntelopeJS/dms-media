@@ -1,9 +1,15 @@
 import type {
   AssetDetails,
   AssetVisibility,
+  BulkOutcome,
   MediaAsset,
   MediaFolder,
 } from "../types/media";
+
+function assertBulkAccepted(outcome: BulkOutcome): void {
+  if (outcome.refused.length)
+    throw { data: { message: outcome.refused[0]?.message } };
+}
 
 /** What the writes on a file read of it, and how they show a write at once and read the file again. */
 export interface FileWritesSource {
@@ -59,9 +65,7 @@ export function useFileWrites({ asset, load, patch }: FileWritesSource) {
     visibility: AssetVisibility,
   ): Promise<boolean> {
     try {
-      const outcome = await api.setAssetsVisibility([id], visibility);
-      if (outcome.refused.length)
-        throw { data: { message: outcome.refused[0]?.message } };
+      assertBulkAccepted(await api.setAssetsVisibility([id], visibility));
       await load();
       return true;
     } catch (cause) {
@@ -103,9 +107,7 @@ export function useFileWrites({ asset, load, patch }: FileWritesSource) {
     const current = asset.value;
     if (!current) return;
     try {
-      const outcome = await api.moveAssets([current.id], folderId);
-      if (outcome.refused.length)
-        throw { data: { message: outcome.refused[0]?.message } };
+      assertBulkAccepted(await api.moveAssets([current.id], folderId));
       await load();
       toast.add({
         title: t("dms_media.toasts.moved", { count: 1 }, 1),
@@ -122,9 +124,7 @@ export function useFileWrites({ asset, load, patch }: FileWritesSource) {
     const current = asset.value;
     if (!current) return false;
     try {
-      const outcome = await api.deleteAssets([current.id]);
-      if (outcome.refused.length)
-        throw { data: { message: outcome.refused[0]?.message } };
+      assertBulkAccepted(await api.deleteAssets([current.id]));
       toast.add({
         title: t("dms_media.toasts.deleted", { count: 1 }, 1),
         color: "success",

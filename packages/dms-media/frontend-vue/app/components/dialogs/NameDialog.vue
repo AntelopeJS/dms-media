@@ -53,9 +53,8 @@ const fullName = computed(() => typed.value + suffix.value);
 const taken = computed(() => new Set((props.takenNames ?? []).map(comparable)));
 
 const error = computed(() => {
-  if (!typed.value) return t("dms_media.dialogs.name_required");
-  if (FORBIDDEN.test(typed.value))
-    return t("dms_media.dialogs.name_forbidden_chars");
+  if (!typed.value) return t("dms_media.errors.name_required");
+  if (FORBIDDEN.test(typed.value)) return t("dms_media.errors.name_forbidden");
   if (fullName.value.length > MAX_NAME_LENGTH)
     return t("dms_media.dialogs.name_too_long");
   if (taken.value.has(comparable(fullName.value)))

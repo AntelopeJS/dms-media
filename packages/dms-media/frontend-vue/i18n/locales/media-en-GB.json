@@ -61,7 +61,6 @@
       "asset_visibility_inherit": "{actor} set {name} to follow its folder | {actor} set {count} files to follow their folder",
       "folder_visibility_public": "{actor} made the folder {name} public",
       "folder_visibility_private": "{actor} made the folder {name} private",
-      "folder_visibility_inherit": "{actor} set the folder {name} to follow its parent",
       "upload_batch_partial": "{actor}'s upload to {name}: {failed} of {total} failed",
       "upload_batch_failed": "{actor}'s upload to {name} failed",
       "deleted_marker": "Deleted since"
@@ -223,7 +222,6 @@
     },
     "bulk": {
       "label": "Selection actions",
-      "move": "Move to…",
       "select_all": "Select all {count}",
       "selected": "{count} file selected | {count} files selected",
       "zip": "Download .zip",
@@ -289,7 +287,6 @@
         "recent": "Recent"
       },
       "move_inside_itself": "A folder can't go inside itself",
-      "name_required": "Enter a name",
       "name_too_long": "That name is too long",
       "new_folder": {
         "at_root": "At the root of the library",
@@ -329,9 +326,7 @@
         "public_title": "The files of {name} that follow the folder become public",
         "title": "Visibility of {name}"
       },
-      "name_forbidden_chars": "A name can't contain / \\ < > : \" {'|'} ? or *",
-      "name_taken": "This name is already used here",
-      "no_subfolder_in_linked": "A linked folder can't hold subfolders"
+      "name_taken": "This name is already used here"
     },
     "drop": {
       "limit": "Up to {size} per file",
@@ -474,9 +469,7 @@
       "choose_hint_drop": "From the library, or drop a file here to upload it to {name} | From the library, or drop files here to upload them to {name}",
       "replace_named": "Replace {name}",
       "replaced": "{name} replaces the previous file",
-      "undo": "Undo",
       "moved": "{name} moved to position {index} of {total}",
-      "position": "{index} of {total}",
       "reorder_hint_cover": "The first image is the cover. To change the order, drag the images, use their ⋯ menu, or press Alt and an arrow key.",
       "reorder_keys": "Press Alt and an arrow key to move this file.",
       "missing": {
@@ -523,7 +516,6 @@
         "checking": "Checking…",
         "progress": "{percent}% of {size}",
         "retry": "Retry",
-        "dismiss": "Remove {name} from the list",
         "cancel": "Cancel the upload of {name}"
       },
       "more": "+{count} more"
@@ -703,7 +695,6 @@
       "discard_cancel": "Keep choosing",
       "description_upload": "Choose files from the library, or upload new ones with Upload or by dropping them here.",
       "description_pick": "Choose files from the library.",
-      "upload": "Upload",
       "accepts": "Accepts: {types}",
       "already_added": "Already in this field"
     },
@@ -1039,16 +1030,13 @@
     "visibility_choice": {
       "inherit": {
         "description": "Follows the folder: changes when the folder does",
-        "label": "Same as folder",
         "label_with": "Same as folder ({visibility})"
       },
       "private": {
-        "description": "Signed-in teammates with folder access · temporary links",
-        "label": "Private"
+        "description": "Signed-in teammates with folder access · temporary links"
       },
       "public": {
-        "description": "Anyone with the link can open it. Changes show up right away.",
-        "label": "Public"
+        "description": "Anyone with the link can open it. Changes show up right away."
       }
     },
     "readout": {

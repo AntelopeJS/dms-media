@@ -12,7 +12,7 @@ export interface UploadProgress {
   total: number;
 }
 
-function isSettledUpload(item: UploadItem): boolean {
+export function isSettledUpload(item: UploadItem): boolean {
   return SETTLED_STATUSES.has(item.status);
 }
 

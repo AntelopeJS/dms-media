@@ -1,27 +1,8 @@
+import type { Coordinates, CropperResult } from "vue-advanced-cropper";
 import type { MediaAsset } from "../../types/media";
 import type { PixelSize } from "../../utils/editorAspects";
 
-export interface CropCoordinates {
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-}
-
-interface CropperImage {
-  src: string;
-  width: number;
-  height: number;
-  transforms: {
-    rotate: number;
-    flip: { horizontal: boolean; vertical: boolean };
-  };
-}
-
-export interface CropperChange {
-  coordinates: CropCoordinates;
-  image: CropperImage;
-}
+export type CropperChange = Pick<CropperResult, "coordinates" | "image">;
 
 export interface ImageSize {
   imageSize: PixelSize;
@@ -38,8 +19,8 @@ export interface CropperHandle {
   refresh: () => void;
   setCoordinates: (
     coordinates:
-      | Partial<CropCoordinates>
-      | ((size: ImageSize) => Partial<CropCoordinates>),
+      | Partial<Coordinates>
+      | ((size: ImageSize) => Partial<Coordinates>),
   ) => void;
 }
 
@@ -50,7 +31,7 @@ export interface PendingChange {
 }
 
 export interface CropField {
-  key: keyof CropCoordinates;
+  key: keyof Coordinates;
   label: string;
 }
 
@@ -64,7 +45,7 @@ export interface PresetPreview {
   label: string;
   width: number;
   height: number;
-  coordinates: CropCoordinates;
+  coordinates: Coordinates;
 }
 
 export type LoadState = "loading" | "ready" | "error" | "missing";
@@ -87,9 +68,9 @@ export const KEY_STEPS: ReadonlyMap<string, KeyStep> = new Map([
 ]);
 
 export function centeredRegion(
-  coordinates: CropCoordinates,
+  coordinates: Coordinates,
   ratio: number,
-): CropCoordinates {
+): Coordinates {
   const width = Math.min(coordinates.width, coordinates.height * ratio);
   const height = width / ratio;
   return {
@@ -120,7 +101,7 @@ function hasSameAspect(size: PixelSize, target: MediaAsset): boolean {
   );
 }
 
-export function fullImage({ imageSize: size }: ImageSize): CropCoordinates {
+export function fullImage({ imageSize: size }: ImageSize): Coordinates {
   return { left: 0, top: 0, width: size.width, height: size.height };
 }
 

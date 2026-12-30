@@ -19,7 +19,6 @@ export function useFileDetails(
     isDeleted,
     siblingsWindow,
     siblings,
-    isLoading,
     lastFolderId,
     load,
     patch,
@@ -65,13 +64,11 @@ export function useFileDetails(
     total,
     previous,
     next,
-    isLoading,
     error,
     isDeleted,
     lastFolderId,
     canWrite,
     canChangeVisibility,
-    refresh,
     ...writes,
   };
 }

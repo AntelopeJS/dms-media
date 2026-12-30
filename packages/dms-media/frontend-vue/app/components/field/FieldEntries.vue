@@ -39,7 +39,7 @@ function nameOf(entry: AssetFieldEntry): string {
 }
 
 function positionLabel(entry: AssetFieldEntry, index: number): string {
-  const position = t("dms_media.field_widget.position", {
+  const position = t("dms_media.lightbox.position", {
     index: index + 1,
     total: props.entries.length,
   });

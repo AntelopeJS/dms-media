@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { effectiveViewOf } from "../../composables/library/useExplorerLayout";
-import type { ListingFilters } from "../../composables/library/useLibraryListing";
+import { NARROWING_FILTERS } from "../../composables/library/useLibraryListing";
 import ColumnsView from "./ColumnsView.vue";
 import FolderStrip from "./FolderStrip.vue";
 import GridView from "./GridView.vue";
@@ -12,13 +12,6 @@ const format = useMediaFormat();
 const { prefs } = useMediaPrefs();
 const { t } = useI18n();
 const SKELETON_TILES = 8;
-
-const NO_NARROWING: Partial<ListingFilters> = {
-  type: undefined,
-  visibility: "any",
-  modified: "any",
-  orientation: "any",
-};
 
 const { location, assets } = library.listing;
 const { currentFolder: folder, visibleFolders: folders } = library;
@@ -46,10 +39,10 @@ const hasNoFiles = computed(
 const isNarrowed = computed(() => {
   const filters = library.listing.filters.value;
   return (
-    filters.type !== NO_NARROWING.type ||
-    filters.visibility !== NO_NARROWING.visibility ||
-    filters.modified !== NO_NARROWING.modified ||
-    filters.orientation !== NO_NARROWING.orientation
+    filters.type !== NARROWING_FILTERS.type ||
+    filters.visibility !== NARROWING_FILTERS.visibility ||
+    filters.modified !== NARROWING_FILTERS.modified ||
+    filters.orientation !== NARROWING_FILTERS.orientation
   );
 });
 const isFilteredOut = computed(
@@ -140,7 +133,7 @@ const emptyState = computed(() => {
 });
 
 function clearFilters(): void {
-  void library.listing.setFilters(NO_NARROWING);
+  void library.listing.setFilters(NARROWING_FILTERS);
 }
 
 function openStart(): void {

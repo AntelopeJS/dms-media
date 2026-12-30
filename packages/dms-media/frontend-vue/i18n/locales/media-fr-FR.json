@@ -61,7 +61,6 @@
       "asset_visibility_inherit": "{actor} a aligné {name} sur son dossier | {actor} a aligné {count} fichiers sur leur dossier",
       "folder_visibility_public": "{actor} a rendu le dossier {name} public",
       "folder_visibility_private": "{actor} a rendu le dossier {name} privé",
-      "folder_visibility_inherit": "{actor} a aligné le dossier {name} sur son parent",
       "upload_batch_partial": "Import de {actor} dans {name} : {failed} sur {total} en échec",
       "upload_batch_failed": "L'import de {actor} dans {name} a échoué",
       "deleted_marker": "Supprimé depuis"
@@ -223,7 +222,6 @@
     },
     "bulk": {
       "label": "Actions sur la sélection",
-      "move": "Déplacer vers…",
       "select_all": "Tout sélectionner ({count})",
       "selected": "{count} fichier sélectionné | {count} fichiers sélectionnés",
       "zip": "Télécharger le .zip",
@@ -289,7 +287,6 @@
         "recent": "Récents"
       },
       "move_inside_itself": "Un dossier ne peut pas être déplacé dans lui-même",
-      "name_required": "Saisissez un nom",
       "name_too_long": "Ce nom est trop long",
       "new_folder": {
         "at_root": "À la racine de la bibliothèque",
@@ -329,9 +326,7 @@
         "public_title": "Les fichiers de {name} qui suivent le dossier deviennent publics",
         "title": "Visibilité de {name}"
       },
-      "name_forbidden_chars": "Un nom ne peut pas contenir / \\ < > : \" {'|'} ? ou *",
-      "name_taken": "Ce nom est déjà utilisé ici",
-      "no_subfolder_in_linked": "Un dossier lié ne peut pas contenir de sous-dossiers"
+      "name_taken": "Ce nom est déjà utilisé ici"
     },
     "drop": {
       "limit": "Jusqu'à {size} par fichier",
@@ -474,9 +469,7 @@
       "choose_hint_drop": "Depuis la bibliothèque, ou déposez un fichier ici pour l'importer dans {name} | Depuis la bibliothèque, ou déposez des fichiers ici pour les importer dans {name}",
       "replace_named": "Remplacer {name}",
       "replaced": "{name} remplace le fichier précédent",
-      "undo": "Annuler",
       "moved": "{name} déplacé en position {index} sur {total}",
-      "position": "{index} sur {total}",
       "reorder_hint_cover": "La première image sert de couverture. Pour changer l'ordre, glissez les images, utilisez leur menu ⋯ ou appuyez sur Alt et une flèche.",
       "reorder_keys": "Appuyez sur Alt et une flèche pour déplacer ce fichier.",
       "missing": {
@@ -523,7 +516,6 @@
         "checking": "Vérification…",
         "progress": "{percent} % de {size}",
         "retry": "Réessayer",
-        "dismiss": "Retirer {name} de la liste",
         "cancel": "Annuler l'import de {name}"
       },
       "more": "+{count} autre | +{count} autres"
@@ -703,7 +695,6 @@
       "discard_cancel": "Continuer la sélection",
       "description_upload": "Choisissez des fichiers dans la bibliothèque, ou importez-en de nouveaux avec Importer ou en les déposant ici.",
       "description_pick": "Choisissez des fichiers dans la bibliothèque.",
-      "upload": "Importer",
       "accepts": "Accepte : {types}",
       "already_added": "Déjà dans ce champ"
     },
@@ -1039,16 +1030,13 @@
     "visibility_choice": {
       "inherit": {
         "description": "Suit le dossier : change quand le dossier change",
-        "label": "Comme le dossier",
         "label_with": "Comme le dossier ({visibility})"
       },
       "private": {
-        "description": "Membres connectés avec accès au dossier · liens temporaires",
-        "label": "Privé"
+        "description": "Membres connectés avec accès au dossier · liens temporaires"
       },
       "public": {
-        "description": "Toute personne qui a le lien peut l'ouvrir. Les modifications sont visibles tout de suite.",
-        "label": "Public"
+        "description": "Toute personne qui a le lien peut l'ouvrir. Les modifications sont visibles tout de suite."
       }
     },
     "readout": {

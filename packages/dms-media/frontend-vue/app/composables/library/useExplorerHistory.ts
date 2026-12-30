@@ -16,7 +16,6 @@ function isStoredTrail(value: unknown): value is StoredTrail {
     typeof value === "object" &&
     value !== null &&
     "entries" in value &&
-    Array.isArray(value.entries) &&
     isTextList(value.entries) &&
     "position" in value &&
     isCount(value.position)

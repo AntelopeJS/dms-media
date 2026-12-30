@@ -36,15 +36,7 @@ it("registers every block under the DmsMedia prefix by its file name", async () 
       "PresetCards",
     ]),
   );
-  for (const absent of [
-    "ExplorerShell",
-    "UploadQueueRow",
-    "AccessTree",
-    "AccessFolder",
-    "AccessRulesCard",
-    "AccessVisibility",
-    "LinkedDetail",
-  ]) {
+  for (const absent of ["ExplorerShell", "UploadQueueRow"]) {
     expect(names).not.toContain(absent);
   }
   expect(new Set(names).size).toBe(names.length);

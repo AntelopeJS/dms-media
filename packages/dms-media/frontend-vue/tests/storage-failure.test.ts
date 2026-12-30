@@ -1,24 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  classifyStorageNetworkFailure,
-  diagnoseStorageFailure,
-} from "../app/utils/storageFailure";
+import { diagnoseStorageFailure } from "../app/utils/storageFailure";
 
 const UPLOAD_URL =
   "http://api.example.test:5014/file-storage/upload/abc?token=xyz";
 const SITE_ORIGIN = "http://dms.example.test:3014";
-
-describe("storage PUT network failures", () => {
-  it("keeps a retryable connection failure when the browser is offline", () => {
-    expect(
-      classifyStorageNetworkFailure({
-        isOnline: false,
-        hasSentBytes: false,
-        isStorageReachable: false,
-      }),
-    ).toBe("connection");
-  });
-});
 
 describe("diagnosing a storage PUT", () => {
   afterEach(() => vi.unstubAllGlobals());

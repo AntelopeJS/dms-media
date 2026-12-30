@@ -147,7 +147,6 @@ export function useFileRead(
       ? list.filter((entry) => entry.id !== assetId.value)
       : list;
   });
-  const isLoading = computed(() => read.pending.value);
   const lastFolderId = computed(
     () => read.data.value?.details.asset.folderId ?? null,
   );
@@ -182,7 +181,6 @@ export function useFileRead(
     isDeleted,
     siblingsWindow,
     siblings,
-    isLoading,
     lastFolderId,
     load,
     patch,

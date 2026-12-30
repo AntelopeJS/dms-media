@@ -59,7 +59,6 @@ const FILES: TestFile[] = [
 function setup(isWide = false, mode: "browse" | "pick" = "browse") {
   const isInline = ref(isWide);
   const layout: ExplorerLayout = {
-    width: computed(() => (isInline.value ? "wide" : "narrow")),
     hasInlineSidebar: computed(() => true),
     hasInlineDetails: computed(() => isInline.value),
     opensOnTap: computed(() => false),

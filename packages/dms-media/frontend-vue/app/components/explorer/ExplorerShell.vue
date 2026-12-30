@@ -88,7 +88,6 @@ useExplorerDetailsDrawer(layout, library);
 const interactions = createAssetInteractions(library, commands, layout);
 provideAssetNavigation(createAssetNavigation(library, interactions.onCheck));
 const { uploads, enqueue } = useExplorerUploads(library, {
-  accept: props.accept,
   pick: interactions.onCheck,
 });
 const drop = createExplorerDrop(library, enqueue);

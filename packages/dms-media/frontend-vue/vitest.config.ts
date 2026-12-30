@@ -56,7 +56,6 @@ export default defineConfig({
   },
   test: {
     ...testTimeouts,
-    environment: "node",
     include: ["tests/**/*.test.ts"],
     testTransformMode: { web: [BROWSER_BUILD_TESTS] },
   },

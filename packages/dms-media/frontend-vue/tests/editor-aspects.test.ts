@@ -10,7 +10,6 @@ describe("editor aspect options", () => {
     const labels = aspectOptions({ width: 4000, height: 3000 }).map(
       (option) => option.label,
     );
-    expect(labels.filter((label) => label === "4:3")).toHaveLength(1);
     expect(labels).toEqual(["", "4:3", "1:1", "4:5", "16:9", "9:16", "1.91:1"]);
   });
 

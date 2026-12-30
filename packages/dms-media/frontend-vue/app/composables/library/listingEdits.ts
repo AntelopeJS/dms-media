@@ -67,7 +67,7 @@ export interface ListingEditsSource {
   pages: ComputedRef<ListingPage[]>;
   assets: ComputedRef<MediaAsset[]>;
   filters: Ref<ListingFilters>;
-  hasMore: ComputedRef<boolean>;
+  hasMore: Readonly<Ref<boolean>>;
   replacePages: (pages: ListingPage[]) => void;
 }
 
@@ -95,8 +95,17 @@ export function createListingEdits({
     );
   }
 
-  function reorderAssets(order: MediaAsset[]): void {
-    rewritePages((shown) => spreadOver(shown, order));
+  function sortByName(): void {
+    if (filters.value.sort !== "name") return;
+    const factor = DIRECTION_FACTORS[filters.value.direction];
+    rewritePages((shown) =>
+      spreadOver(
+        shown,
+        [...assets.value].sort(
+          (left, right) => COMPARATORS.name(left, right) * factor,
+        ),
+      ),
+    );
   }
 
   function removeAssets(ids: string[]): void {
@@ -152,7 +161,7 @@ export function createListingEdits({
 
   return {
     patchAsset,
-    reorderAssets,
+    sortByName,
     removeAssets,
     patchExtraFolder,
     removeExtraFolder,

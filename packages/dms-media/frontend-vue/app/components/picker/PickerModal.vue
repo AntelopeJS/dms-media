@@ -169,7 +169,7 @@ defineShortcuts({ meta_enter: confirm });
               icon="i-ph-upload-simple"
               color="neutral"
               variant="outline"
-              :label="t('dms_media.picker.upload')"
+              :label="t('dms_media.actions.upload')"
               @click="shell?.upload()"
             />
             <div class="flex -space-x-2">

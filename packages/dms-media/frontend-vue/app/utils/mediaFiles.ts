@@ -225,9 +225,7 @@ export function folderPathLabel(
   folder: MediaFolder | undefined,
   foldersById: Map<string, MediaFolder>,
 ): string {
-  return folderAncestors(folder, foldersById)
-    .map((entry) => entry.name)
-    .join(" › ");
+  return pathLabel(folderAncestors(folder, foldersById));
 }
 
 export function assetFolderPath(
@@ -242,6 +240,14 @@ export function assetFolderPath(
 
 export function pathLabel(path: PathSegment[]): string {
   return path.map((segment) => segment.name).join(" › ");
+}
+
+const OBJECT_URL_LIFETIME_MS = 10_000;
+
+export function saveBlob(blob: Blob, name: string): void {
+  const url = URL.createObjectURL(blob);
+  downloadFile(url, name);
+  setTimeout(() => URL.revokeObjectURL(url), OBJECT_URL_LIFETIME_MS);
 }
 
 export function newBatchId(): string {

@@ -1,10 +1,6 @@
+import { until } from "@vueuse/core";
 import type { ComputedRef } from "vue";
-import type {
-  AssetPage,
-  MediaAsset,
-  MediaFolder,
-  TypeFacets,
-} from "../../types/media";
+import type { AssetPage, MediaAsset, MediaFolder } from "../../types/media";
 import { type ListingPage, nextOffset } from "./listingEdits";
 import type { createListingRequest } from "./listingRequest";
 
@@ -15,7 +11,6 @@ const PAGE_SIZE = 120;
 /** Largest page the API serves, used to complete a long listing. */
 const MAX_PAGE_SIZE = 500;
 const EMPTY_PAGE: AssetPage = { assets: [], total: 0, facets: {} };
-const NO_FACETS: TypeFacets = {};
 
 /** The paged read of the listing, keyed by the location and the filters, and what the pages shown hold. */
 export function createListingRead(
@@ -56,7 +51,7 @@ export function createListingRead(
     pages.value.flatMap((page) => page.assets),
   );
   const total = computed(() => lastPage.value?.total ?? 0);
-  const facets = computed(() => lastPage.value?.facets ?? NO_FACETS);
+  const facets = computed(() => lastPage.value?.facets ?? EMPTY_PAGE.facets);
   const extraFolders = computed<MediaFolder[]>(
     () => lastPage.value?.folders ?? [],
   );
@@ -67,18 +62,10 @@ export function createListingRead(
         (read.placeholder.value || pages.value.length === 0)),
   );
   const error = computed(() => (listingKey.value ? read.error.value : null));
-  const hasMore = computed(() => read.hasMore.value);
 
   async function settled(): Promise<void> {
     await nextTick();
-    if (!read.pending.value) return;
-    await new Promise<void>((resolve) => {
-      const stop = watch(read.pending, (pending) => {
-        if (pending) return;
-        stop();
-        resolve();
-      });
-    });
+    await until(read.pending).toBe(false, { flush: "pre" });
   }
 
   function mergeLastPages(): void {
@@ -126,7 +113,7 @@ export function createListingRead(
     extraFolders,
     isLoading,
     error,
-    hasMore,
+    hasMore: read.hasMore,
     settled,
     load,
     loadAll,

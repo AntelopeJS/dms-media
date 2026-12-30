@@ -1,3 +1,4 @@
+import { promiseTimeout } from "@vueuse/core";
 import type { MediaAsset, MediaFolder } from "../../types/media";
 
 const MENU_SETTLE_MS = 80;
@@ -29,12 +30,8 @@ export interface MenuCommands {
   deleteFolder: FolderCommand;
 }
 
-function afterMenusClose(): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, MENU_SETTLE_MS));
-}
-
 /** Runs a command once the menu closed, so its dialog takes the focus. */
 export const afterMenu = (run: () => CommandResult) => async () => {
-  await afterMenusClose();
+  await promiseTimeout(MENU_SETTLE_MS);
   await run();
 };
