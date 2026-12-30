@@ -31,7 +31,7 @@ function entryLabels(tab) {
  * @param {(values: unknown) => boolean} done Whether the stored values are the ones the form should have sent
  * @returns {Promise<unknown>} The last stored values
  */
-async function saveUntil(ctx, tab, done) {
+export async function saveUntil(ctx, tab, done) {
   await tab.click({ role: "button", name: /^Save/, nth: 0 });
   let saved = await ctx.api("read the saved values", {
     method: "GET",

@@ -5,7 +5,6 @@ import MediaDialog from "../shared/MediaDialog.vue";
 import NameDialog from "./NameDialog.vue";
 
 const props = defineProps<{
-  folders: MediaFolder[];
   initialId?: string | null;
   count?: number;
   /** `pick` only remembers the folder; `upload` goes on to the files. */
@@ -23,21 +22,15 @@ const format = useMediaFormat();
 const nameDialog = useOverlay().create(NameDialog);
 const {
   tree,
-  folders: libraryFolders,
+  folders,
+  foldersById,
   scopeFolder,
   refresh: reload,
 } = useLibraryTree({ scopeFolderId: props.scopeFolderId });
-const pickerRoot = useTemplateRef<HTMLElement>("pickerRoot");
 const isCreating = ref(false);
 
-const folders = computed(() =>
-  tree.value ? libraryFolders.value : props.folders,
-);
-const foldersById = computed(
-  () => new Map(folders.value.map((folder) => [folder.id, folder])),
-);
 const target = ref<string | null | undefined>(
-  props.folders.find(
+  folders.value.find(
     (folder) => folder.id === props.initialId && isFitting(folder),
   )?.id,
 );
@@ -114,12 +107,6 @@ async function createFolder(): Promise<void> {
 watch(foldersById, (byId) => {
   if (target.value && !byId.has(target.value)) target.value = undefined;
 });
-
-const stopFocusing = watch(pickerRoot, (root) => {
-  if (!root) return;
-  stopFocusing();
-  setTimeout(() => root.querySelector("input")?.focus());
-});
 </script>
 
 <template>
@@ -129,7 +116,7 @@ const stopFocusing = watch(pickerRoot, (root) => {
     icon="i-ph-cloud-arrow-up"
     @dismiss="emit('close', null)"
   >
-    <div ref="pickerRoot" class="flex flex-col gap-2">
+    <div class="flex flex-col gap-2">
       <FolderPickerTree
         v-model="target"
         :folders="folders"

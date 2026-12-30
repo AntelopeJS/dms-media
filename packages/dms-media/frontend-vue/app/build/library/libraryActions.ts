@@ -190,26 +190,16 @@ function createMoveActions(
     ids.forEach((id) => listing.patchAsset(id, { folderId }));
   }
 
-  function groupByOrigin(
-    ids: string[],
-    origins: Map<string, string>,
-  ): Map<string, string[]> {
+  async function undoMove(moved: MediaAsset[]): Promise<void> {
     const groups = new Map<string, string[]>();
-    for (const id of ids) {
-      const origin = origins.get(id);
-      if (origin) groups.set(origin, [...(groups.get(origin) ?? []), id]);
-    }
-    return groups;
-  }
-
-  async function undoMove(
-    ids: string[],
-    origins: Map<string, string>,
-  ): Promise<void> {
+    for (const asset of moved)
+      groups.set(asset.folderId, [
+        ...(groups.get(asset.folderId) ?? []),
+        asset.id,
+      ]);
     try {
-      const groups = [...groupByOrigin(ids, origins)];
       const outcomes = await Promise.all(
-        groups.map(([folderId, group]) => api.moveAssets(group, folderId)),
+        [...groups].map(([folderId, ids]) => api.moveAssets(ids, folderId)),
       );
       const result = splitGone({
         done: outcomes.flatMap((outcome) => outcome.done),
@@ -229,11 +219,14 @@ function createMoveActions(
     assets: MediaAsset[],
     folderId: string,
   ): Promise<void> {
-    const origins = new Map(assets.map((asset) => [asset.id, asset.folderId]));
     try {
       const result = splitGone(
-        await api.moveAssets([...origins.keys()], folderId),
+        await api.moveAssets(
+          assets.map((asset) => asset.id),
+          folderId,
+        ),
       );
+      const moved = new Set(result.outcome.done);
       applyMove(result.outcome.done, folderId);
       forgetGone(result.gone);
       await tree.refresh();
@@ -243,7 +236,8 @@ function createMoveActions(
         actions: [
           {
             label: t("dms_media.actions.undo"),
-            onClick: () => undoMove(result.outcome.done, origins),
+            onClick: () =>
+              undoMove(assets.filter((asset) => moved.has(asset.id))),
           },
         ],
         duration: UNDO_TOAST_MS,

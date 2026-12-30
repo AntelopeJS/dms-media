@@ -205,13 +205,11 @@ async function run(item: UploadItem): Promise<void> {
     await putFile(item.id, presign.uploadUrl, presign.headers, file);
     if (isCancelled(item.id)) return;
     patch(item.id, { status: "checking", loaded: item.size });
-    const current = findItem(item.id);
-    if (!current) return;
     const { asset } = await api().confirm({
-      folderId: current.folderId,
+      folderId: item.folderId,
       resourceKey: presign.resourceKey,
-      filename: current.name,
-      batchId: current.batchId,
+      filename: item.name,
+      batchId: item.batchId,
     });
     patch(item.id, { status: "done", asset, resourceKey: undefined });
     files.delete(item.id);

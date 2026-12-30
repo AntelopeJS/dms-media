@@ -1,4 +1,5 @@
 import { z, ZodError } from "zod";
+import { aclRightSchema, aclSubjectKindSchema } from "../acl/entries";
 import { isCallable } from "../guards";
 import {
   altSchema,
@@ -27,10 +28,10 @@ const tenantSchema = z.string().trim().min(1);
 
 const aclEntrySchema = z.object({
   subject: z.object({
-    kind: z.enum(["permission", "role"]),
+    kind: aclSubjectKindSchema,
     id: z.string().min(1),
   }),
-  rights: z.array(z.enum(["read", "write", "manage"])).min(1),
+  rights: z.array(aclRightSchema).min(1),
 });
 
 const folderTargetSchema = z.union([

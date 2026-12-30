@@ -64,13 +64,20 @@ function asciiFilename(filename: string): string {
     .join("");
 }
 
-export function contentDisposition(mimetype: string, filename: string): string {
-  const disposition = activeDisposition(mimetype) ?? "inline";
+function formatDisposition(disposition: Disposition, filename: string): string {
   const extended = encodeURIComponent(filename).replace(
     /['()*]/g,
     (character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`,
   );
   return `${disposition}; filename="${asciiFilename(filename)}"; filename*=UTF-8''${extended}`;
+}
+
+export function contentDisposition(mimetype: string, filename: string): string {
+  return formatDisposition(activeDisposition(mimetype) ?? "inline", filename);
+}
+
+export function attachmentDisposition(filename: string): string {
+  return formatDisposition("attachment", filename);
 }
 
 /** Scripts inside an active file never run with the API origin's privileges. */

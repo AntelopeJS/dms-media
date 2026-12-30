@@ -1,16 +1,13 @@
 import type { AxiosInstance } from "axios";
 import { expect } from "chai";
-import { GetModel } from "@antelopejs/interface-database-decorators";
 import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
 import {
   EnsureMediaFolder,
   ImportMediaAsset,
   RegisterAssetBinding,
-  UnregisterAssetBinding,
 } from "@antelopejs/interface-dms-media";
 import sharp from "sharp";
 import { CONTENT_ROOT_BINDING } from "../../bindings";
-import { MediaDeclarationModel } from "../../db";
 import {
   ONE_PIXEL_PNG,
   PNG_MIMETYPE,
@@ -21,6 +18,7 @@ import { assets, failureOf, folders } from "../helpers/automation";
 import { createdBody, readBody } from "../helpers/bodies";
 import { type FolderNode, fetchFolderNodes } from "../helpers/folders";
 import { authorizedClient } from "../helpers/http";
+import { leaveLibraryAsFound } from "../helpers/library-scope";
 import { ensureOwnerSession } from "../helpers/owner";
 import { confirm, presign, stage } from "../helpers/uploads";
 
@@ -30,46 +28,7 @@ const HTTP_UNSUPPORTED_MEDIA_TYPE = 415;
 const OPEN_BINDING_ID = "subfolders.photos";
 const LOCKED_BINDING_ID = "subfolders.locked";
 const PNG_BINDING_ID = "subfolders.png-only";
-const KEY_PREFIX = "subfolders.";
 const ERRORS = "$dms_media.errors";
-
-/** Linked folders are locked through the API: later suites expect an empty library. */
-async function removeLinkedFolders(): Promise<void> {
-  const folderModel = folders();
-  const assetModel = assets();
-  const linked = await folderModel.getBy(
-    "binding",
-    OPEN_BINDING_ID,
-    LOCKED_BINDING_ID,
-    PNG_BINDING_ID,
-  );
-  const all = await folderModel.getAll();
-  const doomed = all.filter((folder) =>
-    linked.some(
-      (entry) => entry._id === folder._id || folder.path.includes(entry._id),
-    ),
-  );
-  const doomedAssets = await assetModel.getBy(
-    "folderId",
-    ...doomed.map((folder) => folder._id),
-  );
-  await Promise.all(doomedAssets.map((asset) => assetModel.delete(asset._id)));
-  await Promise.all(doomed.map((folder) => folderModel.delete(folder._id)));
-  const declarationModel = GetModel(MediaDeclarationModel, DEFAULT_TENANT_ID);
-  const declarations = (await declarationModel.getAll()).filter((entry) =>
-    entry.key.startsWith(KEY_PREFIX),
-  );
-  await Promise.all(
-    declarations.map((entry) => declarationModel.delete(entry._id)),
-  );
-  const [contentRoot] = await folderModel.getBy(
-    "binding",
-    CONTENT_ROOT_BINDING,
-  );
-  if (!contentRoot) return;
-  const children = await folderModel.getBy("parentId", contentRoot._id);
-  if (children.length === 0) await folderModel.delete(contentRoot._id);
-}
 
 let client: AxiosInstance;
 
@@ -312,6 +271,8 @@ function describeDeclaredFolders(): void {
 }
 
 describe("[integration] media linked subfolders — bindings that allow them", () => {
+  leaveLibraryAsFound();
+
   before(async () => {
     RegisterAssetBinding({
       id: OPEN_BINDING_ID,
@@ -326,13 +287,6 @@ describe("[integration] media linked subfolders — bindings that allow them", (
       field: { mimetypes: [PNG_MIMETYPE] },
     });
     client = authorizedClient((await ensureOwnerSession()).accessToken);
-  });
-
-  after(async () => {
-    UnregisterAssetBinding(OPEN_BINDING_ID);
-    UnregisterAssetBinding(LOCKED_BINDING_ID);
-    UnregisterAssetBinding(PNG_BINDING_ID);
-    await removeLinkedFolders();
   });
 
   describeSubfolderCreation();

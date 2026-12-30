@@ -7,14 +7,24 @@ import AssetThumb from "../shared/AssetThumb.vue";
 import AssetActionsButton from "./AssetActionsButton.vue";
 import ExplorerMenuArea from "./ExplorerMenuArea.vue";
 
-interface ColumnDefinition {
-  id: ListColumn;
+interface HeaderColumn {
+  id: string;
   labelKey: string;
-  /** Lower shows first when the list has room for only some columns. */
-  priority: number;
   sort?: AssetSortKey;
   align?: "end";
 }
+
+interface ColumnDefinition extends HeaderColumn {
+  id: ListColumn;
+  /** Lower shows first when the list has room for only some columns. */
+  priority: number;
+}
+
+const NAME_COLUMN: HeaderColumn = {
+  id: "name",
+  labelKey: "dms_media.columns.name",
+  sort: "name",
+};
 
 const COLUMNS: ColumnDefinition[] = [
   { id: "type", labelKey: "dms_media.columns.type", priority: 2, sort: "type" },
@@ -79,6 +89,10 @@ const columns = computed(() => {
   );
   return chosen.filter((column) => kept.has(column));
 });
+const headerColumns = computed<HeaderColumn[]>(() => [
+  NAME_COLUMN,
+  ...columns.value,
+]);
 
 const columnMenu = computed<DropdownMenuItem[]>(() => [
   { type: "label", label: t("dms_media.columns.choose") },
@@ -153,28 +167,8 @@ function toggleAll(): void {
                 @update:model-value="toggleAll"
               />
             </th>
-            <th class="py-2 text-start" :aria-sort="sortState('name')">
-              <UButton
-                color="neutral"
-                variant="link"
-                size="xs"
-                class="text-dimmed hover:text-highlighted inline-flex items-center gap-1 text-2xs font-semibold uppercase hover:decoration-transparent"
-                @click="sortBy('name')"
-              >
-                {{ t("dms_media.columns.name") }}
-                <UIcon
-                  v-if="sortState('name')"
-                  :name="
-                    sortState('name') === 'ascending'
-                      ? 'i-ph-arrow-up'
-                      : 'i-ph-arrow-down'
-                  "
-                  class="size-3"
-                />
-              </UButton>
-            </th>
             <th
-              v-for="column in columns"
+              v-for="column in headerColumns"
               :key="column.id"
               class="py-2 whitespace-nowrap"
               :class="

@@ -1,5 +1,5 @@
 {
-  "extends": "../../../tsconfig.json",
+  "extends": "../tsconfig.json",
   "compilerOptions": {
     "allowJs": true,
     "checkJs": true,
@@ -7,9 +7,9 @@
     "composite": false,
     "incremental": false,
     "types": ["node"],
-    "typeRoots": ["../../../packages/dms-media/node_modules/@types"],
+    "typeRoots": ["../packages/dms-media/node_modules/@types"],
     "module": "nodenext",
     "moduleResolution": "nodenext"
   },
-  "include": ["*.mjs"]
+  "include": ["./skills/**/*.mjs", "./formal/**/*.mjs"]
 }

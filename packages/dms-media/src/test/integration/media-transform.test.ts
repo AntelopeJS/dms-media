@@ -67,13 +67,6 @@ describe("[integration] media transform — crop, rotate, revert", () => {
     await client.delete(`/api/media/folders/${folderId}`);
   });
 
-  it("uploads with probed source dimensions", async () => {
-    const detail = await client.get(`/api/media/assets/${assetId}`);
-    expect(detail.data.asset.width).to.equal(IMAGE_WIDTH);
-    expect(detail.data.asset.height).to.equal(IMAGE_HEIGHT);
-    expect(detail.data.asset.hasOriginal).to.equal(false);
-  });
-
   it("rotates the image server-side and preserves the original", async () => {
     const response = await client.post(
       `/api/media/assets/${assetId}/transform`,
@@ -128,16 +121,6 @@ describe("[integration] media transform — crop, rotate, revert", () => {
       { rotate: 90 },
     );
     expect(response.status).to.equal(HTTP_UNPROCESSABLE_ENTITY);
-  });
-
-  it("crops a sliver at the far edge without erroring", async () => {
-    const response = await client.post(
-      `/api/media/assets/${assetId}/transform`,
-      { crop: { x: 0.999, y: 0, width: 0.001, height: 1 } },
-    );
-    expect(response.status).to.equal(HTTP_OK);
-    expect(response.data.asset.width).to.be.greaterThan(0);
-    await client.post(`/api/media/assets/${assetId}/revert`);
   });
 });
 

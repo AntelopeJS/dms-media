@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useWindowFileDrop } from "../build/windowFileDrop";
 import DestinationDialog from "./dialogs/DestinationDialog.vue";
 import FilePicker from "./shared/FilePicker.vue";
 import type { MediaFolder } from "../types/media";
@@ -12,8 +13,6 @@ const { t } = useI18n();
 const toast = useUploadToasts();
 const filePicker = useTemplateRef("filePicker");
 await ready();
-const isDragging = ref(false);
-let dragDepth = 0;
 
 const writable = computed(() =>
   (tree.value?.folders ?? []).filter((folder) => folder.rights.write),
@@ -44,58 +43,21 @@ watch(foldersById, (byId, previous) => {
   update({ lastFolderId: null });
 });
 
-onMounted(() => {
-  window.addEventListener("dragenter", onDragEnter);
-  window.addEventListener("dragleave", onDragLeave);
-  window.addEventListener("dragover", onDragOver);
-  window.addEventListener("drop", onDrop);
+const { isDragging } = useWindowFileDrop({
+  canDrop: () => writable.value.length > 0,
+  onDrop: async (files) => {
+    await reload();
+    const target =
+      destination.value ?? (await chooseDestination("upload", files.length));
+    if (target) send(files, target);
+  },
 });
-
-onBeforeUnmount(() => {
-  window.removeEventListener("dragenter", onDragEnter);
-  window.removeEventListener("dragleave", onDragLeave);
-  window.removeEventListener("dragover", onDragOver);
-  window.removeEventListener("drop", onDrop);
-});
-
-function hasFiles(event: DragEvent): boolean {
-  return Array.from(event.dataTransfer?.types ?? []).includes("Files");
-}
-
-function onDragEnter(event: DragEvent): void {
-  if (!hasFiles(event)) return;
-  dragDepth += 1;
-  isDragging.value = true;
-}
-
-function onDragLeave(event: DragEvent): void {
-  if (!hasFiles(event)) return;
-  dragDepth = Math.max(dragDepth - 1, 0);
-  if (dragDepth === 0) isDragging.value = false;
-}
-
-function onDragOver(event: DragEvent): void {
-  if (hasFiles(event) && writable.value.length) event.preventDefault();
-}
-
-async function onDrop(event: DragEvent): Promise<void> {
-  dragDepth = 0;
-  isDragging.value = false;
-  const files = Array.from(event.dataTransfer?.files ?? []);
-  if (!files.length || !writable.value.length) return;
-  event.preventDefault();
-  await reload();
-  const target =
-    destination.value ?? (await chooseDestination("upload", files.length));
-  if (target) send(files, target);
-}
 
 async function chooseDestination(
   mode: "upload" | "pick",
   count?: number,
 ): Promise<MediaFolder | undefined> {
   const chosen = await destinationDialog.open({
-    folders: tree.value?.folders ?? [],
     initialId: prefs.value.lastFolderId,
     count,
     mode,

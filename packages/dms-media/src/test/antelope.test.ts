@@ -1,5 +1,5 @@
 import { mkdtemp, rm } from "node:fs/promises";
-import { createServer, type Server, type Socket } from "node:net";
+import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { version as DMS_VERSION } from "@antelopejs/dms/package.json";
@@ -13,96 +13,26 @@ const LOCAL_BUILD_COMMAND = process.env.DMS_PREBUILT ? [] : ["pnpm build"];
 const JWT_SECRET = "test-jwt-secret-of-at-least-32-bytes";
 const HTML_RENDER_SECRET = "test-html-render-secret";
 const MONGO_BINARY_VERSION = "8.0.8";
-const SMTP_HOST = "127.0.0.1";
+const LOCAL_HOST = "127.0.0.1";
 const EPHEMERAL_PORT = 0;
+const UNUSED_SMTP_PORT = 1;
 const TEST_SENDER = "dms-media@test.local";
-const SMTP_RESPONSES = new Map([
-  ["EHLO", "250-dms-media.test\r\n250 PIPELINING\r\n"],
-  ["HELO", "250 dms-media.test\r\n"],
-  ["MAIL", "250 OK\r\n"],
-  ["RCPT", "250 OK\r\n"],
-  ["DATA", "354 End data with <CR><LF>.<CR><LF>\r\n"],
-  ["RSET", "250 OK\r\n"],
-  ["NOOP", "250 OK\r\n"],
-  ["QUIT", "221 Bye\r\n"],
-]);
-
-interface SmtpConnectionState {
-  pending: string;
-  isReadingData: boolean;
-}
 
 let mongod: MongoMemoryReplSet;
 let storageDir: string;
-let smtpServer: Server;
-
-function processSmtpLine(
-  socket: Socket,
-  state: SmtpConnectionState,
-  line: string,
-): void {
-  if (state.isReadingData) {
-    if (line === ".") {
-      state.isReadingData = false;
-      socket.write("250 Queued\r\n");
-    }
-    return;
-  }
-  const command = line.split(" ", 1)[0]?.toUpperCase() ?? "";
-  state.isReadingData = command === "DATA";
-  const response = SMTP_RESPONSES.get(command) ?? "250 OK\r\n";
-  if (command === "QUIT") socket.end(response);
-  else socket.write(response);
-}
-
-function createSmtpFixture(): Server {
-  return createServer((socket) => {
-    const state: SmtpConnectionState = { pending: "", isReadingData: false };
-    socket.setEncoding("utf8");
-    socket.write("220 dms-media.test ESMTP\r\n");
-    socket.on("data", (chunk) => {
-      state.pending += chunk;
-      const lines = state.pending.split(/\r?\n/);
-      state.pending = lines.pop() ?? "";
-      for (const line of lines) processSmtpLine(socket, state, line);
-    });
-  });
-}
-
-async function startSmtpFixture(): Promise<number> {
-  smtpServer = createSmtpFixture();
-  await new Promise<void>((resolve, reject) => {
-    const onError = (error: Error) => reject(error);
-    smtpServer.once("error", onError);
-    smtpServer.listen(EPHEMERAL_PORT, SMTP_HOST, () => {
-      smtpServer.off("error", onError);
-      resolve();
-    });
-  });
-  const address = smtpServer.address();
-  if (!address || isString(address)) throw new Error("Invalid SMTP address");
-  return address.port;
-}
 
 /** Asks the OS for a free port so concurrent suite runs never collide. */
 async function findFreePort(): Promise<number> {
   const probe = createServer();
   await new Promise<void>((resolve, reject) => {
     probe.once("error", reject);
-    probe.listen(EPHEMERAL_PORT, SMTP_HOST, resolve);
+    probe.listen(EPHEMERAL_PORT, LOCAL_HOST, resolve);
   });
   const address = probe.address();
   const port = !address || isString(address) ? undefined : address.port;
   await new Promise<void>((resolve) => probe.close(() => resolve()));
   if (port === undefined) throw new Error("Invalid probe address");
   return port;
-}
-
-function stopSmtpFixture(): Promise<void> {
-  if (!smtpServer) return Promise.resolve();
-  return new Promise((resolve, reject) => {
-    smtpServer.close((error) => (error ? reject(error) : resolve()));
-  });
 }
 
 export default defineConfig({
@@ -187,8 +117,8 @@ export default defineConfig({
         version: STACK_MODULES["@antelopejs/nodemailer"],
       },
       config: {
-        host: SMTP_HOST,
-        port: EPHEMERAL_PORT,
+        host: LOCAL_HOST,
+        port: UNUSED_SMTP_PORT,
         secure: false,
         defaults: { from: TEST_SENDER },
       },
@@ -197,7 +127,6 @@ export default defineConfig({
   test: {
     folder: process.env.DMS_MEDIA_TEST_DIR ?? "dist/test",
     async setup() {
-      const smtpPort = await startSmtpFixture();
       const apiPort = await findFreePort();
       const apiBaseUrl = `http://127.0.0.1:${apiPort}`;
       mongod = await MongoMemoryReplSet.create({
@@ -224,7 +153,7 @@ export default defineConfig({
           },
           api: {
             config: {
-              servers: [{ protocol: "http", host: SMTP_HOST, port: apiPort }],
+              servers: [{ protocol: "http", host: LOCAL_HOST, port: apiPort }],
               publicBaseUrl: apiBaseUrl,
             },
           },
@@ -238,18 +167,12 @@ export default defineConfig({
               defaultVisibility: "private",
             },
           },
-          nodemailer: {
-            config: { port: smtpPort },
-          },
         },
       };
     },
     async cleanup() {
       try {
-        await Promise.all([
-          mongod ? mongod.stop() : Promise.resolve(),
-          stopSmtpFixture(),
-        ]);
+        if (mongod) await mongod.stop();
       } finally {
         if (storageDir) await rm(storageDir, { recursive: true, force: true });
       }

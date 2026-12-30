@@ -21,16 +21,9 @@ interface FolderColumn {
   isCurrent: boolean;
 }
 
-const chain = computed(() => {
-  const ancestors = folderAncestors(
-    library.currentFolder.value,
-    library.tree.foldersById.value,
-  );
-  const scopeIndex = ancestors.findIndex(
-    (folder) => folder.id === library.scopeFolderId,
-  );
-  return scopeIndex < 0 ? ancestors : ancestors.slice(scopeIndex);
-});
+const chain = computed(() =>
+  folderAncestors(library.currentFolder.value, library.tree.foldersById.value),
+);
 
 const columns = computed<FolderColumn[]>(() => {
   const first = chain.value[0];

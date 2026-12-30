@@ -19,16 +19,9 @@ const query = ref("");
 const SEARCH_DEBOUNCE_MS = 300;
 
 const { location } = library.listing;
-const crumbs = computed(() => {
-  const chain = folderAncestors(
-    library.currentFolder.value,
-    library.tree.foldersById.value,
-  );
-  const scopeIndex = chain.findIndex(
-    (folder) => folder.id === library.scopeFolderId,
-  );
-  return scopeIndex < 0 ? chain : chain.slice(scopeIndex);
-});
+const crumbs = computed(() =>
+  folderAncestors(library.currentFolder.value, library.tree.foldersById.value),
+);
 const isScoped = computed(() => Boolean(library.scopeFolderId));
 const canCreateFolder = computed(() => {
   if (library.mode !== "browse") return false;

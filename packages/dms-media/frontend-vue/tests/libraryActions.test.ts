@@ -1,4 +1,5 @@
 import { expect, it, vi } from "vitest";
+import { z } from "zod";
 import { mediaFile } from "./fixtures/mediaFile";
 import { mediaFolder, mediaTree } from "./fixtures/mediaFolder";
 import { type Backend, inBrowserApp } from "./fixtures/serverRender";
@@ -91,4 +92,42 @@ it("stars the folder again in the tree when its removal from Starred is undone",
   expect(library.tree.foldersById.value.get("a")?.starred).toBe(false);
   await toasts[0]?.actions?.[0]?.onClick();
   expect(library.tree.foldersById.value.get("a")?.starred).toBe(true);
+});
+
+const moveRequestBody = z.object({
+  ids: z.array(z.string()),
+  folderId: z.string(),
+});
+
+it("undoes a multi-folder move by returning each moved file to its original folder", async () => {
+  const moves: { ids: string[]; folderId: string }[] = [];
+  const { actions, toasts } = await openLibrary(({ url, body }) => {
+    const parsed = url.endsWith("/assets/bulk/move")
+      ? moveRequestBody.safeParse(body)
+      : undefined;
+    if (parsed?.success) {
+      moves.push(parsed.data);
+      if (parsed.data.folderId === "b") {
+        return {
+          done: ["from-a", "from-c"],
+          refused: [{ id: "stuck", status: 403, message: "Denied" }],
+        };
+      }
+      return { done: parsed.data.ids, refused: [] };
+    }
+    return EMPTY_PAGE;
+  });
+  await actions.moveAssets(
+    [
+      mediaFile({ id: "from-a", folderId: "a" }),
+      mediaFile({ id: "from-c", folderId: "c" }),
+      mediaFile({ id: "stuck", folderId: "a" }),
+    ],
+    "b",
+  );
+  await toasts[0]?.actions?.[0]?.onClick();
+  expect(moves.slice(1)).toEqual([
+    { ids: ["from-a"], folderId: "a" },
+    { ids: ["from-c"], folderId: "c" },
+  ]);
 });

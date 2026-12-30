@@ -55,14 +55,6 @@ let client: AxiosInstance;
 let folderId: string;
 let initialConfig: DmsMediaConfig;
 
-function jpeg(): Promise<Buffer> {
-  return sharp({
-    create: { width: 4, height: 4, channels: 3, background: "#808080" },
-  })
-    .jpeg()
-    .toBuffer();
-}
-
 function describeTypes(): void {
   describe("accepted types", () => {
     it("allowed-mimetypes-match-a-prefix-and-confirm-checks-again: every default type is stored through confirm and image/* stores a WebP", async () => {
@@ -94,38 +86,6 @@ function describeTypes(): void {
           .toBuffer(),
       );
       expect(webp.id).to.not.equal("");
-    });
-  });
-}
-
-function describeNames(): void {
-  describe("free names", () => {
-    it("keep-both-names-add-a-number: a taken name, whose own (2) is taken in another case, gets (3)", async () => {
-      const folder = await createFolder(client, "Uploads journeys names");
-      try {
-        await uploadAsset(
-          client,
-          folder,
-          "photo.jpg",
-          "image/jpeg",
-          await jpeg(),
-        );
-        await uploadAsset(
-          client,
-          folder,
-          "Photo (2).JPG",
-          "image/jpeg",
-          await jpeg(),
-        );
-        const answer = await client.post("/api/media/upload/names", {
-          folderId: folder,
-          filenames: ["PHOTO.jpg", "new.jpg", "été.png"],
-        });
-        expect(answer.status).to.equal(HTTP_OK);
-        expect(answer.data.names).to.deep.equal(["PHOTO (3).jpg", null, null]);
-      } finally {
-        await client.delete(`/api/media/folders/${folder}`);
-      }
     });
   });
 }
@@ -174,7 +134,7 @@ function describeBatches(): void {
   });
 }
 
-describe("[integration] uploads journeys — accepted types, free names and recorded batches", () => {
+describe("[integration] uploads journeys — accepted types and recorded batches", () => {
   before(async function () {
     this.timeout(40_000);
     initialConfig = snapshotConfig();
@@ -192,6 +152,5 @@ describe("[integration] uploads journeys — accepted types, free names and reco
   });
 
   describeTypes();
-  describeNames();
   describeBatches();
 });

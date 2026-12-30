@@ -284,10 +284,6 @@ export async function ensureDerivative(
   const pending = generationLocks.get(lockKey);
   if (pending) return pending;
   const generation = generateDerivative(assetModel, asset, preset, cacheKey)
-    .then((storageKey) => {
-      generationFailures.delete(lockKey);
-      return storageKey;
-    })
     .catch((error: unknown) => {
       generationFailures.set(lockKey, {
         failedAt: Date.now(),

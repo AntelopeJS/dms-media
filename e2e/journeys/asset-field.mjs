@@ -8,7 +8,7 @@ import {
 } from "../library.mjs";
 import { check, image, pick, text } from "../media.mjs";
 import { boundFolder } from "./folders.mjs";
-import { fieldEntryJourneys } from "./parts/field-entries.mjs";
+import { fieldEntryJourneys, saveUntil } from "./parts/field-entries.mjs";
 import { pickerDestinationJourneys } from "./parts/picker-destinations.mjs";
 import { pickerDrawerJourneys } from "./parts/picker-drawer.mjs";
 import { dragFile } from "./parts/picker-files.mjs";
@@ -84,36 +84,16 @@ export const journeys = guarded([
         tab.shows(/fiche\.pdf/, { timeoutMs: 15_000 }),
         tab.visible(PICKER, { hidden: true }),
       ]);
-      await tab.page
-        .getByRole("button", { name: /^Save/ })
-        .first()
-        .click({ timeout: 10_000 })
-        .catch(() => undefined);
-      let saved = await ctx.api("read the saved values", {
-        method: "GET",
-        path: "/api/e2e-media/fields/values",
-      });
-      for (
-        let attempt = 0;
-        attempt < 10 && pick(saved.body, "pdf") === undefined;
-        attempt += 1
-      ) {
-        await tab.page
-          .getByRole("button", { name: /^Save/ })
-          .first()
-          .click({ timeout: 5000 })
-          .catch(() => undefined);
-        await tab.page.waitForTimeout(1000);
-        saved = await ctx.api("read the saved values again", {
-          method: "GET",
-          path: "/api/e2e-media/fields/values",
-        });
-      }
+      const saved = await saveUntil(
+        ctx,
+        tab,
+        (values) => pick(values, "pdf") !== undefined,
+      );
       await ctx.verify("the form stored the asset id", [
         check(
           "pdf holds the id of fiche.pdf, not a URL",
-          pick(saved.body, "pdf") === pdf.id,
-          saved.body,
+          pick(saved, "pdf") === pdf.id,
+          saved,
         ),
       ]);
       await ctx.verify("no crop on the field", [

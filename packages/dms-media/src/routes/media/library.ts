@@ -1,7 +1,5 @@
 import { Get, JSONBody, Parameter, Post } from "@antelopejs/interface-api";
 import { assert, assertValidation } from "@antelopejs/interface-api-util";
-import { GetModel } from "@antelopejs/interface-database-decorators";
-import { UserModel } from "@antelopejs/interface-dms/auth/db";
 import { getMediaConfig } from "../../config";
 import type { MediaAsset, MediaFolder } from "../../db";
 import type { FolderVisibility } from "../../types";
@@ -41,6 +39,7 @@ import {
 import { searchAssets, searchFolders, searchWords } from "../../library/search";
 import { assertFreeRootNames, createRootFolders } from "../../services/folders";
 import { folderPathName } from "../../services/listing";
+import { uploaderName } from "../../services/reads";
 import {
   NEWEST_FIRST,
   SMART_VIEW_DEFAULT_SORTS,
@@ -343,9 +342,9 @@ export class MediaLibraryController extends MediaApiController {
     const context = await this.resolveContext();
     const asset = await requireReadableAsset(context, assetId);
     const folder = requireVisibleFolder(context, asset.folderId);
-    const [starred, uploader] = await Promise.all([
+    const [starred, uploadedBy] = await Promise.all([
       loadStarredTargets(this.owner(context)),
-      GetModel(UserModel).get(asset.createdBy),
+      uploaderName(asset.createdBy),
     ]);
     const dto = buildAssetDto(context, asset, starred.assetIds);
     return {
@@ -358,7 +357,7 @@ export class MediaLibraryController extends MediaApiController {
         .map((id) => context.foldersById.get(id))
         .filter((entry) => entry !== undefined)
         .map((entry) => ({ id: entry._id, name: entry.name })),
-      uploadedBy: uploader ? uploader.name || uploader.email : null,
+      uploadedBy,
       presets: [...getMediaConfig().presets.values()].map(
         ({ id, width, height, fit }) => ({ id, width, height, fit }),
       ),

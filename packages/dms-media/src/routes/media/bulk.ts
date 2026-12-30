@@ -40,10 +40,10 @@ import {
   type MediaRequestContext,
   requireFolderRight,
 } from "./context";
+import { attachmentDisposition } from "./delivery-headers";
 import { isString } from "../../guards";
 
 const HTTP_OK = 200;
-const HTTP_INTERNAL_ERROR = 500;
 const HTTP_PAYLOAD_TOO_LARGE = 413;
 const MAX_ZIP_FILES = 200;
 const MAX_ZIP_BYTES = 1024 * 1024 * 1024;
@@ -52,17 +52,11 @@ const MAX_ZIP_BUFFERED_BYTES = 4 * 1024 * 1024;
 const ZIP_CONTENT_TYPE = "application/zip";
 const ZIP_FILENAME = "media.zip";
 const ZIP_DIRECTORY_SEPARATOR = "/";
-const NON_ASCII_OR_QUOTE = /[^\x20-\x7e]|"/g;
 
 interface ZipEntry {
   asset: MediaAsset;
   directory: string;
 }
-
-type AssetOperation = (
-  context: MediaRequestContext,
-  asset: MediaAsset,
-) => Promise<void>;
 
 export interface BulkRefusal {
   id: string;
@@ -75,37 +69,43 @@ export interface BulkOutcome {
   refused: BulkRefusal[];
 }
 
-/** Runs one operation per asset in order, keeping going past the ones refused. */
-async function applyToEach(
+type AssetOperation = (
   context: MediaRequestContext,
+  asset: MediaAsset,
+) => Promise<void>;
+
+/** Runs one operation per unique id in order, collecting HTTPResult refusals and rethrowing unexpected errors. */
+export async function applyToEach(
   ids: string[],
-  operation: AssetOperation,
+  operation: (id: string) => Promise<void>,
 ): Promise<BulkOutcome> {
   const outcome: BulkOutcome = { done: [], refused: [] };
   for (const id of new Set(ids)) {
     try {
-      const asset = await requireReadableAsset(context, id);
-      await operation(context, asset);
+      await operation(id);
       outcome.done.push(id);
     } catch (error) {
-      if (IsHTTPResult(error)) {
-        const body: unknown = error.getBody();
-        const message = isString(body) ? body : JSON.stringify(body);
-        outcome.refused.push({
-          id,
-          status: error.getStatus(),
-          message: message ?? "",
-        });
-      } else {
-        outcome.refused.push({
-          id,
-          status: HTTP_INTERNAL_ERROR,
-          message: error instanceof Error ? error.message : String(error),
-        });
-      }
+      if (!IsHTTPResult(error)) throw error;
+      const body: unknown = error.getBody();
+      const message = isString(body) ? body : JSON.stringify(body);
+      outcome.refused.push({
+        id,
+        status: error.getStatus(),
+        message: message ?? "",
+      });
     }
   }
   return outcome;
+}
+
+function applyToAssets(
+  context: MediaRequestContext,
+  ids: string[],
+  operation: AssetOperation,
+): Promise<BulkOutcome> {
+  return applyToEach(ids, async (id) =>
+    operation(context, await requireReadableAsset(context, id)),
+  );
 }
 
 function assertZipFileCount(count: number): void {
@@ -220,19 +220,13 @@ async function streamZip(
   }
 }
 
-/** An attachment header: an ASCII name for old clients, the exact one in UTF-8. */
-function attachmentHeader(filename: string): string {
-  const ascii = filename.replace(NON_ASCII_OR_QUOTE, "_");
-  return `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(filename)}`;
-}
-
 function zipResponse(
   ctx: RequestContext,
   entries: ZipEntry[],
   filename: string,
 ): HTTPResult {
   const result = new HTTPResult(HTTP_OK);
-  result.addHeader("Content-Disposition", attachmentHeader(filename));
+  result.addHeader("Content-Disposition", attachmentDisposition(filename));
   streamZip(entries, result, ctx.rawResponse).catch((error: unknown) =>
     Logging.Error("Failed to stream a media zip", error),
   );
@@ -244,7 +238,7 @@ export class MediaBulkController extends MediaApiController {
   async bulkMove(@JSONBody() body: unknown) {
     const { ids, folderId } = rejectInvalid(() => bulkMoveSchema.parse(body));
     const context = await this.resolveContext();
-    return applyToEach(context, ids, (ctx, asset) =>
+    return applyToAssets(context, ids, (ctx, asset) =>
       moveAsset(ctx, asset, folderId),
     );
   }
@@ -255,7 +249,7 @@ export class MediaBulkController extends MediaApiController {
       bulkVisibilitySchema.parse(body),
     );
     const context = await this.resolveContext();
-    return applyToEach(context, ids, (ctx, asset) =>
+    return applyToAssets(context, ids, (ctx, asset) =>
       setAssetVisibility(ctx, asset, visibility),
     );
   }
@@ -264,7 +258,7 @@ export class MediaBulkController extends MediaApiController {
   async bulkDelete(@JSONBody() body: unknown) {
     const { ids } = rejectInvalid(() => bulkIdsSchema.parse(body));
     const context = await this.resolveContext();
-    return applyToEach(context, ids, removeAsset);
+    return applyToAssets(context, ids, removeAsset);
   }
 
   @Post("/assets/zip")

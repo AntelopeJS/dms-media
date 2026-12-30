@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { defaultWindow, useEventListener } from "@vueuse/core";
+import { hasDraggedFiles } from "../build/windowFileDrop";
 import type { MediaAsset, MediaFolder } from "../types/media";
 import FieldEntries from "./field/FieldEntries.vue";
 import FieldSingleCard from "./field/FieldSingleCard.vue";
@@ -246,21 +247,18 @@ const isDragging = computed(
   () => dragDepth.value > 0 && dropMode.value !== null,
 );
 
-function hasFiles(event: DragEvent): boolean {
-  return Array.from(event.dataTransfer?.types ?? []).includes("Files");
-}
-
 function onDragEnter(event: DragEvent): void {
-  if (hasFiles(event)) dragDepth.value += 1;
+  if (hasDraggedFiles(event)) dragDepth.value += 1;
 }
 
 function onDragLeave(event: DragEvent): void {
-  if (hasFiles(event)) dragDepth.value = Math.max(dragDepth.value - 1, 0);
+  if (hasDraggedFiles(event))
+    dragDepth.value = Math.max(dragDepth.value - 1, 0);
 }
 
 function onDragOver(event: DragEvent): void {
   if (
-    !hasFiles(event) ||
+    !hasDraggedFiles(event) ||
     !dropMode.value ||
     !ACCEPTED_DROPS.has(dropMode.value)
   )
@@ -278,7 +276,7 @@ function onDrop(event: DragEvent): void {
 
 /** A file dropped beside every drop zone would replace the page with it, losing the form. */
 function guardPage(event: DragEvent): void {
-  if (!hasFiles(event) || event.defaultPrevented) return;
+  if (!hasDraggedFiles(event) || event.defaultPrevented) return;
   event.preventDefault();
   if (event.dataTransfer && event.type === "dragover")
     event.dataTransfer.dropEffect = "none";

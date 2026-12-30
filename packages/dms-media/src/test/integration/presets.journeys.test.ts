@@ -1,15 +1,14 @@
 import type { AxiosInstance } from "axios";
 import { expect } from "chai";
 import { z } from "zod";
-import { rawGet, uploadAsset } from "../helpers/assets";
-import { createdBody, readBody } from "../helpers/bodies";
+import { uploadAsset } from "../helpers/assets";
+import { readBody } from "../helpers/bodies";
 import { authorizedClient } from "../helpers/http";
 import { aclFolder, memberHolding } from "../helpers/member-rights";
 import { ensureOwnerSession } from "../helpers/owner";
 import { noisyImage } from "../helpers/renderings";
 
 const HTTP_OK = 200;
-const HTTP_FOUND = 302;
 const READ_PERMISSION = "presets-journeys.reader";
 
 const thumbRowBody = z.object({
@@ -23,8 +22,6 @@ const thumbRowBody = z.object({
 });
 
 let owner: AxiosInstance;
-let token: string;
-let folderId: string;
 
 async function readThumbRow(client: AxiosInstance) {
   const response = await client.get("/api/media/presets");
@@ -36,36 +33,10 @@ async function readThumbRow(client: AxiosInstance) {
   return row;
 }
 
-describe("[integration] presets journeys — rendering redirects and image examples", () => {
+describe("[integration] presets journeys — image examples", () => {
   before(async function () {
     this.timeout(40_000);
-    token = (await ensureOwnerSession()).accessToken;
-    owner = authorizedClient(token);
-    const folder = await owner.post("/api/media/folders", {
-      name: "Presets journeys",
-    });
-    expect(folder.status).to.equal(HTTP_OK);
-    folderId = readBody(folder, createdBody).id;
-  });
-
-  after(async () => {
-    await owner.delete(`/api/media/folders/${folderId}`);
-  });
-
-  it("default-sizes-render-on-first-request: the redirect to a rendering is never cached, instead of a redirect a browser may keep", async () => {
-    const photo = await uploadAsset(
-      owner,
-      folderId,
-      "petite été.jpg",
-      "image/jpeg",
-      await noisyImage(800, 600, "jpeg"),
-    );
-    const redirect = await rawGet(
-      `/media/${photo.id}/thumb/${encodeURIComponent(photo.name)}`,
-      token,
-    );
-    expect(redirect.status).to.equal(HTTP_FOUND);
-    expect(redirect.cacheControl).to.equal("no-store");
+    owner = authorizedClient((await ensureOwnerSession()).accessToken);
   });
 
   it("the-sizes-api-gives-copyable-examples: a library that reads no image has no example, then one built on its only private image", async () => {

@@ -42,7 +42,6 @@ export function createUploadCommand(
       return;
     }
     const chosen = await destinationDialog.open({
-      folders: library.tree.folders.value,
       initialId: prefs.value.lastFolderId,
       accept: library.accept,
       scopeFolderId: library.scopeFolderId,

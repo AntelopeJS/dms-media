@@ -55,12 +55,6 @@ const recentFolders = computed(() =>
     ),
 );
 
-const canConfirm = computed(() =>
-  target.value === null
-    ? Boolean(props.rootAllowed)
-    : target.value !== undefined,
-);
-
 const parent = computed(() =>
   props.folders.find((folder) => folder.id === target.value),
 );
@@ -74,11 +68,6 @@ const canCreate = computed(
       ? parent.value.rights.manage && parent.value.acceptsSubfolders
       : props.canCreateAtRoot),
 );
-
-function confirm(folderId: string | null): void {
-  if (folderId === null && !props.rootAllowed) return;
-  emit("close", folderId);
-}
 
 function startCreating(): void {
   isCreating.value = true;
@@ -134,7 +123,7 @@ async function create(): Promise<void> {
         :is-allowed="isAllowed"
         :allow-root="rootAllowed"
         :reveal-id="revealId"
-        @choose="confirm"
+        @choose="emit('close', $event)"
       />
       <form
         v-if="isCreating && canCreate"
@@ -186,7 +175,7 @@ async function create(): Promise<void> {
       />
       <UButton
         :label="t('dms_media.actions.move_here')"
-        :disabled="!canConfirm"
+        :disabled="target === undefined"
         @click="emit('close', target)"
       />
     </template>
