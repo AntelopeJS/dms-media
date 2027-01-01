@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
 import { testTimeouts } from "@antelopejs/tooling-configs/vitest";
 import vue from "@vitejs/plugin-vue";
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 
 /**
  * The renderer and the DMS core layer the server-render tests run on: the
@@ -56,7 +56,23 @@ export default defineConfig({
   },
   test: {
     ...testTimeouts,
-    include: ["tests/**/*.test.ts"],
-    testTransformMode: { web: [BROWSER_BUILD_TESTS] },
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "server",
+          include: ["tests/**/*.test.ts"],
+          exclude: [...configDefaults.exclude, BROWSER_BUILD_TESTS],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "browser",
+          include: [BROWSER_BUILD_TESTS],
+          environment: "./tests/fixtures/browserBuild.ts",
+        },
+      },
+    ],
   },
 });
